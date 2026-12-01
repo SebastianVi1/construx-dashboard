@@ -9,15 +9,8 @@
     <meta name="theme-color" content="#f3f4f1" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Construx</title>
-    <script>
-      // Apply the saved theme before first paint; ThemeProvider takes over after.
-      try {
-        if (localStorage.getItem('construx.theme') === 'dark') {
-          document.documentElement.dataset.theme = 'dark'
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#060d1a')
-        }
-      } catch (e) {}
-    </script>
+    <!-- Loaded synchronously before first paint; kept external so the CSP can forbid inline scripts -->
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>
