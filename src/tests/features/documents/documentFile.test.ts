@@ -25,9 +25,12 @@ describe('document workbook helpers', () => {
     expect(isLogbookFolder({ nameEn: 'Bitácora', nameEs: 'Bitácora', standard: false })).toBe(false)
   })
 
-  test('opens only .xlsx files in the Excel editor', () => {
+  test('opens .xlsx files in the Excel editor, even with a second extension', () => {
     expect(isWorkbookFile({ fileName: 'bitacora.xlsx' })).toBe(true)
     expect(isWorkbookFile({ fileName: 'BITACORA.XLSX' })).toBe(true)
+    // Windows saves can leave the workbook extension followed by a misleading one.
+    expect(isWorkbookFile({ fileName: 'Lista-de-clientes.xlsx.xls' })).toBe(true)
+    expect(isWorkbookFile({ fileName: 'bitacora.xlsx.bak' })).toBe(true)
     expect(isWorkbookFile({ fileName: 'bitacora.xls' })).toBe(false)
     expect(isWorkbookFile({ fileName: 'bitacora.csv' })).toBe(false)
   })

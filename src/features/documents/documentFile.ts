@@ -43,7 +43,13 @@ export function isLogbookFolder(folder: { nameEn: string; nameEs: string; standa
   return folder.standard && (folder.nameEn === 'Logbook' || folder.nameEs === 'Bitácora')
 }
 
-/** The Excel editor reads `.xlsx` only; older `.xls` and `.csv` files stay downloads. */
+/**
+ * The Excel editor reads OOXML `.xlsx`. Some uploads keep a second, misleading
+ * extension (`lista.xlsx.xls`, usually from a Windows save dialog) while their
+ * bytes are still OOXML, so the workbook extension may be followed by more
+ * extensions. A real legacy `.xls` stays a download: the editor cannot read the
+ * old binary format.
+ */
 export function isWorkbookFile(file: { fileName: string }): boolean {
-  return file.fileName.toLowerCase().endsWith('.xlsx')
+  return /\.xlsx(?:\.[a-z0-9]+)*$/i.test(file.fileName)
 }
