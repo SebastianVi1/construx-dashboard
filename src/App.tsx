@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import { LoginPage } from './features/auth/LoginPage'
 import { RegisterPage } from './features/auth/RegisterPage'
 import { VerifyEmailPage } from './features/auth/VerifyEmailPage'
@@ -26,9 +26,6 @@ const MyTasksPage = lazy(() => import('./features/tasks/MyTasksPage').then((modu
 const PricesPage = lazy(() => import('./features/prices/PricesPage').then((module) => ({ default: module.PricesPage })))
 const CatalogListsPage = lazy(() => import('./features/prices/CatalogListsPage').then((module) => ({ default: module.CatalogListsPage })))
 const FasarPage = lazy(() => import('./features/prices/FasarPage').then((module) => ({ default: module.FasarPage })))
-const ExcelLibraryPage = lazy(() =>
-  import('./features/excel/ExcelLibraryPage').then((module) => ({ default: module.ExcelLibraryPage })),
-)
 const ExcelEditorPage = lazy(() =>
   import('./features/excel/ExcelEditorPage').then((module) => ({ default: module.ExcelEditorPage })),
 )
@@ -95,12 +92,15 @@ function App() {
         <Route path="/prices" element={<PricesPage />} />
         <Route path="/prices/units" element={<CatalogListsPage />} />
         <Route path="/prices/fasar" element={<FasarPage />} />
-        <Route path="/excel" element={<RequireWorkbooks><ExcelLibraryPage /></RequireWorkbooks>} />
-        <Route path="/excel/folders/:folderId" element={<RequireWorkbooks><ExcelLibraryPage /></RequireWorkbooks>} />
+        {/* Excel has no library screen: workbooks open from the Bitácora folder in Documents. */}
+        <Route path="/excel" element={<Navigate to="/documents" replace />} />
+        <Route path="/excel/folders/:folderId" element={<Navigate to="/documents" replace />} />
         <Route path="/excel/:fileId" element={<RequireWorkbooks><ExcelEditorPage /></RequireWorkbooks>} />
         <Route path="/documents" element={<DocumentsPage />} />
         <Route path="/documents/sites/:siteId" element={<SiteDocumentsPage />} />
         <Route path="/documents/sites/:siteId/folders/:folderId" element={<DocumentFolderPage />} />
+        {/* The editor sits under Documents so the section stays highlighted while a workbook is open. */}
+        <Route path="/documents/sites/:siteId/folders/:folderId/excel/:fileId" element={<RequireWorkbooks><ExcelEditorPage /></RequireWorkbooks>} />
         <Route path="/sites/:siteId/plans" element={<SitePlansPage />} />
         <Route path="/sites/:siteId/plans/folders/:folderId" element={<SitePlanFolderPage />} />
         <Route path="/sites/:siteId/floor-plans" element={<SiteFloorPlansPage />} />

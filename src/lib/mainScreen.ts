@@ -8,7 +8,6 @@ const MAIN_SCREENS = new Set([
   '/sites',
   '/tasks',
   '/prices',
-  '/excel',
   '/documents',
   '/crews',
   '/equipment',

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { useParams } from 'react-router'
+import { useLocation, useParams } from 'react-router'
 import { BackLink, SkeletonList, Notice } from '../../components/page'
 import { intlLocales, useLocale } from '../../i18n'
 import { PHONE_QUERY } from '../../lib/breakpoints'
@@ -12,12 +12,17 @@ import type { ExcelStore, ExcelStoreError } from './excelStore'
 import { parseInWorker } from './excelWorkerClient'
 import { ExcelGrid } from './ExcelGrid'
 import { SheetTabs } from './SheetTabs'
-import { folderHref } from './excelTree'
 import { excelErrorMessage, useExcelOwner, useExcelStore } from './useExcelStore'
 import './excel.css'
 
 const SAVE_DELAY_MS = 500
 const NOT_FOUND = Symbol('notFound')
+
+/** The document folder the editor was opened from; direct visits fall back to Documents. */
+function backHref(state: unknown): string {
+  const backTo = (state as { backTo?: unknown } | null)?.backTo
+  return typeof backTo === 'string' && backTo.startsWith('/') ? backTo : '/documents'
+}
 
 function subscribeNarrow(onChange: () => void) {
   const query = window.matchMedia(PHONE_QUERY)
@@ -32,11 +37,13 @@ function useNarrow(): boolean {
 
 type Loaded = { record: ExcelRecord; parsed: GridSheet[]; queue: SaveQueue }
 
-/** `/excel/:fileId`: edit one workbook; edits are saved to this browser as they happen. */
+/** `/documents/sites/:siteId/folders/:folderId/excel/:fileId`: edit a workbook from the Bitácora folder; edits stay in this browser. */
 export function ExcelEditorPage() {
   const { fileId = '' } = useParams()
+  const location = useLocation()
   const { locale, messages: m } = useLocale()
   const t = m.excel
+  const backTo = backHref(location.state)
   const owner = useExcelOwner()
   const { store, failed } = useExcelStore()
   const narrow = useNarrow()
@@ -139,7 +146,7 @@ export function ExcelEditorPage() {
   if (loadError) {
     return (
       <div className="page">
-        <BackLink to="/excel">{t.back}</BackLink>
+        <BackLink to={backTo}>{t.back}</BackLink>
         <Notice tone="error">{loadError.cause === NOT_FOUND ? t.notFound : excelErrorMessage(loadError.cause, t)}</Notice>
       </div>
     )
@@ -153,7 +160,7 @@ export function ExcelEditorPage() {
 
   return (
     <div className="page excel-editor">
-      <BackLink to={folderHref(loaded.record.folderId)}>{t.back}</BackLink>
+      <BackLink to={backTo}>{t.back}</BackLink>
       <header className="excel-editor__toolbar">
         <h1 className="excel-editor__name">{loaded.record.name}</h1>
         {dirty ? <span className="badge" data-tone="warning">{t.unexported}</span> : null}

@@ -8,6 +8,8 @@ import { useLocale, type Locale } from '../../i18n'
 import { useCurrentOrganization } from '../organizations/organizations-context'
 import { usePermissions } from '../permissions'
 import { downloadPresigned } from '../../lib/http'
+import { seesWorkbooks } from '../excel/excelAccess'
+import { excelErrorMessage, useExcelOwner, useExcelStore } from '../excel/useExcelStore'
 import {
   deleteDocumentEntry,
   getDocumentEntries,
@@ -16,7 +18,8 @@ import {
   type DocumentEntry,
   type DocumentFolder,
 } from './documentFoldersApi'
-import { DOCUMENT_ACCEPT, documentFileIssue } from './documentFile'
+import { DOCUMENT_ACCEPT, documentFileIssue, isLogbookFolder, isWorkbookFile } from './documentFile'
+import { openDocumentWorkbook } from './documentWorkbook'
 import './documents.css'
 
 function folderName(folder: DocumentFolder, locale: Locale) {
@@ -32,18 +35,6 @@ function isPdfFile(entry: DocumentEntry): boolean {
     entry.fileType === 'application/pdf' ||
     entry.fileName.toLowerCase().endsWith('.pdf')
   )
-}
-
-function isExcelFile(entry: DocumentEntry): boolean {
-  if (entry.fileType) {
-    return (
-      entry.fileType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
-      entry.fileType === 'application/vnd.ms-excel' ||
-      entry.fileType === 'text/csv'
-    )
-  }
-  const ext = entry.fileName.split('.').pop()?.toLowerCase() ?? ''
-  return ext === 'xlsx' || ext === 'xls' || ext === 'csv'
 }
 
 /** Save a presigned file locally. Throws ApiError when storage refuses it (e.g. expired link). */
@@ -81,10 +72,14 @@ export function DocumentFolderPage() {
   const { messages: m, locale } = useLocale()
   const t = m.documents
   const org = useCurrentOrganization()
-  const { can } = usePermissions()
+  const { can, access } = usePermissions()
   const canManage = can('MANAGE_PROJECT', siteId)
   const navigate = useNavigate()
   const [previewEntry, setPreviewEntry] = useState<DocumentEntry | null>(null)
+  const { store } = useExcelStore()
+  const owner = useExcelOwner()
+
+  const folderHrefValue = `/documents/sites/${encodeURIComponent(siteId)}/folders/${encodeURIComponent(folderId)}`
 
   const foldersRemote = useRemoteData(
     `${org.id}:${siteId}:doc-folders`,
@@ -103,6 +98,8 @@ export function DocumentFolderPage() {
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [downloadError, setDownloadError] = useState<string | null>(null)
+  const [openError, setOpenError] = useState<string | null>(null)
+  const [openingId, setOpeningId] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<DocumentEntry | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
@@ -148,6 +145,23 @@ export function DocumentFolderPage() {
       await downloadFile(entry.downloadUrl, entry.fileName)
     } catch {
       setDownloadError(t.downloadError)
+    }
+  }
+
+  async function handleOpenInExcel(entry: DocumentEntry) {
+    setOpenError(null)
+    if (!store) {
+      setOpenError(m.excel.storeFailed)
+      return
+    }
+    setOpeningId(entry.id)
+    try {
+      const id = await openDocumentWorkbook(store, org.id, owner.userId, entry)
+      navigate(`${folderHrefValue}/excel/${encodeURIComponent(id)}`, { state: { backTo: folderHrefValue } })
+    } catch (caught) {
+      setOpenError(excelErrorMessage(caught, m.excel))
+    } finally {
+      setOpeningId(null)
     }
   }
 
@@ -212,6 +226,9 @@ export function DocumentFolderPage() {
       {downloadError && (
         <Notice tone="error">{downloadError}</Notice>
       )}
+      {openError && (
+        <Notice tone="error">{openError}</Notice>
+      )}
 
       {entriesRemote.status === 'loading' && !entriesRemote.data && <DocumentEntriesSkeleton />}
       {entriesRemote.status === 'error' && (
@@ -248,13 +265,15 @@ export function DocumentFolderPage() {
                       {t.preview}
                     </button>
                   )}
-                  {isExcelFile(entry) && (
+                  {seesWorkbooks(access) && folder && isLogbookFolder(folder) && isWorkbookFile(entry) && (
                     <button
                       className="button button--ghost button--sm"
                       type="button"
-                      onClick={() => navigate('/excel')}
+                      disabled={openingId === entry.id}
+                      aria-busy={openingId === entry.id}
+                      onClick={() => void handleOpenInExcel(entry)}
                     >
-                      {t.openInExcel}
+                      {openingId === entry.id ? t.openingInExcel : t.openInExcel}
                     </button>
                   )}
                   <button
