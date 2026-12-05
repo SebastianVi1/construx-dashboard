@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, mock } from 'bun:test'
 import type { AxiosInstance } from 'axios'
-import { ApiError, configureHttp } from '../../../lib/http'
+import { ApiError, configureHttp, REQUEST_TIMEOUT_MS } from '../../../lib/http'
 import {
   addProgressNote,
   listProgressNotes,
@@ -20,7 +20,7 @@ const note = {
   photos: [],
 }
 const csrf = { data: { headerName: 'X-XSRF-TOKEN', token: 'proof' } }
-const sent = { withCredentials: true, headers: { 'X-XSRF-TOKEN': 'proof', Accept: 'application/problem+json, application/json' } }
+const sent = { withCredentials: true, headers: { 'X-XSRF-TOKEN': 'proof', Accept: 'application/problem+json, application/json' }, timeout: REQUEST_TIMEOUT_MS }
 afterEach(() => mock.restore())
 
 describe('listProgressNotes', () => {
