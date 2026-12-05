@@ -7,7 +7,6 @@ const MAIN_SCREENS = new Set([
   '/finance',
   '/sites',
   '/tasks',
-  '/prices',
   '/documents',
   '/crews',
   '/equipment',

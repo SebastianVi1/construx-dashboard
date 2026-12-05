@@ -3,30 +3,21 @@ import { peopleChildren, peoplePageRedirect, sectionForPath, workspaceNavItems }
 
 describe('workspaceNavItems', () => {
   it('always lists sites first and always includes documents', () => {
-    expect(workspaceNavItems({ seesOwnTasks: false, seesPrices: false, managesMembers: false, managesRoles: false }).map((item) => item.key)).toEqual(['sites', 'documents'])
+    expect(workspaceNavItems({ seesOwnTasks: false, managesMembers: false, managesRoles: false }).map((item) => item.key)).toEqual(['sites', 'documents'])
   })
 
   it('adds my tasks and people only when the role allows them', () => {
     expect(
-      workspaceNavItems({ seesOwnTasks: true, seesPrices: false, managesMembers: true, managesRoles: true }).map((item) => item.to),
+      workspaceNavItems({ seesOwnTasks: true, managesMembers: true, managesRoles: true }).map((item) => item.to),
     ).toEqual(['/sites', '/tasks', '/documents', '/members'])
     expect(
-      workspaceNavItems({ seesOwnTasks: false, seesPrices: false, managesMembers: true, managesRoles: true }).map((item) => item.key),
+      workspaceNavItems({ seesOwnTasks: false, managesMembers: true, managesRoles: true }).map((item) => item.key),
     ).toEqual(['sites', 'documents', 'people'])
-  })
-
-  it('places prices after my tasks and before people when the role sees prices', () => {
-    expect(
-      workspaceNavItems({ seesOwnTasks: true, seesPrices: true, managesMembers: true, managesRoles: true }).map((item) => item.to),
-    ).toEqual(['/sites', '/tasks', '/prices', '/documents', '/members'])
-    expect(
-      workspaceNavItems({ seesOwnTasks: false, seesPrices: true, managesMembers: false, managesRoles: false }).map((item) => item.key),
-    ).toEqual(['sites', 'prices', 'documents'])
   })
 })
 
 describe('people group', () => {
-  const base = { seesOwnTasks: false, seesPrices: false }
+  const base = { seesOwnTasks: false }
   const people = (input: { managesMembers: boolean; managesRoles: boolean }) =>
     workspaceNavItems({ ...base, ...input }).find((item) => item.key === 'people')
 
@@ -93,7 +84,6 @@ describe('sectionForPath', () => {
   it('maps a section root to itself', () => {
     expect(sectionForPath('/sites')).toEqual({ key: 'sites', to: '/sites', isRoot: true })
     expect(sectionForPath('/tasks')).toEqual({ key: 'myTasks', to: '/tasks', isRoot: true })
-    expect(sectionForPath('/prices')).toEqual({ key: 'prices', to: '/prices', isRoot: true })
     expect(sectionForPath('/account')).toEqual({ key: 'account', to: '/account', isRoot: true })
   })
 

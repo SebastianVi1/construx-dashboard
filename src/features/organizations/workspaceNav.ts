@@ -1,6 +1,6 @@
 /** A destination of the workspace navigation; `key` names its label in `messages.workspace`. */
 export type WorkspaceNavLink = {
-  key: 'finance' | 'sites' | 'myTasks' | 'prices' | 'documents' | 'members' | 'roles'
+  key: 'finance' | 'sites' | 'myTasks' | 'documents' | 'members' | 'roles'
   to: string
 }
 
@@ -40,14 +40,12 @@ export function peoplePageRedirect(page: 'members' | 'roles', access: PeopleAcce
 export function workspaceNavItems({
   seesFinance = false,
   seesOwnTasks,
-  seesPrices,
   managesMembers,
   managesRoles,
 }: {
   /** Company-wide VIEW_BUDGET: the organization finance dashboard. */
   seesFinance?: boolean
   seesOwnTasks: boolean
-  seesPrices: boolean
   managesMembers: boolean
   managesRoles: boolean
 }): WorkspaceNavItem[] {
@@ -55,7 +53,6 @@ export function workspaceNavItems({
   if (seesFinance) items.push({ key: 'finance', to: '/finance' })
   items.push({ key: 'sites', to: '/sites' })
   if (seesOwnTasks) items.push({ key: 'myTasks', to: '/tasks' })
-  if (seesPrices) items.push({ key: 'prices', to: '/prices' })
   items.push({ key: 'documents', to: '/documents' })
   const people = peopleChildren({ managesMembers, managesRoles })
   if (people.length > 0) items.push({ key: 'people', to: people[0].to, children: people })
@@ -66,7 +63,6 @@ const sections: Omit<WorkspaceSection, 'isRoot'>[] = [
   { key: 'finance', to: '/finance' },
   { key: 'sites', to: '/sites' },
   { key: 'myTasks', to: '/tasks' },
-  { key: 'prices', to: '/prices' },
   { key: 'documents', to: '/documents' },
   // Most specific first: the roles pages are their own root under People.
   { key: 'people', to: '/members/roles' },
