@@ -1,11 +1,10 @@
 import { Suspense, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
-import { DocumentIcon, MaterialsIcon, SitesIcon, SpreadsheetIcon, TasksIcon, TeamIcon } from '../../components/icons'
+import { DocumentIcon, MaterialsIcon, SitesIcon, TasksIcon, TeamIcon } from '../../components/icons'
 import { SkeletonList, Notice } from '../../components/page'
 import { useLocale } from '../../i18n'
 import { GuideHeaderButton, GuideNavButton, GuideProvider } from '../guide'
 import { PermissionsProvider, usePermissions } from '../permissions'
-import { seesWorkbooks } from '../excel/excelAccess'
 import { FinanceIcon } from '../org-finance/FinanceIcon'
 import { seesOrgFinance } from '../org-finance/orgFinanceAccess'
 import { hasPermission } from '../permissions/landing'
@@ -22,7 +21,6 @@ const navIcons: Record<WorkspaceNavItem['key'], typeof SitesIcon> = {
   sites: SitesIcon,
   myTasks: TasksIcon,
   prices: MaterialsIcon,
-  excel: SpreadsheetIcon,
   documents: DocumentIcon,
   people: TeamIcon,
   // Members and roles only appear under People; they share its icon.
@@ -84,7 +82,6 @@ function WorkspaceBody({ guideSlot }: { guideSlot: HTMLDivElement | null }) {
     seesFinance: seesOrgFinance(access),
     seesOwnTasks: hasPermission(access, 'VIEW_ACTIVITY') || hasPermission(access, 'MANAGE_ACTIVITY'),
     seesPrices: can('VIEW_PRICES'),
-    seesBudget: seesWorkbooks(access),
     ...peopleAccess(can),
   })
 

@@ -51,6 +51,7 @@ export const documentsMessages = defineMessages({
     deleteFolderConfirm: 'Delete this folder and all its files?',
     preview: 'Preview',
     openInExcel: 'Open in Excel',
+    openingInExcel: 'Opening…',
   },
   es: {
     pageTitle: 'Documentos',
@@ -102,5 +103,6 @@ export const documentsMessages = defineMessages({
     deleteFolderConfirm: '¿Eliminar esta carpeta y todos sus archivos?',
     preview: 'Previsualizar',
     openInExcel: 'Abrir en Excel',
+    openingInExcel: 'Abriendo…',
   },
 })

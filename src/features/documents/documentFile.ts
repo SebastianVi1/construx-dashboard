@@ -34,3 +34,16 @@ export function documentFileIssue(file: { name: string; size: number }): Documen
   if (file.size > MAX_DOCUMENT_BYTES) return 'tooLarge'
   return null
 }
+
+/**
+ * The logbook is a standard folder seeded for every site. Only workbooks inside
+ * it open in the Excel editor; the rest stay downloadable documents.
+ */
+export function isLogbookFolder(folder: { nameEn: string; nameEs: string; standard: boolean }): boolean {
+  return folder.standard && (folder.nameEn === 'Logbook' || folder.nameEs === 'Bitácora')
+}
+
+/** The Excel editor reads `.xlsx` only; older `.xls` and `.csv` files stay downloads. */
+export function isWorkbookFile(file: { fileName: string }): boolean {
+  return file.fileName.toLowerCase().endsWith('.xlsx')
+}

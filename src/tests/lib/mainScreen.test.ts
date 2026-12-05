@@ -14,7 +14,9 @@ describe('main screens', () => {
     expect(isMainScreen('/sites/abc/phases')).toBe(false)
     expect(isMainScreen('/documents/sites/abc')).toBe(false)
     expect(isMainScreen('/prices/abc')).toBe(false)
+    expect(isMainScreen('/excel')).toBe(false)
     expect(isMainScreen('/excel/folders/abc')).toBe(false)
+    expect(isMainScreen('/excel/abc')).toBe(false)
   })
 
   test('a trailing slash does not change the answer', () => {
