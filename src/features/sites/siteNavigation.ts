@@ -1,4 +1,4 @@
-const tabs = ['overview', 'details', 'list', 'gantt', 'plans', 'reports'] as const
+const tabs = ['overview', 'details', 'list', 'gantt', 'insumos', 'plans', 'reports'] as const
 export type SiteTab = typeof tabs[number]
 
 export function siteTab(params: URLSearchParams): SiteTab {

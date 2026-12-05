@@ -3,7 +3,7 @@ import { siteTab, siteTabSearch, siteSectionUrl } from '../../../features/sites/
 
 describe('site section navigation', () => {
   test('accepts all existing sections and falls back for unknown or missing tabs', () => {
-    for (const tab of ['overview', 'details', 'list', 'gantt', 'plans', 'reports'] as const) {
+    for (const tab of ['overview', 'details', 'list', 'gantt', 'insumos', 'plans', 'reports'] as const) {
       expect(siteTab(new URLSearchParams({ tab }))).toBe(tab)
     }
     expect(siteTab(new URLSearchParams())).toBe('overview')

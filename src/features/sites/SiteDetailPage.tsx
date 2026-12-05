@@ -157,6 +157,9 @@ export function SiteDetailPage() {
         <button type="button" className="filter-tabs__tab" onClick={() => setTab('gantt')} aria-pressed={tab === 'gantt'}>
           {t.detail.tabs.gantt}
         </button>
+        <button type="button" className="filter-tabs__tab" onClick={() => setTab('insumos')} aria-pressed={tab === 'insumos'}>
+          {t.detail.tabs.insumos}
+        </button>
         {canViewPlans ? (
           <button type="button" className="filter-tabs__tab" onClick={() => setTab('plans')} aria-pressed={tab === 'plans'}>
             {t.detail.tabs.plans}
@@ -253,6 +256,13 @@ export function SiteDetailPage() {
         </>
       ) : tab === 'plans' ? (
         canViewPlans ? <SiteFloorPlans siteId={current.id} /> : <Notice tone="error">{m.workspace.forbidden}</Notice>
+      ) : tab === 'insumos' ? (
+        <section className="page-section" aria-labelledby="site-insumos-heading">
+          <div className="page-section__header">
+            <h2 id="site-insumos-heading">{t.detail.tabs.insumos}</h2>
+          </div>
+          <Notice>{t.detail.insumosComingSoon}</Notice>
+        </section>
       ) : tab === 'reports' ? (
         <SiteReportsSection organizationId={organization.id} siteId={current.id} canGenerate={canManage} />
       ) : !can('VIEW_GOAL', current.id, { onSite }) ? (
