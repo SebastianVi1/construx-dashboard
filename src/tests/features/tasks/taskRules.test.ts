@@ -17,6 +17,9 @@ const task: Task = {
     { accessId: 'a-2', membershipId: 'm-crew', fullName: 'Bob', avatarUrl: null, taskRole: 'CREW' },
   ],
   allocatedBudget: null,
+  parentId: null,
+  position: 0,
+  hasChildren: false,
 }
 
 function role(membershipId: string, grants: Array<[string, 'ORGANIZATION' | 'PROJECT' | 'OWN']>): MyAccess {
@@ -50,6 +53,8 @@ describe('taskActions', () => {
       edit: true,
       reassign: true,
       remove: true,
+      addInside: true,
+      move: true,
     })
   })
 
@@ -66,6 +71,8 @@ describe('taskActions', () => {
       edit: false,
       reassign: false,
       remove: false,
+      addInside: false,
+      move: false,
     })
     expect(taskActions(otherWorker, task, { onSite: true })).toMatchObject({ start: false, complete: false, note: false })
   })

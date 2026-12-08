@@ -53,6 +53,15 @@ const calls = (seen: HttpRequest[]) => seen.filter((r) => !r.url.endsWith('/auth
 afterEach(() => configureHttp({ fetcher: async () => ({ status: 599, data: undefined }) }))
 
 describe('pinSchema', () => {
+  it('reads the task an issue is linked to, and no task when a pin has none', () => {
+    const linked = pinSchema.parse({
+      ...pin,
+      task: { id: 't1', goalId: 'g1', goalName: 'Foundations', name: 'Pour slab', status: 'IN_PROGRESS' },
+    })
+    expect(linked.task?.name).toBe('Pour slab')
+    expect(pinSchema.parse(pin).task).toBeNull()
+  })
+
   it('parses a progress photo pin, which has no status, title or assignee', () => {
     const photo = pinSchema.parse({ ...pin, kind: 'PHOTO', title: null, status: null, assignee: null })
     expect(photo.status).toBeNull()
@@ -100,7 +109,17 @@ describe('pin calls', () => {
   it('creates a pin', async () => {
     const seen: HttpRequest[] = []
     serve(201, detail, seen)
-    const body = { kind: 'ISSUE' as const, x: 1, y: 2, title: 'T', description: null, assigneeMembershipId: null, photoKeys: ['k1'] }
+    const body = {
+      kind: 'ISSUE' as const,
+      x: 1,
+      y: 2,
+      title: 'T',
+      description: null,
+      assigneeMembershipId: null,
+      photoKeys: ['k1'],
+      activityId: null,
+      newTask: { goalId: 'g1' },
+    }
     await createPin('o1', 's1', 'fp1', body)
     const [call] = calls(seen)
     expect(call.method).toBe('post')
@@ -108,14 +127,23 @@ describe('pin calls', () => {
     expect(call.body).toEqual(body)
   })
 
-  it('updates a pin with its version', async () => {
+  it('updates a pin with its version and its task', async () => {
     const seen: HttpRequest[] = []
     serve(200, detail, seen)
-    await updatePin('o1', 's1', 'fp1', 'p1', { title: 'T', description: null, x: 1, y: 2, assigneeMembershipId: 'm2', version: 3 })
+    await updatePin('o1', 's1', 'fp1', 'p1', {
+      title: 'T',
+      description: null,
+      x: 1,
+      y: 2,
+      assigneeMembershipId: 'm2',
+      activityId: 't9',
+      version: 3,
+    })
     const [call] = calls(seen)
     expect(call.method).toBe('patch')
     expect(call.url).toBe(`${base}/p1`)
     expect((call.body as { version: number }).version).toBe(3)
+    expect((call.body as { activityId: string }).activityId).toBe('t9')
   })
 
   it('posts a status change with its resolution photos', async () => {

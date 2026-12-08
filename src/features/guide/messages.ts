@@ -223,11 +223,11 @@ export const guideMessages = defineMessages({
     steps: {
       createSite: {
         title: 'Crea tu primera obra',
-        body: 'Una obra reúne su equipo, fases, tareas y presupuesto. Todo lo demás empieza aquí.',
+        body: 'Una obra reúne su equipo, partidas, tareas y presupuesto. Todo lo demás empieza aquí.',
       },
       openSite: {
         title: 'Abre tu obra',
-        body: 'Tus obras aparecen en Obras. Abre una para ver sus datos, su equipo, sus fases y sus tareas.',
+        body: 'Tus obras aparecen en Obras. Abre una para ver sus datos, su equipo, sus partidas y sus tareas.',
       },
       siteDetails: {
         title: 'Completa los datos de la obra',
@@ -242,12 +242,12 @@ export const guideMessages = defineMessages({
         body: 'Unirse a la empresa no pone a nadie en una obra. Agrégalo a su equipo para que pueda trabajar ahí.',
       },
       createPhase: {
-        title: 'Crea una fase',
-        body: 'Una fase es una etapa del trabajo de la obra con sus propias fechas, como Cimentación o Acabados.',
+        title: 'Crea una partida',
+        body: 'Una partida es una etapa del trabajo de la obra con sus propias fechas, como Cimentación o Acabados.',
       },
       assignTask: {
-        title: 'Crea una tarea y asígnala',
-        body: 'Agrega una tarea a una fase y elige quién la hace. La primera persona que agregues la dirige.',
+        title: 'Crea una subpartida y asígnala',
+        body: 'Agrega una subpartida a una partida y elige quién la hace. La primera persona que agregues la dirige.',
       },
       siteBudget: {
         title: 'Asigna el presupuesto de una obra',
@@ -336,12 +336,12 @@ export const guideMessages = defineMessages({
         body: 'Elige a un miembro de la empresa en Agregar una persona y luego Agregar a la obra. Solo el equipo puede recibir tareas aquí.',
       },
       'phase-create': {
-        title: 'Agrega una fase',
+        title: 'Agrega una partida',
         body: 'Ponle nombre y sus fechas de inicio y fin, y guarda.',
       },
       'task-create': {
-        title: 'Agrega una tarea a una fase',
-        body: 'Elige Agregar tarea en una fase y agrega al menos una persona a su equipo antes de guardar.',
+        title: 'Agrega una subpartida a una partida',
+        body: 'Elige Agregar subpartida en una partida y agrega al menos una persona a su equipo antes de guardar.',
       },
       'site-budget-set': {
         title: 'Asigna el presupuesto aquí',

@@ -16,9 +16,26 @@ import {
 } from './pinsApi'
 import type { PhotoPhase, PinDetail, PinKind, PinStatus } from './pinsApi'
 import { getFloorPlanRoster } from './floorPlanRosterApi'
-import { PIN_DESCRIPTION_MAX, PIN_TITLE_MAX, pinErrors, pinInput, pinVariant, type PinValues } from './pinForm'
+import {
+  NO_TASK,
+  PIN_DESCRIPTION_MAX,
+  PIN_TITLE_MAX,
+  defaultTaskMode,
+  pinErrors,
+  pinInput,
+  pinVariant,
+  taskInput,
+  type PinValues,
+  type TaskChoice,
+  type TaskMode,
+} from './pinForm'
 import { MAX_PIN_PHOTOS, uploadPinPhoto } from './pinPhoto'
 import { usePhotoUploads } from './usePhotoUploads'
+import { TaskPicker, type TaskAccess } from './TaskPicker'
+import { usePhases, useTasksByPhase } from './useTaskOptions'
+import { findTaskOption, taskOptionGroups } from './taskOptions'
+import { taskDetailPath } from '../tasks/taskRules'
+import { Link } from 'react-router'
 import { PinIcon } from './floorPlanIcons'
 import { Avatar } from '../profile/Avatar'
 import '../profile/profile.css'
@@ -32,6 +49,8 @@ interface PinSheetProps extends Target {
   mode: PinSheetMode
   /** Managers assign issues, so only they need the site's staff. */
   canManagePlan: boolean
+  /** Which task choices the form offers, by what the caller may do with tasks. */
+  taskAccess: TaskAccess
   /** A pin was created or changed; the list and the plan take the new version. */
   onSaved: (pin: PinDetail) => void
   onDeleted: (pinId: string) => void
@@ -86,7 +105,7 @@ function PhotoInput({ label, disabled, onPick }: { label: string; disabled?: boo
 
 type CreateProps = Omit<PinSheetProps, 'mode'> & { x: number; y: number }
 
-function PinCreateForm({ x, y, canManagePlan, onSaved, onClose, ...target }: CreateProps) {
+function PinCreateForm({ x, y, canManagePlan, taskAccess, onSaved, onClose, ...target }: CreateProps) {
   const { messages: m } = useLocale()
   const t = m.floorPlans.pins
   const { organizationId, siteId, floorPlanId } = target
@@ -97,11 +116,24 @@ function PinCreateForm({ x, y, canManagePlan, onSaved, onClose, ...target }: Cre
   const [assigneeMembershipId, setAssigneeMembershipId] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [saveError, setSaveError] = useState(false)
+  // The API's error code when it gave one ('' otherwise); null while nothing has failed
+  const [saveError, setSaveError] = useState<string | null>(null)
+  // Until the caller picks, the task starts as a new one when they may create tasks
+  const [taskMode, setTaskMode] = useState<TaskMode | null>(null)
+  const [taskActivityId, setTaskActivityId] = useState('')
+  const [taskGoalId, setTaskGoalId] = useState('')
   const uploads = usePhotoUploads((file) => uploadPinPhoto(organizationId, siteId, floorPlanId, file))
   const assignees = useAssignees(target, canManagePlan)
+  const phases = usePhases(target, kind === 'ISSUE' && (taskAccess.canLink || taskAccess.canCreate))
+  const tasks = useTasksByPhase(target, phases.data, kind === 'ISSUE' && taskAccess.canLink)
+  const phaseList = phases.data ?? []
+  const task: TaskChoice = {
+    mode: taskMode ?? defaultTaskMode({ canCreate: taskAccess.canCreate, hasPhases: phaseList.length > 0 }),
+    activityId: taskActivityId,
+    goalId: taskGoalId || (phaseList[0]?.id ?? ''),
+  }
 
-  const values: PinValues = { kind, title, description, assigneeMembershipId, photoCount: uploads.items.length }
+  const values: PinValues = { kind, title, description, assigneeMembershipId, photoCount: uploads.items.length, task }
   const errors = pinErrors(values)
   const shown = submitted ? errors : {}
 
@@ -110,14 +142,21 @@ function PinCreateForm({ x, y, canManagePlan, onSaved, onClose, ...target }: Cre
     setSubmitted(true)
     if (Object.keys(errors).length > 0 || !uploads.allDone || saving) return
     setSaving(true)
-    setSaveError(false)
+    setSaveError(null)
     try {
       onSaved(
-        await createPin(organizationId, siteId, floorPlanId, { kind, x, y, ...pinInput(values), photoKeys: uploads.keys }),
+        await createPin(organizationId, siteId, floorPlanId, {
+          kind,
+          x,
+          y,
+          ...pinInput(values),
+          ...taskInput(values),
+          photoKeys: uploads.keys,
+        }),
       )
-    } catch {
+    } catch (error) {
       // Everything typed and uploaded stays in the form for another try
-      setSaveError(true)
+      setSaveError(error instanceof ApiError ? (error.code ?? '') : '')
       setSaving(false)
     }
   }
@@ -197,6 +236,36 @@ function PinCreateForm({ x, y, canManagePlan, onSaved, onClose, ...target }: Cre
           </div>
         ) : null}
 
+        {kind === 'ISSUE' ? (
+          <>
+            <TaskPicker
+              idPrefix="pin-create"
+              value={task}
+              onChange={(next) => {
+                // Picking an existing task fills the title and details with its own; they can still be changed
+                const picked =
+                  next.mode === 'existing' && next.activityId !== taskActivityId
+                    ? findTaskOption(taskOptionGroups(phaseList, tasks.data ?? {}), next.activityId)
+                    : undefined
+                if (picked) {
+                  setTitle(picked.name.slice(0, PIN_TITLE_MAX))
+                  setDescription((picked.description ?? '').slice(0, PIN_DESCRIPTION_MAX))
+                }
+                setTaskMode(next.mode)
+                setTaskActivityId(next.activityId)
+                setTaskGoalId(next.goalId)
+              }}
+              access={taskAccess}
+              phases={phases}
+              tasks={tasks}
+              current={null}
+              disabled={saving}
+              titleFromTask
+            />
+            {shown.task ? <p className="form-field__error">{t.validation[shown.task]}</p> : null}
+          </>
+        ) : null}
+
         <div className="form-field">
           <span className="form-field__label">{t.photosLabel}</span>
           {uploads.items.length > 0 ? (
@@ -240,7 +309,12 @@ function PinCreateForm({ x, y, canManagePlan, onSaved, onClose, ...target }: Cre
           ) : null}
         </div>
 
-        {saveError ? <p className="error-text" role="alert">{t.saveError}</p> : null}
+        {saveError !== null ? (
+          <p className="error-text" role="alert">
+            {saveError === 'PIN_TASK_NO_LEAD' ? t.task.noLead : t.saveError}
+            {saveError && saveError !== 'PIN_TASK_NO_LEAD' ? ` (${saveError})` : null}
+          </p>
+        ) : null}
         <div className="zone-panel__actions">
           <button type="submit" className="button button--primary" disabled={saving} aria-busy={saving}>
             {saving ? t.saving : t.save}
@@ -259,7 +333,7 @@ const PIN_STEPS: PinStatus[] = ['OPEN', 'RESOLVED', 'CLOSED']
 
 type DetailProps = Omit<PinSheetProps, 'mode'> & { pinId: string }
 
-function PinDetailView({ pinId, onSaved, onDeleted, onClose, nameFor, ...target }: DetailProps) {
+function PinDetailView({ pinId, onSaved, onDeleted, onClose, nameFor, taskAccess, ...target }: DetailProps) {
   const { messages: m, locale } = useLocale()
   const t = m.floorPlans.pins
   const { organizationId, siteId, floorPlanId } = target
@@ -394,12 +468,15 @@ function PinDetailView({ pinId, onSaved, onDeleted, onClose, nameFor, ...target 
         <PinEditForm
           pin={pin}
           assignees={<AssigneeOptions target={target} enabled={pin.can.assign} current={pin} />}
+          scope={{ organizationId, siteId }}
+          taskAccess={taskAccess}
           busy={busy}
           onCancel={() => setEditing(false)}
           onSubmit={(values) =>
             run(async () => {
               const updated = await updatePin(organizationId, siteId, floorPlanId, pin.id, {
                 ...pinInput({ ...values, kind: pin.kind, photoCount: pin.photos.length }),
+                activityId: taskInput({ kind: pin.kind, task: values.task }).activityId,
                 x: pin.x,
                 y: pin.y,
                 version: pin.version,
@@ -469,6 +546,24 @@ function PinDetailView({ pinId, onSaved, onDeleted, onClose, nameFor, ...target 
             <span className="visually-hidden">{t.zone}: </span>
             {pin.zoneName ?? t.noZone}
           </p>
+          {pin.kind === 'ISSUE' && pin.task ? (
+            <p className="pin-task">
+              <span className="pin-task__label">{t.task.linked}</span>
+              {taskAccess.canLink ? (
+                <Link
+                  className="pin-task__name"
+                  to={taskDetailPath({ projectId: siteId, goalId: pin.task.goalId, id: pin.task.id })}
+                >
+                  {pin.task.name}
+                </Link>
+              ) : (
+                <span className="pin-task__name">{pin.task.name}</span>
+              )}
+              <span className="pin-task__phase">
+                {pin.task.goalName} · {t.task.status[pin.task.status]}
+              </span>
+            </p>
+          ) : null}
           {pin.description ? <p className="zone-panel__description">{pin.description}</p> : null}
 
           {pin.can.resolve || pin.can.close || pin.can.reopen ? (
@@ -611,17 +706,21 @@ function AssigneeOptions({ target, enabled, current }: { target: Target; enabled
   )
 }
 
-type EditValues = Pick<PinValues, 'title' | 'description' | 'assigneeMembershipId'>
+type EditValues = Pick<PinValues, 'title' | 'description' | 'assigneeMembershipId' | 'task'>
 
 function PinEditForm({
   pin,
   assignees,
+  scope,
+  taskAccess,
   busy,
   onSubmit,
   onCancel,
 }: {
   pin: PinDetail
   assignees: React.ReactNode
+  scope: { organizationId: string; siteId: string }
+  taskAccess: TaskAccess
   busy: boolean
   onSubmit: (values: EditValues) => void
   onCancel: () => void
@@ -631,7 +730,21 @@ function PinEditForm({
   const [title, setTitle] = useState(pin.title ?? '')
   const [description, setDescription] = useState(pin.description ?? '')
   const [assigneeMembershipId, setAssigneeMembershipId] = useState(pin.assignee?.membershipId ?? '')
-  const errors = pinErrors({ kind: pin.kind, title, description, assigneeMembershipId, photoCount: pin.photos.length })
+  // A pin keeps its task unless the form changes it; without VIEW_ACTIVITY the picker is hidden and the task stays
+  const [task, setTask] = useState<TaskChoice>(() =>
+    pin.task ? { mode: 'existing', activityId: pin.task.id, goalId: '' } : NO_TASK,
+  )
+  const linkable = pin.kind === 'ISSUE' && taskAccess.canLink
+  const phases = usePhases(scope, linkable)
+  const tasks = useTasksByPhase(scope, phases.data, linkable)
+  const errors = pinErrors({
+    kind: pin.kind,
+    title,
+    description,
+    assigneeMembershipId,
+    photoCount: pin.photos.length,
+    task,
+  })
 
   return (
     <form
@@ -639,7 +752,9 @@ function PinEditForm({
       noValidate
       onSubmit={(e) => {
         e.preventDefault()
-        if (!errors.title && !errors.description) onSubmit({ title, description, assigneeMembershipId })
+        if (!errors.title && !errors.description && !errors.task) {
+          onSubmit({ title, description, assigneeMembershipId, task })
+        }
       }}
     >
       <div className="form-field">
@@ -682,6 +797,22 @@ function PinEditForm({
             {assignees}
           </select>
         </div>
+      ) : null}
+      {linkable ? (
+        <>
+          <TaskPicker
+            idPrefix="pin-edit"
+            value={task}
+            onChange={setTask}
+            // Only an existing task can be picked now; a new one is made with the pin
+            access={{ canLink: true, canCreate: false }}
+            phases={phases}
+            tasks={tasks}
+            current={pin.task}
+            disabled={busy || !pin.can.edit}
+          />
+          {errors.task ? <p className="form-field__error">{t.validation[errors.task]}</p> : null}
+        </>
       ) : null}
       <div className="zone-panel__actions">
         <button type="submit" className="button button--primary" disabled={busy} aria-busy={busy}>

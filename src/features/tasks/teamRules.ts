@@ -30,9 +30,12 @@ export function removeFromTeam(team: TeamPlace[], accessId: string): TeamPlace[]
   return left.map((place) => (place.accessId === heir ? { ...place, taskRole: 'LEAD' } : place))
 }
 
-/** Why the server would reject this team: nobody in it, or not exactly one Lead. */
-export function teamIssue(team: TeamPlace[]): 'empty' | 'lead' | null {
-  if (team.length === 0) return 'empty'
+/**
+ * Why the server would reject this team: nobody in it, or not exactly one Lead. A task with child tasks may have
+ * nobody in it (`allowEmpty`, ADR 0012); with anyone in it, it still needs exactly one Lead.
+ */
+export function teamIssue(team: TeamPlace[], options: { allowEmpty?: boolean } = {}): 'empty' | 'lead' | null {
+  if (team.length === 0) return options.allowEmpty ? null : 'empty'
   return team.filter((place) => place.taskRole === 'LEAD').length === 1 ? null : 'lead'
 }
 

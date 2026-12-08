@@ -19,13 +19,16 @@ function task(id: string, goalId: string, startAt: string, dueAt: string, status
     completedAt: null,
     assignees: [{ accessId: 'a-1', membershipId: 'm-1', fullName: 'Ana', avatarUrl: null, taskRole: 'LEAD' }],
     allocatedBudget: null,
+    parentId: null,
+    position: 0,
+    hasChildren: false,
   }
 }
 
 const both = { canManageGoal: true, canManageTask: true }
 
 describe('buildRows', () => {
-  it('orders phases by start then due, each followed by its tasks in start order', () => {
+  it('orders phases by start then due, each followed by its tasks in tree order (position, then due date)', () => {
     const goals = [
       goal('late', '2027-02-01T00:00:00Z', '2027-03-01T00:00:00Z'),
       goal('long', '2027-01-01T00:00:00Z', '2027-04-01T00:00:00Z'),
@@ -38,7 +41,7 @@ describe('buildRows', () => {
       ],
       late: [task('l1', 'late', '2027-02-02T00:00:00Z', '2027-02-03T00:00:00Z')],
     }
-    expect(buildRows(goals, tasks, both).map((row) => row.id)).toEqual(['short', 's1', 's2', 'long', 'late', 'l1'])
+    expect(buildRows(goals, tasks, both).map((row) => row.id)).toEqual(['short', 's2', 's1', 'long', 'late', 'l1'])
   })
 
   it('carries kind, label, dates, status and the phase of each task', () => {
@@ -65,6 +68,8 @@ describe('buildRows', () => {
       status: 'DONE',
       goal: phase,
       task: done,
+      depth: 0,
+      hasChildren: false,
       canDrag: true,
     })
   })

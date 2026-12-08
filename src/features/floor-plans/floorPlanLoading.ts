@@ -42,8 +42,8 @@ export type FloorPlanLoadKeys = { plan: string | null; calibration: string | nul
 
 /**
  * Which reads of a plan run, as `useRemoteData` keys (null = do not load). Each read is keyed by
- * company, Site and plan, so switching any of them drops the old answers. The calibration is read
- * once the plan is rendered; zones and occupants only once it is calibrated (`null` = not calibrated).
+ * company, Site and plan, so switching any of them drops the old answers. The scale is read once the
+ * plan is rendered; zones and occupants load once that read has answered (`null` = no scale saved).
  */
 export function floorPlanLoadKeys(
   organizationId: string,
@@ -57,7 +57,7 @@ export function floorPlanLoadKeys(
   return {
     plan,
     calibration: ready ? plan : null,
-    state: ready && calibration ? plan : null,
+    state: ready && calibration !== undefined ? plan : null,
   }
 }
 

@@ -100,6 +100,8 @@ export function GanttChart({
   const [zoom, setZoom] = useState<Zoom>('week')
   const [drag, setDrag] = useState<Drag | null>(null)
   const clicks = useRef(createClickGuard())
+  const scroll = useRef<HTMLDivElement>(null)
+  const todayLine = useRef<HTMLSpanElement>(null)
 
   const range = buildRange(
     rows.filter((row) => row.kind === 'phase'),
@@ -149,6 +151,16 @@ export function GanttChart({
     } finally {
       setDrag(null)
     }
+  }
+
+  /** Scrolls the chart sideways so today's day sits in the middle of the visible area. */
+  function focusToday() {
+    const box = scroll.current
+    const line = todayLine.current
+    if (!box || !line) return
+    const offset = line.getBoundingClientRect().left - box.getBoundingClientRect().left
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    box.scrollTo({ left: box.scrollLeft + offset - box.clientWidth / 2, behavior: reduceMotion ? 'auto' : 'smooth' })
   }
 
   function click(row: GanttRow, detail: number) {
@@ -268,13 +280,13 @@ export function GanttChart({
       </ul>
       <p className="gantt__hint">{canDragAny ? `${t.manageHint} ${t.colorHint}` : t.viewHint}</p>
 
-      <div className="gantt__scroll">
+      <div className="gantt__scroll" ref={scroll}>
         <div className="gantt__sheet" style={sheetStyle}>
           <div className="gantt__head">
             <div className="gantt__corner">{t.nameColumn}</div>
-            <div className="gantt__scale" aria-hidden="true">
+            <div className="gantt__scale">
               {gridTicks.map((tick) => (
-                <span key={tick.left} className="gantt__tick data-mono" style={{ left: tick.left }}>
+                <span key={tick.left} className="gantt__tick data-mono" style={{ left: tick.left }} aria-hidden="true">
                   {tick.label}
                 </span>
               ))}
@@ -288,9 +300,17 @@ export function GanttChart({
                   {t.siteEnd}
                 </span>
               ) : null}
-              <span className="gantt__flag" data-edge="today" style={{ left: todayX }}>
+              <button
+                type="button"
+                className="gantt__flag"
+                data-edge="today"
+                style={{ left: todayX }}
+                title={t.focusToday}
+                aria-label={t.focusToday}
+                onClick={focusToday}
+              >
                 {t.today}
-              </span>
+              </button>
             </div>
           </div>
 
@@ -300,7 +320,7 @@ export function GanttChart({
                 <span key={tick.left} className="gantt__gridline" style={{ left: tick.left }} />
               ))}
               {frame ? <span className="gantt__window" style={{ left: frame.left, width: frame.width }} /> : null}
-              <span className="gantt__today" style={{ left: todayX }} />
+              <span className="gantt__today" ref={todayLine} style={{ left: todayX }} />
             </div>
             <ol className="gantt__rows">
               {rows.map((row) => (

@@ -26,6 +26,9 @@ const task: Task = {
   completedAt: null,
   assignees: [{ accessId: 'a-1', membershipId: 'm-1', fullName: 'Ana', avatarUrl: null, taskRole: 'LEAD' }],
   allocatedBudget: null,
+  parentId: null,
+  position: 0,
+  hasChildren: false,
 }
 
 type Values = { name: string; startAt: string; dueAt: string }
@@ -57,13 +60,15 @@ describe('task form', () => {
     expect(issues({ ...valid, startAt: '2026-12-01' }, phase)).toEqual([])
   })
 
-  it('rejects dates before notBefore when creating', () => {
-    const notBefore = new Date(2027, 0, 1).getTime()
-    const creating = makeTaskSchema(messages, undefined, 'color', notBefore)
+  it('accepts dates in the past, as long as they are inside the phase', () => {
+    const phase = { startAt: '2026-06-01T00:00:00Z', dueAt: '2027-03-01T00:00:00Z' }
+    const creating = makeTaskSchema(messages, phase, 'color')
     const issuesWith = (values: Values) =>
       creating.safeParse(values).error?.issues.map((issue) => issue.message) ?? []
-    expect(issuesWith({ name: 'x', startAt: '2026-12-01', dueAt: '2026-12-15' })).toEqual(['startPast', 'duePast'])
-    expect(issuesWith({ name: 'x', startAt: '2027-01-01', dueAt: '2027-01-15' })).toEqual([])
+    expect(issuesWith({ name: 'x', startAt: '2026-12-01', dueAt: '2026-12-15' })).toEqual([])
+    expect(issuesWith({ name: 'x', startAt: '2026-07-10', dueAt: '2026-07-15' })).toEqual([])
+    expect(issuesWith({ name: 'x', startAt: '2026-03-01', dueAt: '2026-03-15' })).not.toEqual([])
+    expect(issuesWith({ name: 'x', startAt: '2027-02-01', dueAt: '2027-04-15' })).not.toEqual([])
   })
 
   it('splits an edit into the PATCH fields and a new team, sending only changes', () => {
