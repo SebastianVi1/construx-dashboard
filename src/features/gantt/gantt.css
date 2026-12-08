@@ -209,8 +209,16 @@
 
 .gantt__flag[data-edge='today'] {
   transform: translateX(-50%);
+  border: 0;
   background: var(--cx-brand);
   color: var(--cx-on-brand);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.gantt__flag[data-edge='today']:focus-visible {
+  outline: 2px solid var(--cx-focus);
+  outline-offset: 2px;
 }
 
 .gantt__body {
