@@ -1457,6 +1457,31 @@
   color: var(--cx-muted);
 }
 
+/* The task an issue is linked to */
+.pin-task {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.pin-task__label {
+  color: var(--cx-muted);
+}
+
+.pin-task__name {
+  color: var(--cx-ink);
+  font-weight: 600;
+}
+
+.pin-task__phase {
+  color: var(--cx-muted);
+  font-size: 12.5px;
+}
+
 .pin-sheet__subheading {
   margin: 0 0 6px;
   color: var(--cx-muted);

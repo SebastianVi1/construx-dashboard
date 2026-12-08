@@ -41,6 +41,11 @@ export function FloorPlanPage() {
 
   const { can } = usePermissions()
   const canManagePlan = can('MANAGE_PLAN') ?? false
+  // Tasks a pin may link to, and create: creating one takes both task permissions, as the activity API does
+  const taskAccess = {
+    canLink: can('VIEW_ACTIVITY', siteId),
+    canCreate: can('MANAGE_ACTIVITY', siteId) && can('ASSIGN_ACTIVITY', siteId),
+  }
 
   const orgId = organization?.id ?? ''
   const plan = useFloorPlan(orgId, siteId, floorPlanId)
@@ -357,6 +362,7 @@ export function FloorPlanPage() {
                     siteId={siteId}
                     floorPlanId={floorPlanId}
                     canManagePlan={canManagePlan}
+                    taskAccess={taskAccess}
                     onSaved={(pin) => {
                       pins.upsert(pin)
                       // Assigning an issue also places the person in the pin's zone

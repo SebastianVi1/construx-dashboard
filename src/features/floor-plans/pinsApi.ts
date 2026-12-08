@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { getJson, sendJson, deleteJson } from '../../lib/http'
 import { floorPlanPath } from '../../lib/apiPaths'
+import { taskStatuses } from '../tasks/tasksApi'
 
 export const pinKindSchema = z.enum(['ISSUE', 'PHOTO'])
 export type PinKind = z.infer<typeof pinKindSchema>
@@ -12,6 +13,17 @@ export const photoPhaseSchema = z.enum(['REPORT', 'RESOLUTION'])
 export type PhotoPhase = z.infer<typeof photoPhaseSchema>
 
 const personRefSchema = z.object({ membershipId: z.string().min(1), fullName: z.string().nullable() })
+
+/** The task that handles an issue, as a pin shows it. Null when the caller may not see the task. */
+export const pinTaskSchema = z.object({
+  id: z.string().min(1),
+  goalId: z.string().min(1),
+  goalName: z.string(),
+  name: z.string(),
+  description: z.string().nullable().default(null),
+  status: z.enum(taskStatuses),
+})
+export type PinTask = z.infer<typeof pinTaskSchema>
 
 export const pinPhotoSchema = z.object({
   id: z.string().min(1),
@@ -44,6 +56,8 @@ export const pinSchema = z.object({
   createdAt: z.string(),
   resolvedAt: z.string().nullable(),
   closedAt: z.string().nullable(),
+  /** The task that handles the issue; null for photos and unlinked issues. */
+  task: pinTaskSchema.nullable().default(null),
   can: z.object({
     edit: z.boolean(),
     assign: z.boolean(),
@@ -85,6 +99,10 @@ export type CreatePinRequest = {
   description: string | null
   assigneeMembershipId: string | null
   photoKeys: string[]
+  /** An existing task of the site to link; issues only. */
+  activityId: string | null
+  /** A task to create with the pin, in this phase; issues only. Not sent with `activityId`. */
+  newTask: { goalId: string } | null
 }
 
 export type UpdatePinRequest = {
@@ -93,6 +111,8 @@ export type UpdatePinRequest = {
   x: number
   y: number
   assigneeMembershipId: string | null
+  /** The task to link; null unlinks it. */
+  activityId: string | null
   version: number
 }
 
