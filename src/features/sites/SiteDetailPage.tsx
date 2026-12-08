@@ -13,7 +13,6 @@ import { useCurrentOrganization } from '../organizations/organizations-context'
 import { usePermissions } from '../permissions'
 import { GuideHelpButton } from '../guide'
 import { ArchiveSiteDialog } from './ArchiveSiteDialog'
-import { SiteBudget } from './SiteBudget'
 import { ProgressMeter, SiteStatusBadge } from './SiteBits'
 import { SiteDetailsForm } from './SiteDetailsForm'
 import { SiteOverviewTab } from './SiteOverviewTab'
@@ -26,7 +25,7 @@ import { listSiteAccess, siteErrorKind, type Site } from './sitesApi'
 import '../../components/filter/filter-tabs.css'
 import './sites.css'
 
-/** One site: its details (editable with MANAGE_PROJECT), budget (finance roles), progress, people, plans and its phases. */
+/** One site: its details (editable with MANAGE_PROJECT), budget summary (finance roles), progress, people, plans and its phases. */
 export function SiteDetailPage() {
   const { siteId = '' } = useParams()
   const { messages: m, locale } = useLocale()
@@ -52,7 +51,7 @@ export function SiteDetailPage() {
   const jumpedTo = useRef('')
   const hasSite = site.data !== undefined
   useEffect(() => {
-    if (tab !== 'details' || !hasSite || !['site-team', 'site-budget'].includes(anchor)) return
+    if (tab !== 'details' || !hasSite || anchor !== 'site-team') return
     if (jumpedTo.current === location.key) return
     jumpedTo.current = location.key
     const section = document.getElementById(anchor)
@@ -180,72 +179,60 @@ export function SiteDetailPage() {
           canManageBudget={can('MANAGE_BUDGET')}
           canViewBudget={can('VIEW_BUDGET')}
           canViewGoals={can('VIEW_GOAL', current.id, { onSite }) ?? false}
+          onSaved={saved}
         />
       ) : tab === 'details' ? (
         <>
-          <div className="site-columns">
-            <section className="page-section" aria-labelledby="site-details-heading" data-tour="site-details-form">
-              <div className="page-section__header">
-                <h2 id="site-details-heading">{t.detail.details}</h2>
-              </div>
-              {canManage ? (
-                <SiteDetailsForm
-                  key={formVersion}
-                  organizationId={organization.id}
-                  site={current}
-                  onSaved={(updated) => saved(updated, t.detail.saved)}
-                />
-              ) : (
-                <dl className="site-facts">
-                  <div>
-                    <dt>{t.field.name}</dt>
-                    <dd>{current.name}</dd>
-                  </div>
-                  <div>
-                    <dt>{t.field.address}</dt>
-                    <dd>{current.address || t.noAddress}</dd>
-                  </div>
-                  <div>
-                    <dt>{t.field.startDate}</dt>
-                    <dd className="data-mono">{current.startDate ? dateText(current.startDate, locale) : t.detail.notScheduled}</dd>
-                  </div>
-                  <div>
-                    <dt>{t.field.expectedEndDate}</dt>
-                    <dd className="data-mono">
-                      {current.expectedEndDate ? dateText(current.expectedEndDate, locale) : t.detail.notScheduled}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t.field.status}</dt>
-                    <dd>{t.status[current.status]}</dd>
-                  </div>
-                </dl>
-              )}
-            </section>
-
-            <div id="site-team" className="site-section-target" tabIndex={-1} data-tour="site-team">
-              <SitePeople
-                organizationId={organization.id}
-                siteId={current.id}
-                people={people}
-                canManage={canManage}
-                canSeeRates={canManage || (can('VIEW_BUDGET') ?? false)}
-                myMembershipId={myMembershipId}
-              />
+          <section className="page-section site-details" aria-labelledby="site-details-heading" data-tour="site-details-form">
+            <div className="page-section__header">
+              <h2 id="site-details-heading">{t.detail.details}</h2>
             </div>
-          </div>
-
-          {can('VIEW_BUDGET') ? (
-            <div id="site-budget" className="site-section-target" tabIndex={-1}>
-              <SiteBudget
+            {canManage ? (
+              <SiteDetailsForm
+                key={formVersion}
                 organizationId={organization.id}
                 site={current}
-                canManage={can('MANAGE_BUDGET')}
-                onSaved={saved}
-                onNotice={setSavedNotice}
+                onSaved={(updated) => saved(updated, t.detail.saved)}
               />
-            </div>
-          ) : null}
+            ) : (
+              <dl className="site-facts">
+                <div>
+                  <dt>{t.field.name}</dt>
+                  <dd>{current.name}</dd>
+                </div>
+                <div>
+                  <dt>{t.field.address}</dt>
+                  <dd>{current.address || t.noAddress}</dd>
+                </div>
+                <div>
+                  <dt>{t.field.startDate}</dt>
+                  <dd className="data-mono">{current.startDate ? dateText(current.startDate, locale) : t.detail.notScheduled}</dd>
+                </div>
+                <div>
+                  <dt>{t.field.expectedEndDate}</dt>
+                  <dd className="data-mono">
+                    {current.expectedEndDate ? dateText(current.expectedEndDate, locale) : t.detail.notScheduled}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t.field.status}</dt>
+                  <dd>{t.status[current.status]}</dd>
+                </div>
+              </dl>
+            )}
+          </section>
+
+          <div id="site-team" className="site-section-target" tabIndex={-1} data-tour="site-team">
+            <SitePeople
+              organizationId={organization.id}
+              siteId={current.id}
+              people={people}
+              canManage={canManage}
+              canSeeRates={canManage || (can('VIEW_BUDGET') ?? false)}
+              myMembershipId={myMembershipId}
+            />
+          </div>
+
           {canManage && current.status !== 'ARCHIVED' ? (
             <section className="page-section site-secondary-actions" aria-label={t.detail.archive}>
               <button type="button" className="button button--danger" onClick={() => setArchiveOpen(true)}>

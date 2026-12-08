@@ -1,15 +1,19 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { useRemoteData, type RemoteData } from '../../components/data/useRemoteData'
 import { Notice } from '../../components/page'
 import { formatMessage, useLocale } from '../../i18n'
+import { BudgetAmountDialog } from '../finance/BudgetAmountDialog'
 import { getBudgetSummary } from '../finance/financeApi'
 import { roleLabel } from '../permissions'
 import { Avatar } from '../profile/Avatar'
 import { BudgetOverviewSkeleton, SiteTeamSkeleton } from './SiteSkeletons'
 import { PhasesProgressCard } from './PhasesProgressCard'
 import { BudgetOverview } from './SiteBudget'
+import { allocationIssue } from './budgetRules'
+import { saveSiteBudget } from './siteBudgetSave'
 import { siteSectionUrl } from './siteNavigation'
-import type { Site, SiteAccess } from './sitesApi'
+import { siteErrorKind, type Site, type SiteAccess } from './sitesApi'
 import { teamPreview } from './teamPreview'
 import '../profile/profile.css'
 
@@ -25,6 +29,8 @@ type Props = {
   canManageBudget: boolean
   canViewBudget: boolean
   canViewGoals: boolean
+  /** Called with the site after its budget is saved or removed, and the notice to show. */
+  onSaved: (site: Site, notice: string) => void
 }
 
 export function SiteOverviewTab({
@@ -36,11 +42,13 @@ export function SiteOverviewTab({
   canManageBudget,
   canViewBudget,
   canViewGoals,
+  onSaved,
 }: Props) {
   const { messages: m } = useLocale()
   const t = m.sites.overview
   const budgetKey = canViewBudget ? `${organizationId}:${site.id}:budget-overview` : null
   const budget = useRemoteData(budgetKey, () => getBudgetSummary(organizationId, site.id))
+  const [editingBudget, setEditingBudget] = useState(false)
   const teamUrl = siteSectionUrl(site.id, 'details', 'site-team')
 
   return (
@@ -49,9 +57,11 @@ export function SiteOverviewTab({
         <section className="page-section" aria-labelledby="overview-budget-heading">
           <div className="page-section__header">
             <h2 id="overview-budget-heading">{t.budgetTitle}</h2>
-            <Link to={siteSectionUrl(site.id, 'details', 'site-budget')}>
-              {canManageBudget ? t.manageBudget : t.viewBudget}
-            </Link>
+            {canManageBudget ? (
+              <button type="button" className="button" onClick={() => setEditingBudget(true)}>
+                {t.manageBudget}
+              </button>
+            ) : null}
           </div>
           {budget.status === 'loading' && !budget.data ? (
             <BudgetOverviewSkeleton />
@@ -63,6 +73,22 @@ export function SiteOverviewTab({
             <BudgetOverview summary={budget.data} />
           ) : null}
         </section>
+      ) : null}
+
+      {editingBudget ? (
+        <BudgetAmountDialog
+          title={m.sites.budget.dialogTitle}
+          description={m.sites.budget.dialogBody}
+          current={budget.data?.allocatedBudget ?? site.allocatedBudget}
+          save={async (amount) => {
+            const updated = await saveSiteBudget(organizationId, site.id, amount)
+            setEditingBudget(false)
+            budget.reload()
+            onSaved(updated, amount === null ? m.sites.budget.removed : m.sites.budget.saved)
+          }}
+          errorMessage={(error) => m.sites.budget.error[allocationIssue(error) ?? siteErrorKind(error)]}
+          onClose={() => setEditingBudget(false)}
+        />
       ) : null}
 
       {canViewGoals ? (

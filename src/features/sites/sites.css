@@ -279,11 +279,9 @@
   line-height: 20px;
 }
 
-.site-columns {
-  display: grid;
-  grid-template-columns: minmax(280px, 400px) minmax(0, 1fr);
-  gap: var(--cx-section-gap);
-  align-items: start;
+/* The details form and facts read best at form width; the team table below takes the full page. */
+.site-details {
+  max-width: 480px;
 }
 
 .site-facts {
@@ -328,12 +326,6 @@
 
 .assign-person__select select {
   min-height: 44px;
-}
-
-@media (max-width: 960px) {
-  .site-columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @media (max-width: 640px) {
