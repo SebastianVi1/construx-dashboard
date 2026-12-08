@@ -102,8 +102,10 @@ export const sitesMessages = defineMessages({
         details: 'Details',
         list: 'Tasks',
         gantt: 'Gantt',
+        insumos: 'Supplies',
         plans: 'Plans',
       },
+      insumosComingSoon: 'This section is coming soon. You will manage this site’s supplies here.',
     },
     overview: {
       budgetTitle: 'Budget',
@@ -332,8 +334,10 @@ export const sitesMessages = defineMessages({
         details: 'Datos',
         list: 'Tareas',
         gantt: 'Gantt',
+        insumos: 'Insumos',
         plans: 'Planos',
       },
+      insumosComingSoon: 'Esta sección estará disponible próximamente. Aquí gestionarás los insumos de esta obra.',
     },
     overview: {
       budgetTitle: 'Presupuesto',

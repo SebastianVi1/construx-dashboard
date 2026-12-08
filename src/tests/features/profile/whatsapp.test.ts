@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, mock } from 'bun:test'
 import type { AxiosInstance } from 'axios'
-import { ApiError, configureHttp } from '../../../lib/http'
+import { ApiError, configureHttp, REQUEST_TIMEOUT_MS } from '../../../lib/http'
 import {
   changeWhatsAppLanguage,
   createLinkCode,
@@ -21,6 +21,7 @@ import { recordGuideMarks } from '../../support/guideMarks'
 const csrfHeaders = {
   withCredentials: true,
   headers: { 'X-XSRF-TOKEN': 'proof', Accept: 'application/problem+json, application/json' },
+  timeout: REQUEST_TIMEOUT_MS,
 }
 const unlinked = { linked: false, number: null, language: null, linkedAt: null, construxNumber: '+15550000001' }
 const linked = {

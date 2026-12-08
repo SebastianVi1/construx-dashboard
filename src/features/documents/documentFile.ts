@@ -34,3 +34,22 @@ export function documentFileIssue(file: { name: string; size: number }): Documen
   if (file.size > MAX_DOCUMENT_BYTES) return 'tooLarge'
   return null
 }
+
+/**
+ * The logbook is a standard folder seeded for every site. Only workbooks inside
+ * it open in the Excel editor; the rest stay downloadable documents.
+ */
+export function isLogbookFolder(folder: { nameEn: string; nameEs: string; standard: boolean }): boolean {
+  return folder.standard && (folder.nameEn === 'Logbook' || folder.nameEs === 'Bitácora')
+}
+
+/**
+ * The Excel editor reads OOXML `.xlsx`. Some uploads keep a second, misleading
+ * extension (`lista.xlsx.xls`, usually from a Windows save dialog) while their
+ * bytes are still OOXML, so the workbook extension may be followed by more
+ * extensions. A real legacy `.xls` stays a download: the editor cannot read the
+ * old binary format.
+ */
+export function isWorkbookFile(file: { fileName: string }): boolean {
+  return /\.xlsx(?:\.[a-z0-9]+)*$/i.test(file.fileName)
+}
