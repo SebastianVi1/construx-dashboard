@@ -84,11 +84,11 @@ describe('floorPlanLoadKeys', () => {
     })
   })
 
-  it('reads the calibration of a ready plan, and zones only once it is calibrated', () => {
+  it('reads the scale of a ready plan, and zones once that read has answered (with or without a scale)', () => {
     expect(floorPlanLoadKeys('o1', 's1', 'fp1', plan(), undefined)).toEqual({
       plan: 'o1:s1:fp1', calibration: 'o1:s1:fp1', state: null,
     })
-    expect(floorPlanLoadKeys('o1', 's1', 'fp1', plan(), null).state).toBeNull()
+    expect(floorPlanLoadKeys('o1', 's1', 'fp1', plan(), null).state).toBe('o1:s1:fp1')
     expect(floorPlanLoadKeys('o1', 's1', 'fp1', plan(), calibration).state).toBe('o1:s1:fp1')
   })
 

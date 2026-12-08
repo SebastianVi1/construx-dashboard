@@ -19,12 +19,10 @@ export type FloorPlanData = {
   status: RemoteStatus
   /** Read the plan again: retry after an error, or a fresh view URL. */
   reload: () => void
-  /** null = the plan is not calibrated yet. */
+  /** The scale saved for this plan, or null: a plan without one draws in plan units. */
   calibration: Calibration | null
   calibrationStatus: RemoteStatus
   reloadCalibration: () => void
-  /** Show a calibration just saved; zones and occupants load once there is one. */
-  calibrated: (calibration: Calibration) => void
   zones: Zone[]
   assignments: AssignmentData[]
   occupantsByZone: Record<string, Occupant[]>
@@ -54,7 +52,7 @@ export function useFloorPlan(organizationId: string, siteId: string, floorPlanId
     findCalibration(organizationId, siteId, floorPlanId),
   )
   const calibration = calibrationRead.data ?? null
-  const state = useRemoteData(keysFor(floorPlan, calibration).state, () =>
+  const state = useRemoteData(keysFor(floorPlan, calibrationRead.data).state, () =>
     getFloorPlanState(organizationId, siteId, floorPlanId, localIsoDate()),
   )
 
@@ -90,10 +88,6 @@ export function useFloorPlan(organizationId: string, siteId: string, floorPlanId
     calibration,
     calibrationStatus: calibrationRead.status,
     reloadCalibration: calibrationRead.reload,
-    calibrated: (saved) => {
-      if (calibrationRead.status === 'ready') calibrationRead.update(() => saved)
-      else calibrationRead.reload()
-    },
     zones,
     assignments,
     occupantsByZone,

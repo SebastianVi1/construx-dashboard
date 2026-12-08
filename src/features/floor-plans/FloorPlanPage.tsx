@@ -6,13 +6,11 @@ import { useLocale } from '../../i18n'
 import { useCurrentOrganization } from '../organizations/organizations-context'
 import { usePermissions } from '../permissions'
 import { FloorPlanViewer } from './FloorPlanViewer'
-import { CalibrationTool } from './CalibrationTool'
 import { ZoneLayer } from './ZoneLayer'
 import { ZoneDrawTool } from './ZoneDrawTool'
 import { ZonePanel } from './ZonePanel'
 import { AssignmentPanel } from './AssignmentPanel'
 import { OccupantBubble } from './OccupantBubble'
-import type { Calibration } from './calibrationApi'
 import type { Zone } from './zonesApi'
 import { createAssignment, reassignToZone } from './zoneAssignmentsApi'
 import type { DraggableResource, ReassignDrag } from './zoneAssignmentsApi'
@@ -22,7 +20,7 @@ import { useFloorPlan } from './useFloorPlan'
 import { usePlanAttendance } from './usePlanAttendance'
 import { overlayAttendance } from './attendanceOverlay'
 import { localIsoDate } from './floorPlanStateApi'
-import { PinIcon, ScaleIcon } from './floorPlanIcons'
+import { PinIcon } from './floorPlanIcons'
 import { PinLayer } from './PinLayer'
 import { PinAddTool } from './PinAddTool'
 import { PinSheet, type PinSheetMode } from './PinSheet'
@@ -31,6 +29,9 @@ import { usePins } from './usePins'
 import { visiblePins } from './pinForm'
 import type { Pin } from './pinsApi'
 import './floor-plans.css'
+
+/** A plan without a saved scale draws in plan units: one unit per pixel. */
+const UNCALIBRATED_METERS_PER_PX = 1
 
 export function FloorPlanPage() {
   const { siteId = '', floorPlanId = '' } = useParams()
@@ -48,7 +49,6 @@ export function FloorPlanPage() {
   const attendance = usePlanAttendance(orgId, siteId)
   const occupantsByZone = overlayAttendance(plan.occupantsByZone, attendance.data, localIsoDate(), zones)
 
-  const [calibrating, setCalibrating] = useState(false)
   const [mapInstance, setMapInstance] = useState<L.Map | null>(null)
 
   // Zone state
@@ -89,15 +89,6 @@ export function FloorPlanPage() {
     setMapInstance(map)
   }
 
-  const handleCalibrated = (cal: Calibration) => {
-    plan.calibrated(cal)
-    setCalibrating(false)
-  }
-
-  const handleCancelCalibration = () => {
-    setCalibrating(false)
-  }
-
   const handleZoneCreated = (zone: Zone) => {
     plan.applyZoneChange({ kind: 'created', zone })
   }
@@ -132,8 +123,9 @@ export function FloorPlanPage() {
   if (!siteId || !floorPlanId || !organization) return null
 
   const isReady = floorPlan?.status === 'READY'
-  const hasCalibration = calibration !== null
-  const showRoster = hasCalibration && canManagePlan
+  // A plan saved with a scale keeps its metres; the rest draw in plan units.
+  const metersPerPx = calibration?.metersPerPx ?? UNCALIBRATED_METERS_PER_PX
+  const showRoster = canManagePlan
 
   return (
     <div className="page page--wide">
@@ -169,7 +161,7 @@ export function FloorPlanPage() {
 
       {plan.calibrationStatus === 'error' ? (
         <div className="floor-plan-notice" role="alert">
-          <p>{t.calibration.loadError}</p>
+          <p>{t.loadError}</p>
           <button type="button" className="button" onClick={plan.reloadCalibration}>
             {t.retry}
           </button>
@@ -225,33 +217,22 @@ export function FloorPlanPage() {
               >
                 {isReady ? (
                   <div className="floor-plan-toolbar" role="toolbar" aria-label={t.zones.toolsLabel}>
-                    <div className="floor-plan-toolbar__group">
-                      <button
-                        type="button"
-                        className="fp-tool"
-                        aria-pressed={calibrating}
-                        onClick={() => setCalibrating((v) => !v)}
-                      >
-                        <ScaleIcon />
-                        {t.calibration.calibrate}
-                      </button>
-                    </div>
                     <div className="floor-plan-toolbar__group floor-plan-toolbar__group--pins">
                       <button
                         type="button"
                         className="fp-tool"
                         aria-pressed={addingPin}
-                        disabled={!mapInstance || calibrating}
+                        disabled={!mapInstance}
                         onClick={() => setAddingPin((v) => !v)}
                       >
                         <PinIcon />
                         {t.pins.add}
                       </button>
                     </div>
-                    {isReady && hasCalibration && mapInstance && !calibrating ? (
+                    {isReady && mapInstance ? (
                       <ZoneDrawTool
                         map={mapInstance}
-                        metersPerPx={calibration.metersPerPx}
+                        metersPerPx={metersPerPx}
                         organizationId={orgId}
                         siteId={siteId}
                         floorPlanId={floorPlanId}
@@ -259,9 +240,6 @@ export function FloorPlanPage() {
                         overlayHost={overlayHost}
                       />
                     ) : null}
-                    {hasCalibration ? null : (
-                      <p className="floor-plan-toolbar__note" role="status">{t.calibration.notCalibrated}</p>
-                    )}
                     <div className="floor-plan-toolbar__group floor-plan-toolbar__group--end">
                       <button
                         type="button"
@@ -272,17 +250,15 @@ export function FloorPlanPage() {
                         <span className="fp-switch__track" aria-hidden />
                         {t.pins.toggleVisibility}
                       </button>
-                      {hasCalibration ? (
-                        <button
-                          type="button"
-                          className="fp-switch"
-                          aria-pressed={zonesVisible}
-                          onClick={() => setZonesVisible((v) => !v)}
-                        >
-                          <span className="fp-switch__track" aria-hidden />
-                          {t.zones.toggleVisibility}
-                        </button>
-                      ) : null}
+                      <button
+                        type="button"
+                        className="fp-switch"
+                        aria-pressed={zonesVisible}
+                        onClick={() => setZonesVisible((v) => !v)}
+                      >
+                        <span className="fp-switch__track" aria-hidden />
+                        {t.zones.toggleVisibility}
+                      </button>
                     </div>
                   </div>
                 ) : null}
@@ -302,24 +278,14 @@ export function FloorPlanPage() {
                     onMapReady={handleMapReady}
                     onRetry={plan.reload}
                   />
-                  {/* Floating cards over the plan (drawing, calibration); tools portal into it */}
+                  {/* Floating cards over the plan (drawing); tools portal into it */}
                   <div ref={setOverlayHost} className="floor-plan-canvas__overlay">
-                    {calibrating && mapInstance ? (
-                      <CalibrationTool
-                        map={mapInstance}
-                        organizationId={orgId}
-                        siteId={siteId}
-                        floorPlanId={floorPlanId}
-                        onCalibrated={handleCalibrated}
-                        onCancel={handleCancelCalibration}
-                      />
-                    ) : null}
                   </div>
-                  {mapInstance && hasCalibration ? (
+                  {mapInstance ? (
                     <ZoneLayer
                       map={mapInstance}
                       zones={zones}
-                      metersPerPx={calibration.metersPerPx}
+                      metersPerPx={metersPerPx}
                       visible={zonesVisible}
                       onZoneClick={(zone) => {
                         // While a pin is being placed, a tap on a zone places the pin there

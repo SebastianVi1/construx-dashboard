@@ -173,12 +173,6 @@ export function ZonePanel({
         </button>
       </div>
 
-      <dl className="zone-panel__details">
-        <dt>{t.areaLabel}</dt>
-        <dd className="zone-panel__number">{zone.areaMSquared.toFixed(1)} m²</dd>
-        <dt>{t.perimeterLabel}</dt>
-        <dd className="zone-panel__number">{zone.perimeterMeters.toFixed(1)} m</dd>
-      </dl>
       {zone.description ? <p className="zone-panel__description">{zone.description}</p> : null}
 
       {!editing ? (
