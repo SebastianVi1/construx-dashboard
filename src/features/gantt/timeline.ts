@@ -80,6 +80,12 @@ export function barPosition(startAt: string, dueAt: string, range: Range, zoom: 
   }
 }
 
+/** Whether a bar runs on the given local day: from its start day through its due day. */
+export function coversDay(dates: Dated, day: Date): boolean {
+  const today = startOfDay(day.getTime())
+  return startOfDay(Date.parse(dates.startAt)) <= today && today <= startOfDay(Date.parse(dates.dueAt))
+}
+
 export type Tick = { left: number; label: string }
 
 /** Grid labels: every day, every Monday, or every first of the month. */
