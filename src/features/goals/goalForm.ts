@@ -12,8 +12,6 @@ export type GoalValidationMessages = {
   startRequired: string
   dueRequired: string
   startAfterDue: string
-  startPast: string
-  duePast: string
 }
 
 /** `budget` is only on the form for roles with MANAGE_BUDGET; it is saved through its own endpoint. */
@@ -43,16 +41,9 @@ export function sameInstant(a: string, b: string): boolean {
   return Date.parse(a) === Date.parse(b)
 }
 
-export function dueSchema(required: string, pastMessage?: string, notBefore?: number) {
+export function dueSchema(required: string) {
   return z.string().superRefine((value, ctx) => {
-    const instant = localInputToInstant(value)
-    if (!instant) {
-      ctx.addIssue({ code: 'custom', message: required })
-      return
-    }
-    if (notBefore !== undefined && Date.parse(instant) < notBefore) {
-      ctx.addIssue({ code: 'custom', message: pastMessage ?? required })
-    }
+    if (!localInputToInstant(value)) ctx.addIssue({ code: 'custom', message: required })
   })
 }
 
@@ -61,15 +52,14 @@ export function makeGoalSchema(
   messages: GoalValidationMessages,
   invalidColor = 'Invalid color',
   budget?: BudgetValidationMessages,
-  notBefore?: number,
   money?: MoneyConversion,
 ) {
   return z
     .object({
       color: colorSchema(invalidColor),
       name: nameSchema(messages),
-      startAt: dueSchema(messages.startRequired, messages.startPast, notBefore),
-      dueAt: dueSchema(messages.dueRequired, messages.duePast, notBefore),
+      startAt: dueSchema(messages.startRequired),
+      dueAt: dueSchema(messages.dueRequired),
       budget: budget ? optionalBudgetField(budget, money).optional() : z.string().optional(),
     })
     .refine(startNotAfterDue, { message: messages.startAfterDue, path: ['startAt'] })

@@ -1,4 +1,5 @@
 import type { Goal } from '../goals/goalsApi'
+import { buildTaskTree, visibleNodes } from '../tasks/taskTree'
 import type { Task, TaskStatus } from '../tasks/tasksApi'
 
 export type PhaseRow = {
@@ -8,7 +9,7 @@ export type PhaseRow = {
   startAt: string
   dueAt: string
   goal: Goal
-  /** The phase's visible tasks, which its edges cannot cut through. */
+  /** The phase's visible tasks, every level, which its edges cannot cut through. */
   tasks: Task[]
   canDrag: boolean
 }
@@ -22,6 +23,10 @@ export type TaskRow = {
   status: TaskStatus
   goal: Goal
   task: Task
+  /** How far the task sits under its phase; 0 directly under it. */
+  depth: number
+  /** A task with child tasks shows the span of its children and cannot be dragged (ADR 0012). */
+  hasChildren: boolean
   canDrag: boolean
 }
 
@@ -32,10 +37,10 @@ export type RowPermissions = { canManageGoal: boolean; canManageTask: boolean }
 const byDates = (a: { startAt: string; dueAt: string }, b: { startAt: string; dueAt: string }) =>
   Date.parse(a.startAt) - Date.parse(b.startAt) || Date.parse(a.dueAt) - Date.parse(b.dueAt)
 
-/** Chart rows: each phase in start order, followed by its tasks in start order. */
+/** Chart rows: each phase in start order, followed by its tasks in tree order (each task, then the tasks inside it). */
 export function buildRows(goals: Goal[], tasksByGoal: Record<string, Task[] | undefined>, can: RowPermissions): GanttRow[] {
   return goals.toSorted(byDates).flatMap((goal) => {
-    const tasks = (tasksByGoal[goal.id] ?? []).toSorted(byDates)
+    const tasks = tasksByGoal[goal.id] ?? []
     const phase: PhaseRow = {
       kind: 'phase',
       id: goal.id,
@@ -46,10 +51,11 @@ export function buildRows(goals: Goal[], tasksByGoal: Record<string, Task[] | un
       tasks,
       canDrag: can.canManageGoal,
     }
+    const nodes = visibleNodes(buildTaskTree(tasks), new Set())
     return [
       phase,
-      ...tasks.map(
-        (task): TaskRow => ({
+      ...nodes.map(
+        ({ task, depth, children }): TaskRow => ({
           kind: 'task',
           id: task.id,
           label: task.name,
@@ -58,7 +64,9 @@ export function buildRows(goals: Goal[], tasksByGoal: Record<string, Task[] | un
           status: task.status,
           goal,
           task,
-          canDrag: can.canManageTask,
+          depth,
+          hasChildren: children.length > 0,
+          canDrag: can.canManageTask && children.length === 0,
         }),
       ),
     ]

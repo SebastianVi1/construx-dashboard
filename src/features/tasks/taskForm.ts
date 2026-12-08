@@ -16,8 +16,6 @@ export type TaskValidationMessages = {
   startAfterDue: string
   beforePhase: string
   afterPhase: string
-  startPast: string
-  duePast: string
 }
 
 /** The form's text fields; the team is edited beside them and checked with `teamIssue`. */
@@ -29,31 +27,24 @@ function dayStart(instant: string): number {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
 }
 
-/** A complete `date` value that `outside` does not reject and is not before `notBefore`. */
-function instantField(
-  required: string,
-  outsideMessage: string,
-  outside: (instant: number) => boolean,
-  pastMessage?: string,
-  notBefore?: number,
-) {
+/** A complete `date` value that `outside` does not reject. Any date is allowed, past or future, as long as it is inside the phase. */
+function instantField(required: string, outsideMessage: string, outside: (instant: number) => boolean) {
   return z.string().superRefine((value, context) => {
     const instant = localInputToInstant(value)
     if (!instant) context.addIssue({ code: 'custom', message: required })
     else if (outside(Date.parse(instant))) context.addIssue({ code: 'custom', message: outsideMessage })
-    else if (notBefore !== undefined && Date.parse(instant) < notBefore) context.addIssue({ code: 'custom', message: pastMessage ?? required })
   })
 }
 
 /**
  * Task form rules, like the server's 400s: a name, a start and a due that lie
- * inside the phase (day-level comparison) with the start not after the due.
+ * inside the phase (day-level comparison) with the start not after the due. The
+ * dates may be in the past: a task can be recorded after the fact.
  */
 export function makeTaskSchema(
   messages: TaskValidationMessages,
   phase?: Pick<Goal, 'startAt' | 'dueAt'>,
   invalidColor = 'Invalid color',
-  notBefore?: number,
 ) {
   return z
     .object({
@@ -64,15 +55,11 @@ export function makeTaskSchema(
         messages.startRequired,
         messages.beforePhase,
         (start) => (phase ? start < dayStart(phase.startAt) : false),
-        messages.startPast,
-        notBefore,
       ),
       dueAt: instantField(
         messages.dueRequired,
         messages.afterPhase,
         (due) => (phase ? due > dayStart(phase.dueAt) : false),
-        messages.duePast,
-        notBefore,
       ),
     })
     .refine(startNotAfterDue, { message: messages.startAfterDue, path: ['startAt'] })

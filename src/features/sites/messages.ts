@@ -332,7 +332,7 @@ export const sitesMessages = defineMessages({
       tabs: {
         overview: 'Resumen',
         details: 'Datos',
-        list: 'Tareas',
+        list: 'Partidas',
         gantt: 'Gantt',
         insumos: 'Insumos',
         plans: 'Planos',
@@ -341,9 +341,9 @@ export const sitesMessages = defineMessages({
     },
     overview: {
       budgetTitle: 'Presupuesto',
-      phasesTitle: 'Avance por fases',
+      phasesTitle: 'Avance por partidas',
       teamTitle: 'Equipo',
-      viewPhases: 'Ver fases',
+      viewPhases: 'Ver partidas',
       manageBudget: 'Gestionar presupuesto',
       viewBudget: 'Ver presupuesto',
       manageTeam: 'Gestionar equipo',
@@ -352,7 +352,7 @@ export const sitesMessages = defineMessages({
       teamRoles: 'Roles en esta obra',
       teamMore: 'Ver los {total}',
       phaseColumn: {
-        name: 'Fase',
+        name: 'Partida',
         dates: 'Fechas',
         tasks: 'Tareas hechas',
         progress: 'Avance',
@@ -384,7 +384,7 @@ export const sitesMessages = defineMessages({
         session: 'Tu sesión terminó. Inicia sesión de nuevo.',
         forbidden: 'Tu rol no puede cambiar este presupuesto.',
         notFound: 'Esta obra ya no existe en esta empresa.',
-        budgetExceeded: 'Las fases de esta obra ya tienen asignado más que este monto. Baja primero sus presupuestos.',
+        budgetExceeded: 'Las partidas de esta obra ya tienen asignado más que este monto. Baja primero sus presupuestos.',
         budgetParentMissing: 'El presupuesto no fue aceptado. Revisa el monto e inténtalo de nuevo.',
         generic: 'No pudimos guardar el presupuesto. Inténtalo de nuevo.',
       },

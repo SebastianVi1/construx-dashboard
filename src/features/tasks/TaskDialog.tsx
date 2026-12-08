@@ -19,6 +19,11 @@ type TaskDialogProps = {
   people: SiteAccess[]
   /** The task to edit; absent to add one. */
   task?: Task
+  /**
+   * The task a new one goes inside (ADR 0012). The new task starts with this task's team, and its dates default
+   * to this task's span.
+   */
+  parent?: Task
   /** Dates a new task starts with; default to the whole phase. */
   initialStartAt?: string
   initialDueAt?: string
@@ -33,13 +38,15 @@ type TaskDialogProps = {
 
 /**
  * Add a task (name, start, due, team) or edit one: name and dates go to
- * PATCH, a changed team to PUT `.../assignees`.
+ * PATCH, a changed team to PUT `.../assignees`. A task with child tasks has
+ * its dates from them, so only its name, color, description and team change here.
  */
 export function TaskDialog({
   at,
   goal,
   people,
   task,
+  parent,
   initialStartAt,
   initialDueAt,
   canEdit = true,
@@ -50,22 +57,17 @@ export function TaskDialog({
 }: TaskDialogProps) {
   const { messages: m, locale } = useLocale()
   const t = m.tasks
-  const copy = task ? t.editDialog : t.create
+  const copy = task ? t.editDialog : parent ? { ...t.create, title: t.create.insideTitle, submit: t.create.insideSubmit, pending: t.create.insidePending } : t.create
+  const derived = task?.hasChildren === true
   const [errorKind, setErrorKind] = useState<TaskErrorKind>('generic')
-  const [team, setTeam] = useState<TeamPlace[]>(
-    () => task?.assignees.map(({ accessId, taskRole }) => ({ accessId, taskRole })) ?? [],
-  )
+  const [team, setTeam] = useState<TeamPlace[]>(() => {
+    const source = task?.assignees ?? parent?.assignees ?? []
+    return source.map(({ accessId, taskRole }) => ({ accessId, taskRole }))
+  })
   const [teamChecked, setTeamChecked] = useState(false)
-  const issue = canReassign ? teamIssue(team) : null
+  const issue = canReassign ? teamIssue(team, { allowEmpty: derived }) : null
   const teamError = teamChecked && issue ? t.validation[issue === 'empty' ? 'teamRequired' : 'teamLead'] : undefined
 
-  const todayStr = (() => {
-    const d = new Date()
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-  })()
-  const notBefore = task
-    ? undefined
-    : (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime() })()
 
   const form = useForm({
     initialValues: {
@@ -75,7 +77,7 @@ export function TaskDialog({
       startAt: instantToLocalInput(task?.startAt ?? initialStartAt ?? goal.startAt),
       dueAt: instantToLocalInput(task?.dueAt ?? initialDueAt ?? goal.dueAt),
     },
-    schema: makeTaskSchema(t.validation, goal, m.gantt.invalidColor, notBefore),
+    schema: makeTaskSchema(t.validation, goal, m.gantt.invalidColor),
     onSubmit: async (values) => {
       setTeamChecked(true)
       if (issue) {
@@ -86,7 +88,7 @@ export function TaskDialog({
         if (!task) {
           const startAt = localInputToInstant(values.startAt) ?? ''
           const dueAt = localInputToInstant(values.dueAt) ?? ''
-          onSaved(await addTask(at, { ...values, startAt, dueAt, assignees: team }), true)
+          onSaved(await addTask(at, { ...values, startAt, dueAt, assignees: team, parentId: parent?.id }), true)
           return
         }
         const changes = buildTaskChanges(task, values, canReassign ? team : task.assignees)
@@ -109,20 +111,22 @@ export function TaskDialog({
       ? ([
           { name: 'name', label: t.field.name, placeholder: t.field.namePlaceholder, autoComplete: 'off', maxLength: TEXT_LIMITS.taskName },
           { name: 'description', label: t.field.description, placeholder: t.field.descriptionPlaceholder, type: 'textarea', autoComplete: 'off', spellCheck: false, rows: 3, maxLength: TEXT_LIMITS.longText },
-          {
-            name: 'startAt',
-            label: t.field.startAt,
-            type: 'date',
-            hint: formatMessage(t.field.startHint, { date: dueText(goal.startAt, intlLocales[locale]) }),
-            min: task ? undefined : todayStr,
-          },
-          {
-            name: 'dueAt',
-            label: t.field.dueAt,
-            type: 'date',
-            hint: formatMessage(t.field.dueHint, { date: dueText(goal.dueAt, intlLocales[locale]) }),
-            min: task ? undefined : todayStr,
-          },
+          ...(derived
+            ? []
+            : ([
+                {
+                  name: 'startAt',
+                  label: t.field.startAt,
+                  type: 'date',
+                  hint: formatMessage(t.field.startHint, { date: dueText(goal.startAt, intlLocales[locale]) }),
+                },
+                {
+                  name: 'dueAt',
+                  label: t.field.dueAt,
+                  type: 'date',
+                  hint: formatMessage(t.field.dueHint, { date: dueText(goal.dueAt, intlLocales[locale]) }),
+                },
+              ] satisfies FieldConfig[])),
         ] satisfies FieldConfig[])
       : []),
   ]
@@ -130,9 +134,16 @@ export function TaskDialog({
   return (
     <Modal
       title={copy.title}
-      description={task ? copy.description : formatMessage(t.create.description, { phase: goal.name })}
+      description={
+        task
+          ? copy.description
+          : parent
+            ? formatMessage(t.create.insideDescription, { task: parent.name })
+            : formatMessage(t.create.description, { phase: goal.name })
+      }
       onClose={onClose}
     >
+      {derived ? <p className="phase-tasks__hint">{t.derivedHint}</p> : null}
       <Form controller={form} fields={fields} submitLabel={copy.submit} pendingLabel={copy.pending}>
         {canEdit ? (
           <BarColorPicker

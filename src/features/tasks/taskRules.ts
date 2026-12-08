@@ -11,26 +11,33 @@ export type TaskActions = {
   edit: boolean
   reassign: boolean
   remove: boolean
+  /** Create a task inside this one. */
+  addInside: boolean
+  /** Reorder it among its siblings or move it under another task. */
+  move: boolean
 }
 
 /**
  * Which task actions the UI offers. Start and complete pass `OWN` scope for
  * any team member (compared by membership id), and only for the moves the status
  * allows (Progress notes: any status); edit and delete need `MANAGE_ACTIVITY` beyond `OWN`, reassign needs
- * `ASSIGN_ACTIVITY`. `onSite` is the caller's own access to the task's site
- * when known. The server still checks every request.
+ * `ASSIGN_ACTIVITY`. A task with child tasks is started and completed by them, so neither is offered there
+ * (ADR 0012). `onSite` is the caller's own access to the task's site when known. The server still checks every request.
  */
 export function taskActions(access: MyAccess | null, task: Task, context: { onSite?: boolean }): TaskActions {
   const own = isOnTeam(task, access?.membershipId ?? null)
   const move = canPerform(access, 'MANAGE_ACTIVITY', task.projectId, { onSite: context.onSite, own })
   const manage = canPerform(access, 'MANAGE_ACTIVITY', task.projectId, { onSite: context.onSite })
+  const leaf = task.hasChildren !== true
   return {
-    start: move && task.status === 'TODO',
-    complete: move && task.status !== 'DONE',
+    start: move && leaf && task.status === 'TODO',
+    complete: move && leaf && task.status !== 'DONE',
     note: move,
     edit: manage,
     reassign: canPerform(access, 'ASSIGN_ACTIVITY', task.projectId, { onSite: context.onSite }),
     remove: manage,
+    addInside: manage && canPerform(access, 'ASSIGN_ACTIVITY', task.projectId, { onSite: context.onSite }),
+    move: manage,
   }
 }
 

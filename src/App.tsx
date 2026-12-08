@@ -18,6 +18,7 @@ const SiteDetailPage = lazy(() =>
   import('./features/sites/SiteDetailPage').then((module) => ({ default: module.SiteDetailPage })),
 )
 const PhasesPage = lazy(() => import('./features/goals/PhasesPage').then((module) => ({ default: module.PhasesPage })))
+const PhaseDetailPage = lazy(() => import('./features/goals/PhaseDetailPage').then((module) => ({ default: module.PhaseDetailPage })))
 const MembersPage = lazy(() => import('./features/members/MembersPage').then((module) => ({ default: module.MembersPage })))
 const RolesPage = lazy(() => import('./features/roles/RolesPage').then((module) => ({ default: module.RolesPage })))
 const RolePage = lazy(() => import('./features/roles/RolePage').then((module) => ({ default: module.RolePage })))
@@ -84,6 +85,7 @@ function App() {
         <Route path="/sites" element={<SitesPage />} />
         <Route path="/sites/:siteId" element={<SiteDetailPage />} />
         <Route path="/sites/:siteId/phases" element={<PhasesPage />} />
+        <Route path="/sites/:siteId/phases/:goalId" element={<PhaseDetailPage />} />
         <Route path="/sites/:siteId/phases/:goalId/tasks/:taskId" element={<TaskDetailPage />} />
         <Route path="/tasks" element={<MyTasksPage />} />
         {/* Excel has no library screen: workbooks open from the Bitácora folder in Documents. */}

@@ -1027,3 +1027,60 @@
     line-height: 26px;
   }
 }
+
+/* The task tree (ADR 0012): one indented row per task, the depth set inline. */
+.task-tree {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-tree__row {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--cx-border);
+  border-radius: var(--cx-radius-md);
+  background: var(--cx-surface-raised);
+}
+
+.task-tree__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.task-tree__toggle,
+.task-tree__toggle-spacer {
+  width: 28px;
+  min-height: 28px;
+  flex: 0 0 auto;
+}
+
+.task-tree__toggle {
+  border: 0;
+  border-radius: var(--cx-radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.task-tree__level {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.task-tree__move {
+  min-height: 36px;
+  max-width: 220px;
+  border: 1px solid var(--cx-border);
+  border-radius: var(--cx-radius-sm);
+  background: var(--cx-surface-raised);
+  color: inherit;
+}

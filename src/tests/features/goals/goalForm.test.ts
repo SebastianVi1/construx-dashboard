@@ -9,8 +9,6 @@ const messages = {
   startRequired: 'start',
   dueRequired: 'due',
   startAfterDue: 'order',
-  startPast: 'startPast',
-  duePast: 'duePast',
 }
 const goal: Goal = {
   id: 'g-1',
@@ -43,13 +41,8 @@ describe('phase form', () => {
     expect(issues({ name: 'Slab', startAt: '2026-12-15', dueAt: '2026-12-15' })).toEqual([])
   })
 
-  it('rejects dates before notBefore when creating', () => {
-    const notBefore = new Date(2027, 0, 1).getTime()
-    const creating = makeGoalSchema(messages, 'color', undefined, notBefore)
-    const issuesWith = (values: { name: string; startAt: string; dueAt: string }) =>
-      creating.safeParse(values).error?.issues.map((issue) => issue.message) ?? []
-    expect(issuesWith({ name: 'Slab', startAt: '2026-12-01', dueAt: '2026-12-15' })).toEqual(['startPast', 'duePast'])
-    expect(issuesWith({ name: 'Slab', startAt: '2027-01-01', dueAt: '2027-01-15' })).toEqual([])
+  it('accepts dates in the past: a phase can be recorded after the fact', () => {
+    expect(issues({ name: 'Slab', startAt: '2026-06-01', dueAt: '2026-07-15' })).toEqual([])
   })
 
   it('patches only what changed (compared at the day level)', () => {

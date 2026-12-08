@@ -30,6 +30,9 @@ const task: Task = {
   completedAt: null,
   assignees: [{ accessId: 'a-1', membershipId: 'm-1', fullName: 'Ana Perez', avatarUrl: null, taskRole: 'LEAD' }],
   allocatedBudget: null,
+  parentId: null,
+  position: 0,
+  hasChildren: false,
 }
 const base = '/api/organizations/org-1/projects/p-1/goals/g-1/activities'
 
@@ -178,9 +181,9 @@ describe('tasks API', () => {
     expect(loaded.assignees[0].taskRole).toBe('LEAD')
   })
 
-  it('rejects a task without a team or with an unknown task role', async () => {
+  it('accepts a task without a team (a task with children may have none) and rejects an unknown task role', async () => {
     stubApi({ get: () => ({ status: 200, data: { ...task, assignees: [] } }) })
-    await expect(getTask(at, 't-1')).rejects.toThrow()
+    expect((await getTask(at, 't-1')).assignees).toEqual([])
     stubApi({ get: () => ({ status: 200, data: { ...task, assignees: [{ ...task.assignees[0], taskRole: 'BOSS' }] } }) })
     await expect(getTask(at, 't-1')).rejects.toThrow()
   })

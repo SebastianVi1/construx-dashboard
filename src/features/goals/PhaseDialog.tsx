@@ -34,13 +34,6 @@ export function PhaseDialog({ organizationId, siteId, goal, canManageBudget, onS
   const [errorKind, setErrorKind] = useState<GoalErrorKind>('generic')
   const [created, setCreated] = useState<Goal | null>(null)
 
-  const todayStr = (() => {
-    const d = new Date()
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-  })()
-  const notBefore = goal
-    ? undefined
-    : (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime() })()
 
   const form = useForm({
     initialValues: {
@@ -50,7 +43,7 @@ export function PhaseDialog({ organizationId, siteId, goal, canManageBudget, onS
       dueAt: goal ? instantToLocalInput(goal.dueAt) : '',
       budget: budgetToInput(goal?.allocatedBudget ?? null, money),
     },
-    schema: makeGoalSchema(t.validation, m.gantt.invalidColor, canManageBudget ? m.sites.budget.validation : undefined, notBefore, money),
+    schema: makeGoalSchema(t.validation, m.gantt.invalidColor, canManageBudget ? m.sites.budget.validation : undefined, money),
     onSubmit: async (values) => {
       try {
         let saved = goal ?? created
@@ -82,8 +75,8 @@ export function PhaseDialog({ organizationId, siteId, goal, canManageBudget, onS
 
   const fields: FieldConfig[] = [
     { name: 'name', label: t.field.name, placeholder: t.field.namePlaceholder, autoComplete: 'off', maxLength: TEXT_LIMITS.phaseName },
-    { name: 'startAt', label: t.field.startAt, type: 'date', hint: t.field.startHint, min: goal ? undefined : todayStr },
-    { name: 'dueAt', label: t.field.dueAt, type: 'date', hint: t.field.dueHint, min: goal ? undefined : todayStr },
+    { name: 'startAt', label: t.field.startAt, type: 'date', hint: t.field.startHint },
+    { name: 'dueAt', label: t.field.dueAt, type: 'date', hint: t.field.dueHint },
     ...(canManageBudget
       ? [
           {

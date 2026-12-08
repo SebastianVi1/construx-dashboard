@@ -158,3 +158,32 @@
     padding: 14px 14px 16px;
   }
 }
+
+/* A phase's own page (ADR 0012): the name links to it from the phases list; the tree is the body. */
+.phase__title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.phase__title-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.phase-detail {
+  display: grid;
+  gap: 24px;
+}
+
+.phase-detail__loading {
+  color: var(--cx-muted);
+}
+
+.phase-detail__tasks {
+  display: grid;
+  gap: 12px;
+}
+
+.site-sheet__facts dd[data-late] {
+  color: var(--cx-danger);
+}

@@ -70,7 +70,7 @@ export const reportsMessages = defineMessages({
     },
     dialog: {
       title: 'Generar informe de obra',
-      description: 'El informe captura el presupuesto, los gastos, las fases y el equipo actuales.',
+      description: 'El informe captura el presupuesto, los gastos, las partidas y el equipo actuales.',
       label: 'Título del informe',
       placeholder: 'Informe de obra — Q4 2025',
       submit: 'Generar',

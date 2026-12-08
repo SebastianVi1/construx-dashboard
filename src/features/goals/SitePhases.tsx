@@ -1,5 +1,6 @@
 import { PhaseListSkeleton } from './PhaseSkeletons'
 import { useEffect, useId, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { useRemoteData } from '../../components/data/useRemoteData'
 import { ConfirmDialog } from '../../components/modal'
 import { Notice } from '../../components/page'
@@ -191,7 +192,7 @@ export function SitePhases({ organizationId, siteId, people, onSite, onProgressC
                     <header className="phase__header">
                       <div className="phase__title">
                         <p className="phase__due data-mono">{formatMessage(t.due, { date: dueText(goal.dueAt, intl) })}</p>
-                        <h3 id={`phase-${goal.id}`} tabIndex={-1}>{goal.name}</h3>
+                        <h3 id={`phase-${goal.id}`} tabIndex={-1}><Link className="phase__title-link" to={`/sites/${encodeURIComponent(siteId)}/phases/${encodeURIComponent(goal.id)}`}>{goal.name}</Link></h3>
                         <div className="phase__facts">
                           {goal.completed ? (
                             <span className="badge" data-tone="success">
