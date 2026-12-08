@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'bun:test'
-import { barPosition, buildRange, DAY_MS, dayScale, endsAfterSite, siteWindow, ticks, xOf } from '../../../features/gantt/timeline'
+import {
+  barPosition,
+  buildRange,
+  coversDay,
+  DAY_MS,
+  dayScale,
+  endsAfterSite,
+  siteWindow,
+  ticks,
+  xOf,
+} from '../../../features/gantt/timeline'
 
 const at = (y: number, m: number, d: number, h = 0) => new Date(y, m - 1, d, h).toISOString()
 const day = (y: number, m: number, d: number) => new Date(y, m - 1, d).getTime()
@@ -51,6 +61,23 @@ describe('barPosition', () => {
 
   it('xOf measures any instant from the range start', () => {
     expect(xOf(day(2027, 1, 2) + DAY_MS / 2, range, 'day')).toBe(60)
+  })
+})
+
+describe('coversDay', () => {
+  it('is true for every day from the start day through the due day, whatever the hour', () => {
+    const task = { startAt: at(2027, 1, 3, 17), dueAt: at(2027, 1, 5, 8) }
+    expect(coversDay(task, new Date(2027, 0, 2, 23))).toBe(false)
+    expect(coversDay(task, new Date(2027, 0, 3, 0))).toBe(true)
+    expect(coversDay(task, new Date(2027, 0, 4, 12))).toBe(true)
+    expect(coversDay(task, new Date(2027, 0, 5, 23))).toBe(true)
+    expect(coversDay(task, new Date(2027, 0, 6, 0))).toBe(false)
+  })
+
+  it('is true for a one-day task on its own day only', () => {
+    const task = { startAt: at(2027, 1, 9, 9), dueAt: at(2027, 1, 9, 9) }
+    expect(coversDay(task, new Date(2027, 0, 9, 15))).toBe(true)
+    expect(coversDay(task, new Date(2027, 0, 8, 15))).toBe(false)
   })
 })
 

@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { FilterTabs } from '../../components/filter'
 import { formatMessage, intlLocales, useLocale } from '../../i18n'
 import type { Goal } from '../goals/goalsApi'
@@ -16,6 +16,7 @@ import {
   barPosition,
   buildRange,
   chartWidth,
+  coversDay,
   endsAfterSite,
   siteWindow,
   ticks,
@@ -56,6 +57,21 @@ type Drag = { row: GanttRow; mode: Mode; originX: number; days: number; moved: b
 
 /** Pointer travel below this is a click, not a drag. */
 const CLICK_SLOP_PX = 4
+
+/** How long the tasks running today stay lit after "Hoy" brings them into view. */
+const LIT_MS = 3000
+
+function rowKey(row: GanttRow): string {
+  return `${row.kind}-${row.id}`
+}
+
+/** Scrolls the page only when the row is outside the window, centring it vertically. */
+function revealVertically(row: HTMLElement | undefined, behavior: ScrollBehavior) {
+  if (!row) return
+  const rect = row.getBoundingClientRect()
+  if (rect.top >= 0 && rect.bottom <= window.innerHeight) return
+  window.scrollBy({ top: rect.top - (window.innerHeight - rect.height) / 2, behavior })
+}
 
 /** Days the drag really moves, after the same clamps the server applies. */
 function clampedDays(row: GanttRow, mode: Mode, days: number): number {
@@ -102,6 +118,13 @@ export function GanttChart({
   const clicks = useRef(createClickGuard())
   const scroll = useRef<HTMLDivElement>(null)
   const todayLine = useRef<HTMLSpanElement>(null)
+  const [litRows, setLitRows] = useState<string[]>([])
+
+  useEffect(() => {
+    if (litRows.length === 0) return
+    const timer = window.setTimeout(() => setLitRows([]), LIT_MS)
+    return () => window.clearTimeout(timer)
+  }, [litRows])
 
   const range = buildRange(
     rows.filter((row) => row.kind === 'phase'),
@@ -153,14 +176,23 @@ export function GanttChart({
     }
   }
 
-  /** Scrolls the chart sideways so today's day sits in the middle of the visible area. */
+  /**
+   * Scrolls the chart sideways so today's day sits in the middle of the visible area,
+   * lights the tasks that run today, and brings the first of them into view if it is
+   * below or above the window.
+   */
   function focusToday() {
     const box = scroll.current
     const line = todayLine.current
     if (!box || !line) return
     const offset = line.getBoundingClientRect().left - box.getBoundingClientRect().left
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    box.scrollTo({ left: box.scrollLeft + offset - box.clientWidth / 2, behavior: reduceMotion ? 'auto' : 'smooth' })
+    const behavior: ScrollBehavior = reduceMotion ? 'auto' : 'smooth'
+    box.scrollTo({ left: box.scrollLeft + offset - box.clientWidth / 2, behavior })
+    const runsToday = (row: GanttRow) => row.kind === 'task' && coversDay(row, today)
+    setLitRows(rows.filter(runsToday).map(rowKey))
+    const first = rows.findIndex(runsToday)
+    if (first >= 0) revealVertically(box.querySelectorAll<HTMLElement>('.gantt__row')[first], behavior)
   }
 
   function click(row: GanttRow, detail: number) {
@@ -190,6 +222,7 @@ export function GanttChart({
       'data-late': row.kind === 'phase' && endsAfterSite(dates, site) ? 'true' : undefined,
       'data-draggable': row.canDrag ? 'true' : undefined,
       'data-active': active && drag?.moved ? 'true' : undefined,
+      'data-lit': litRows.includes(rowKey(row)) ? 'true' : undefined,
       'data-pending': active && drag?.pending ? 'true' : undefined,
     }
     const content = (
@@ -324,7 +357,7 @@ export function GanttChart({
             </div>
             <ol className="gantt__rows">
               {rows.map((row) => (
-                <li key={`${row.kind}-${row.id}`} className="gantt__row" data-kind={row.kind}>
+                <li key={rowKey(row)} className="gantt__row" data-kind={row.kind}>
                   <div className="gantt__name">
                     <span className="gantt__label" title={row.label}>
                       {row.label}
