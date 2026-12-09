@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { dueText } from '../goals/dueAt'
 import { siteSectionUrl } from './siteNavigation'
 import { useRemoteData } from '../../components/data/useRemoteData'
 import { SkeletonTable, Notice } from '../../components/page'
 import { intlLocales, useLocale } from '../../i18n'
-import { formatDate } from '../home/format'
 import { listGoals } from '../goals/goalsApi'
 import { getScheduleStatus, type ScheduleStatus } from './scheduleStatus'
 
@@ -65,8 +65,8 @@ export function PhasesProgressCard({ organizationId, siteId }: Props) {
                 <td>
                   <span className="site-phase-dates">
                     <span className="data-mono">
-                      {formatDate(goal.startAt, intlLocales[locale])} –{' '}
-                      {formatDate(goal.dueAt, intlLocales[locale])}
+                      {dueText(goal.startAt, intlLocales[locale])} –{' '}
+                      {dueText(goal.dueAt, intlLocales[locale])}
                     </span>
                     {schedule ? (
                       <span className="badge site-schedule-badge" data-tone={SCHEDULE_TONE[schedule]}>
