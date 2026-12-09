@@ -1,12 +1,20 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { isOverdue } from '../goals/dueAt'
+import { dueText } from '../goals/dueAt'
 import { siteSectionUrl } from './siteNavigation'
 import { useRemoteData } from '../../components/data/useRemoteData'
 import { SkeletonTable, Notice } from '../../components/page'
 import { intlLocales, useLocale } from '../../i18n'
-import { formatDate } from '../home/format'
 import { listGoals } from '../goals/goalsApi'
+import { getScheduleStatus, type ScheduleStatus } from './scheduleStatus'
+
+/** Badge tone per schedule status; the label always carries the meaning, the tone only reinforces it. */
+const SCHEDULE_TONE: Record<ScheduleStatus, 'success' | 'warning' | 'danger' | 'muted'> = {
+  completed: 'muted',
+  overdue: 'danger',
+  dueSoon: 'warning',
+  onTime: 'success',
+}
 
 type Props = {
   organizationId: string
@@ -48,16 +56,24 @@ export function PhasesProgressCard({ organizationId, siteId }: Props) {
             const total = goal.activityCount ?? 0
             const done = goal.doneCount ?? 0
             const pct = total > 0 ? Math.round((done / total) * 100) : null
+            const schedule = getScheduleStatus(goal.dueAt, goal.completed, now)
             return (
               <tr key={goal.id}>
                 <td>
                   <Link to={siteSectionUrl(siteId, 'list', `phase-${goal.id}`)}>{goal.name}</Link>
-                  {goal.completed ? <span className="badge site-phase-state" data-tone="success">{m.goals.completed}</span>
-                    : isOverdue(goal.dueAt, now) ? <span className="badge site-phase-state" data-tone="warning">{m.goals.overdue}</span> : null}
                 </td>
-                <td className="data-mono">
-                  {formatDate(goal.startAt, intlLocales[locale])} –{' '}
-                  {formatDate(goal.dueAt, intlLocales[locale])}
+                <td>
+                  <span className="site-phase-dates">
+                    <span className="data-mono">
+                      {dueText(goal.startAt, intlLocales[locale])} –{' '}
+                      {dueText(goal.dueAt, intlLocales[locale])}
+                    </span>
+                    {schedule ? (
+                      <span className="badge site-schedule-badge" data-tone={SCHEDULE_TONE[schedule]}>
+                        {t.schedule[schedule]}
+                      </span>
+                    ) : null}
+                  </span>
                 </td>
                 <td>
                   {total === 0 ? m.sites.noTasks : `${done} / ${total}`}

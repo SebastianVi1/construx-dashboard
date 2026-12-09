@@ -125,6 +125,12 @@ export const sitesMessages = defineMessages({
         tasks: 'Tasks done',
         progress: 'Progress',
       },
+      schedule: {
+        completed: 'Completed',
+        overdue: 'Overdue',
+        dueSoon: 'Due soon',
+        onTime: 'On time',
+      },
     },
     budget: {
       set: 'Set budget',
@@ -356,6 +362,12 @@ export const sitesMessages = defineMessages({
         dates: 'Fechas',
         tasks: 'Tareas hechas',
         progress: 'Avance',
+      },
+      schedule: {
+        completed: 'Terminada',
+        overdue: 'Atrasada',
+        dueSoon: 'Por vencer',
+        onTime: 'A tiempo',
       },
     },
     budget: {
