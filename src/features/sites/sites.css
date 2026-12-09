@@ -375,8 +375,27 @@
   align-items: flex-start;
 }
 
-.site-phase-state {
-  margin-inline-start: 12px;
+/* Phase dates with their schedule badge; the badge wraps below the dates on narrow cells. */
+.site-phase-dates {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+/* Schedule badges get a faint fill of their tone so they read as status at a glance. */
+.site-schedule-badge {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+/* A completed phase is settled, not missing data: keep the grey tone but drop the dashed "empty" look. */
+.badge.site-schedule-badge[data-tone='muted'] {
+  border-style: solid;
+}
+
+.badge.site-schedule-badge[data-tone='muted']::before {
+  background: currentColor;
+  border: 0;
 }
 
 .site-overview .page-section__header a {
