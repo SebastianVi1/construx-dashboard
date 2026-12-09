@@ -3,7 +3,7 @@ import { useRemoteData } from '../../components/data/useRemoteData'
 import { SkeletonTable, Notice } from '../../components/page'
 import { intlLocales, useLocale } from '../../i18n'
 import { downloadPresigned } from '../../lib/http'
-import { formatDate } from '../home/format'
+import { dueText } from '../goals/dueAt'
 import { getDownloadUrl, listReports, type SiteReport } from './reportApi'
 import { cacheReports, getPdfBlob, savePdfBlob } from './reportStorage'
 import { GenerateReportDialog } from './GenerateReportDialog'
@@ -125,7 +125,7 @@ export function SiteReportsSection({ organizationId, siteId, canGenerate }: Prop
               {remote.data.map((report) => (
                 <tr key={report.id}>
                   <td>{report.title}</td>
-                  <td className="data-mono">{formatDate(report.createdAt, intlLocales[locale])}</td>
+                  <td className="data-mono">{dueText(report.createdAt, intlLocales[locale])}</td>
                   <td>{report.generatedByName ?? '—'}</td>
                   <td>
                     {report.status === 'READY' ? (
