@@ -63,6 +63,9 @@ export function SiteDetailPage() {
   const onSite = people.data ? people.data.some((person) => person.membershipId === myMembershipId) : undefined
   const canManage = can('MANAGE_PROJECT', siteId, { onSite })
   const canViewPlans = can('VIEW_PLAN') ?? false
+  // A report carries expenses and totals; Insumos is the prices catalog. Field roles see neither.
+  const canViewReports = canManage || (can('VIEW_BUDGET') ?? false)
+  const canViewInsumos = can('VIEW_PRICES') ?? false
   const siteName = site.data?.name
 
   useEffect(() => {
@@ -156,17 +159,21 @@ export function SiteDetailPage() {
         <button type="button" className="filter-tabs__tab" onClick={() => setTab('gantt')} aria-pressed={tab === 'gantt'}>
           {t.detail.tabs.gantt}
         </button>
-        <button type="button" className="filter-tabs__tab" onClick={() => setTab('insumos')} aria-pressed={tab === 'insumos'}>
-          {t.detail.tabs.insumos}
-        </button>
+        {canViewInsumos ? (
+          <button type="button" className="filter-tabs__tab" onClick={() => setTab('insumos')} aria-pressed={tab === 'insumos'}>
+            {t.detail.tabs.insumos}
+          </button>
+        ) : null}
         {canViewPlans ? (
           <button type="button" className="filter-tabs__tab" onClick={() => setTab('plans')} aria-pressed={tab === 'plans'}>
             {t.detail.tabs.plans}
           </button>
         ) : null}
-        <button type="button" className="filter-tabs__tab" onClick={() => setTab('reports')} aria-pressed={tab === 'reports'}>
-          {m.reports.title}
-        </button>
+        {canViewReports ? (
+          <button type="button" className="filter-tabs__tab" onClick={() => setTab('reports')} aria-pressed={tab === 'reports'}>
+            {m.reports.title}
+          </button>
+        ) : null}
       </nav>
 
       {tab === 'overview' ? (
@@ -244,14 +251,22 @@ export function SiteDetailPage() {
       ) : tab === 'plans' ? (
         canViewPlans ? <SiteFloorPlans siteId={current.id} /> : <Notice tone="error">{m.workspace.forbidden}</Notice>
       ) : tab === 'insumos' ? (
-        <section className="page-section" aria-labelledby="site-insumos-heading">
-          <div className="page-section__header">
-            <h2 id="site-insumos-heading">{t.detail.tabs.insumos}</h2>
-          </div>
-          <Notice>{t.detail.insumosComingSoon}</Notice>
-        </section>
+        canViewInsumos ? (
+          <section className="page-section" aria-labelledby="site-insumos-heading">
+            <div className="page-section__header">
+              <h2 id="site-insumos-heading">{t.detail.tabs.insumos}</h2>
+            </div>
+            <Notice>{t.detail.insumosComingSoon}</Notice>
+          </section>
+        ) : (
+          <Notice tone="error">{m.workspace.forbidden}</Notice>
+        )
       ) : tab === 'reports' ? (
-        <SiteReportsSection organizationId={organization.id} siteId={current.id} canGenerate={canManage} />
+        canViewReports ? (
+          <SiteReportsSection organizationId={organization.id} siteId={current.id} canGenerate={canManage} />
+        ) : (
+          <Notice tone="error">{m.workspace.forbidden}</Notice>
+        )
       ) : !can('VIEW_GOAL', current.id, { onSite }) ? (
         <Notice tone="error">{m.phasesPage.forbidden}</Notice>
       ) : tab === 'list' ? (
