@@ -64,8 +64,8 @@ describe('team rules', () => {
     expect(removeFromTeam([{ accessId: 'a-1', taskRole: 'LEAD' }], 'a-1')).toEqual([])
   })
 
-  it('a team needs someone and exactly one Lead, like the server', () => {
-    expect(teamIssue([])).toBe('empty')
+  it('a team may be empty, but with people it needs exactly one Lead, like the server', () => {
+    expect(teamIssue([])).toBeNull()
     expect(teamIssue([{ accessId: 'a-1', taskRole: 'CREW' }])).toBe('lead')
     expect(
       teamIssue([

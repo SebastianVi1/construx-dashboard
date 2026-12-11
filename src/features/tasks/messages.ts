@@ -42,7 +42,6 @@ export const tasksMessages = defineMessages({
     created: 'Task {name} added.',
     saved: 'Task saved.',
     deleted: 'Task {name} deleted.',
-    noPeople: 'Add people to this site before creating tasks: only people on a site can be on the team of its tasks.',
     open: 'Open',
     openLabel: 'Open task {name}',
     treeLabel: 'Tasks of the phase',
@@ -153,7 +152,6 @@ export const tasksMessages = defineMessages({
       startAfterDue: 'The start must be on or before the due date',
       beforePhase: 'A task cannot start before its phase',
       afterPhase: 'A task cannot be due after its phase',
-      teamRequired: 'Add at least one person to the team',
       teamLead: 'Choose exactly one Lead',
     },
     create: {
@@ -272,7 +270,6 @@ export const tasksMessages = defineMessages({
     created: '{name} agregada.',
     saved: 'Cambios guardados.',
     deleted: '{name} eliminada.',
-    noPeople: 'Agrega personas a esta obra antes de crear tareas: solo quienes están en una obra pueden formar parte del equipo de sus tareas.',
     open: 'Abrir',
     openLabel: 'Abrir {name}',
     treeLabel: 'Subpartidas y conceptos de la partida',
@@ -383,7 +380,6 @@ export const tasksMessages = defineMessages({
       startAfterDue: 'El inicio debe ser igual o anterior a la fecha límite',
       beforePhase: 'Una tarea no puede empezar antes que su partida',
       afterPhase: 'Una tarea no puede vencer después de su partida',
-      teamRequired: 'Agrega al menos una persona al equipo',
       teamLead: 'Elige exactamente un Líder',
     },
     create: {

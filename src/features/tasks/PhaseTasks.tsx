@@ -92,7 +92,7 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
   const [dragOverColumn, setDragOverColumn] = useState<TaskStatus | null>(null)
   const [now] = useState(() => new Date())
 
-  const canCreate = can('MANAGE_ACTIVITY', siteId, { onSite }) && can('ASSIGN_ACTIVITY', siteId, { onSite })
+  const canCreate = can('MANAGE_ACTIVITY', siteId, { onSite })
   const myMembershipId = access?.membershipId ?? null
   const canViewBudget = can('VIEW_BUDGET')
   const canManageBudget = can('MANAGE_BUDGET')
@@ -327,7 +327,6 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
           <button
             type="button"
             className="button button--small"
-            disabled={!people || people.length === 0}
             aria-label={formatMessage(t.addLabel, { phase: goal.name })}
             onClick={() => {
               setNotice(null)
@@ -337,7 +336,6 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
             {t.add}
           </button>
         ) : null}
-        {canCreate && people && people.length === 0 ? <span className="phase-tasks__hint">{t.noPeople}</span> : null}
         <div className="filter-tabs" role="group" aria-label={t.view.label}>
           <button
             type="button"
@@ -536,7 +534,7 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
           initialStartAt={dialog.kind === 'create' && dialog.parent ? dialog.parent.startAt : undefined}
           initialDueAt={dialog.kind === 'create' && dialog.parent ? dialog.parent.dueAt : undefined}
           canEdit={dialog.kind === 'create' || taskActions(access, dialog.task, { onSite }).edit}
-          canReassign={dialog.kind === 'create' || taskActions(access, dialog.task, { onSite }).reassign}
+          canReassign={dialog.kind === 'create' ? can('ASSIGN_ACTIVITY', siteId, { onSite }) : taskActions(access, dialog.task, { onSite }).reassign}
           onSaved={saved}
           onUpdated={replace}
           onClose={() => setDialog(null)}

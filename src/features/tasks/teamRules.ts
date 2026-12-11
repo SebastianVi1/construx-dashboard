@@ -31,11 +31,11 @@ export function removeFromTeam(team: TeamPlace[], accessId: string): TeamPlace[]
 }
 
 /**
- * Why the server would reject this team: nobody in it, or not exactly one Lead. A task with child tasks may have
- * nobody in it (`allowEmpty`, ADR 0012); with anyone in it, it still needs exactly one Lead.
+ * Why the server would reject this team: not exactly one Lead. A task may have nobody in it, because the tree is
+ * laid out first and people are placed on each task afterwards (ADR 0012).
  */
-export function teamIssue(team: TeamPlace[], options: { allowEmpty?: boolean } = {}): 'empty' | 'lead' | null {
-  if (team.length === 0) return options.allowEmpty ? null : 'empty'
+export function teamIssue(team: TeamPlace[]): 'lead' | null {
+  if (team.length === 0) return null
   return team.filter((place) => place.taskRole === 'LEAD').length === 1 ? null : 'lead'
 }
 

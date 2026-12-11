@@ -61,12 +61,12 @@ export function TaskDialog({
   const derived = task?.hasChildren === true
   const [errorKind, setErrorKind] = useState<TaskErrorKind>('generic')
   const [team, setTeam] = useState<TeamPlace[]>(() => {
-    const source = task?.assignees ?? parent?.assignees ?? []
+    const source = task?.assignees ?? []
     return source.map(({ accessId, taskRole }) => ({ accessId, taskRole }))
   })
   const [teamChecked, setTeamChecked] = useState(false)
-  const issue = canReassign ? teamIssue(team, { allowEmpty: derived }) : null
-  const teamError = teamChecked && issue ? t.validation[issue === 'empty' ? 'teamRequired' : 'teamLead'] : undefined
+  const issue = canReassign ? teamIssue(team) : null
+  const teamError = teamChecked && issue ? t.validation.teamLead : undefined
 
 
   const form = useForm({
