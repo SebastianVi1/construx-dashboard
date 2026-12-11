@@ -221,7 +221,7 @@ export const guideSteps = [
   {
     id: 'view-finance',
     sections: ['finance'],
-    requires: [{ action: 'VIEW_BUDGET', scope: 'organization' }],
+    requires: [{ action: 'VIEW_COMPANY_FINANCE', scope: 'organization' }],
     page: 'finance',
     chapter: 'finance',
     tourTargets: ['finance-totals', 'finance-sites'],

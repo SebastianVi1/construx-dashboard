@@ -2,6 +2,7 @@ import { defineMessages } from '../defineMessages'
 
 export const commonMessages = defineMessages({
   en: {
+    back: 'Back',
     language: 'Language',
     theme: 'Theme',
     themeLight: 'Light',
@@ -11,6 +12,7 @@ export const commonMessages = defineMessages({
     rateUnavailable: 'Exchange rate unavailable; showing MXN.',
   },
   es: {
+    back: 'Volver',
     language: 'Idioma',
     theme: 'Tema',
     themeLight: 'Claro',

@@ -1,6 +1,7 @@
 import { FloorPlanWorkspaceSkeleton } from './FloorPlanSkeletons'
 import { useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
+import { BackLink } from '../../components/page'
 import L from 'leaflet'
 import { useLocale } from '../../i18n'
 import { useCurrentOrganization } from '../organizations/organizations-context'
@@ -137,7 +138,7 @@ export function FloorPlanPage() {
       <header className="page-header">
         <div className="page-header__text">
           <nav aria-label="breadcrumb">
-            <Link className="page-back" to={`/sites/${encodeURIComponent(siteId)}?tab=plans`}>{t.back}</Link>
+            <BackLink to={`/sites/${encodeURIComponent(siteId)}?tab=plans`}>{t.back}</BackLink>
           </nav>
           {floorPlan ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>

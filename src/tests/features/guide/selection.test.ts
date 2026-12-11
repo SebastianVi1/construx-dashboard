@@ -67,10 +67,16 @@ describe('selectGuide over the built-in roles', () => {
   })
 
   it('gives "Finance" only with MANAGE_BUDGET company-wide, whatever the role is called', () => {
-    expect(shape(selectGuide(accessOf('BOOKKEEPER', 'VIEW_BUDGET:ORGANIZATION,MANAGE_BUDGET:ORGANIZATION')))).toEqual([
+    expect(shape(selectGuide(accessOf('BOOKKEEPER', 'VIEW_BUDGET:ORGANIZATION,MANAGE_BUDGET:ORGANIZATION,VIEW_COMPANY_FINANCE:ORGANIZATION')))).toEqual([
       ['finance', ['site-budget', 'record-expense', 'view-finance']],
     ])
     expect(selectGuide(accessOf('BOOKKEEPER', 'VIEW_BUDGET:ORGANIZATION,MANAGE_BUDGET:PROJECT'))).toEqual([])
+  })
+
+  it('leaves out "Review company finance" with VIEW_BUDGET company-wide but without VIEW_COMPANY_FINANCE', () => {
+    expect(shape(selectGuide(accessOf('BOOKKEEPER', 'VIEW_BUDGET:ORGANIZATION,MANAGE_BUDGET:ORGANIZATION')))).toEqual([
+      ['finance', ['site-budget', 'record-expense']],
+    ])
   })
 
   it('leaves out "Review company finance" without VIEW_BUDGET company-wide', () => {
@@ -160,7 +166,7 @@ describe('selectGuide: "Manage your sites"', () => {
     const mixed = accessOf(
       'CUSTOM_SITE_FINANCE',
       'VIEW_PROJECT:PROJECT,MANAGE_PROJECT:PROJECT,MANAGE_GOAL:PROJECT,MANAGE_ACTIVITY:PROJECT,' +
-        'ASSIGN_ACTIVITY:PROJECT,VIEW_BUDGET:ORGANIZATION,MANAGE_BUDGET:ORGANIZATION',
+        'ASSIGN_ACTIVITY:PROJECT,VIEW_BUDGET:ORGANIZATION,MANAGE_BUDGET:ORGANIZATION,VIEW_COMPANY_FINANCE:ORGANIZATION',
     )
     expect(shape(selectGuide(mixed))).toEqual([
       ['siteManager', manageSites],

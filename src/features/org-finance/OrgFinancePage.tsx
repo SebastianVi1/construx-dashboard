@@ -19,7 +19,7 @@ import './org-finance.css'
 
 /**
  * `/finance`, the company landing for finance roles: totals, every site's budget health, spend
- * over time and by category. Roles without company-wide VIEW_BUDGET go to their landing screen
+ * over time and by category. Roles without VIEW_COMPANY_FINANCE (ADR 0015) go to their landing screen
  * (the site list, or My tasks for a Worker).
  */
 export function OrgFinancePage() {

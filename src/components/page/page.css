@@ -59,6 +59,13 @@
   transition: background 0.12s, color 0.12s;
 }
 
+button.page-back {
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
 .page-back svg {
   width: 16px;
   height: 16px;

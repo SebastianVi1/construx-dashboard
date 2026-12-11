@@ -43,7 +43,7 @@ export function workspaceNavItems({
   managesMembers,
   managesRoles,
 }: {
-  /** Company-wide VIEW_BUDGET: the organization finance dashboard. */
+  /** Company-wide VIEW_COMPANY_FINANCE (`seesOrgFinance`): the organization finance dashboard. */
   seesFinance?: boolean
   seesOwnTasks: boolean
   managesMembers: boolean

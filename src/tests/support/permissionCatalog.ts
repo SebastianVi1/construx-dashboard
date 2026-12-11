@@ -16,7 +16,7 @@ function entry(action: string, group: string, en: string, es: string, scopes: Sc
 
 /**
  * The permission catalog as `GET /api/permissions/catalog` serves it (roles
- * contract §4 and §5.10): the 16 actions, their allowed scopes and requirements.
+ * contract §4 and §5.10): the 17 actions, their allowed scopes and requirements.
  */
 export const permissionCatalog: PermissionCatalog = {
   groups: [
@@ -43,6 +43,7 @@ export const permissionCatalog: PermissionCatalog = {
     entry('MANAGE_PRICES', 'PRICES', 'Edit prices', 'Editar precios', companyOnly, [same('VIEW_PRICES')]),
     entry('VIEW_BUDGET', 'BUDGETS', 'View budgets', 'Ver presupuestos', companyOnly),
     entry('MANAGE_BUDGET', 'BUDGETS', 'Edit budgets', 'Editar presupuestos', companyOnly, [same('VIEW_BUDGET')]),
+    entry('VIEW_COMPANY_FINANCE', 'BUDGETS', 'View company finance', 'Ver finanzas de la empresa', companyOnly, [same('VIEW_BUDGET')]),
     entry('VIEW_PLAN', 'PLANS', 'View plans', 'Ver planos', sites, [onSites]),
     entry('MANAGE_PLAN', 'PLANS', 'Edit plans', 'Editar planos', sites, [same('VIEW_PLAN'), onSites]),
   ],

@@ -26,41 +26,89 @@ export function financePeriod(range: FinanceRange, today: Date): FinancePeriod {
 export type BurnPoint = {
   month: string
   spent: number
-  /** Spend from the start of the period up to and including this month. */
+  /** Spent to date: everything before the period plus this period up to and including this month. */
   cumulative: number
-  /** Bar height and running-total height as a share of the scale (0..1). */
-  bar: number
-  line: number
+  /** Spent to date as a percent of the company budget; null without a budget. */
+  spentPct: number | null
+  /** Share of all tasks done by the end of this month (0 to 100); null without tasks. */
+  progressPct: number | null
+  tasksDone: number
+  /** Heights as a share of `axis.top` (0..1); null when the series is not drawn. */
+  bar: number | null
+  line: number | null
+  progress: number | null
 }
 
 export type BurnChartLayout = {
-  /** Top of the scale: the budget, or the running total when it went past it. */
-  max: number
-  /** Height of the budget ceiling as a share of the scale; null without a budget. */
+  /** One percent axis for every series: 0 to `top`, labelled at `ticks`. */
+  axis: { top: number; ticks: number[] }
+  /** Height of the budget ceiling (100 %) as a share of `axis.top`; null without a budget. */
   ceiling: number | null
   points: BurnPoint[]
-  /** First month whose running total passed the budget, if any. */
+  /** First month whose spend to date passed the budget, if any. */
   overBudgetFrom: string | null
+  /** Spend minus progress in whole points at the last month that has both; null when none has. */
+  gap: number | null
+  taskCount: number
 }
 
-/** Monthly spend and its running total against the company budget, all on one scale. */
-export function burnChartLayout(months: MonthlyExpenses['months'], totalBudget: number): BurnChartLayout {
-  let running = 0
-  const totals = months.map((month) => (running += month.spent))
-  const max = Math.max(totalBudget, running, ...months.map((month) => month.spent))
-  const scale = (value: number) => (max > 0 ? value / max : 0)
-  const overIndex = totalBudget > 0 ? totals.findIndex((total) => total > totalBudget) : -1
+/** Axis top: 100, or the spend peak rounded up to the next step (25 up to 200 %, 50 above). */
+function percentAxis(peak: number): BurnChartLayout['axis'] {
+  const step = peak <= 200 ? 25 : 50
+  // The epsilon keeps a float like 200.00000000000003 from adding a whole step.
+  const top = Math.ceil(peak / step - 1e-9) * step
+  const ticks: number[] = []
+  for (let tick = 0; tick <= top; tick += step) ticks.push(tick)
+  return { top, ticks }
+}
+
+/**
+ * The spending curve (ADR 0014): spend to date against the company budget and task progress against
+ * all tasks, both cumulative and on one percent axis. Monthly bars are each month's spend as a percent
+ * of the budget. Without a budget only progress is drawn; without tasks there is no progress line.
+ */
+export function burnChartLayout(data: MonthlyExpenses): BurnChartLayout {
+  const { totalBudget, spentBefore, taskCount, months } = data
+  const hasBudget = totalBudget > 0
+  const ofBudget = (amount: number) => (hasBudget ? (amount * 100) / totalBudget : null)
+
+  let running = spentBefore
+  const series = months.map((month) => {
+    running += month.spent
+    return {
+      month,
+      cumulative: running,
+      spentPct: ofBudget(running),
+      progressPct: taskCount > 0 ? month.progressPct : null,
+    }
+  })
+
+  const peak = series.reduce((max, point) => Math.max(max, point.spentPct ?? 0), 100)
+  const axis = percentAxis(peak)
+  const share = (percent: number | null) => (percent === null ? null : percent / axis.top)
+
+  const over = hasBudget ? series.find((point) => point.cumulative > totalBudget) : undefined
+  const last = series.findLast((point) => point.spentPct !== null && point.progressPct !== null)
+  // `+ 0` turns a -0 from rounding (for example -0.4) into 0.
+  const gap = last ? Math.round(last.spentPct! - last.progressPct!) + 0 : null
+
   return {
-    max,
-    ceiling: totalBudget > 0 ? scale(totalBudget) : null,
-    points: months.map((month, index) => ({
+    axis,
+    ceiling: hasBudget ? 100 / axis.top : null,
+    points: series.map(({ month, cumulative, spentPct, progressPct }) => ({
       month: month.month,
       spent: month.spent,
-      cumulative: totals[index],
-      bar: scale(month.spent),
-      line: scale(totals[index]),
+      cumulative,
+      spentPct,
+      progressPct,
+      tasksDone: month.tasksDone,
+      bar: share(ofBudget(month.spent)),
+      line: share(spentPct),
+      progress: share(progressPct),
     })),
-    overBudgetFrom: overIndex >= 0 ? months[overIndex].month : null,
+    overBudgetFrom: over ? over.month.month : null,
+    gap,
+    taskCount,
   }
 }
 

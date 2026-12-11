@@ -11,6 +11,11 @@ describe('seesWorkbooks', () => {
     expect(seesWorkbooks(access([{ action: 'VIEW_BUDGET', scope: 'ORGANIZATION' }]))).toBe(true)
   })
 
+  it('stays on VIEW_BUDGET: it does not need VIEW_COMPANY_FINANCE (ADR 0015)', () => {
+    expect(seesWorkbooks(access([{ action: 'VIEW_BUDGET', scope: 'ORGANIZATION' }]))).toBe(true)
+    expect(seesWorkbooks(access([{ action: 'VIEW_COMPANY_FINANCE', scope: 'ORGANIZATION' }]))).toBe(false)
+  })
+
   it('denies VIEW_BUDGET at project scope, other permissions and null access', () => {
     expect(seesWorkbooks(access([{ action: 'VIEW_BUDGET', scope: 'PROJECT' }]))).toBe(false)
     expect(seesWorkbooks(access([{ action: 'VIEW_PRICES', scope: 'ORGANIZATION' }]))).toBe(false)

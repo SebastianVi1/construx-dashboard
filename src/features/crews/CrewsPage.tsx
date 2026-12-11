@@ -1,7 +1,7 @@
 import { CrewsSectionSkeleton } from './CrewSkeleton'
 import { useEffect } from 'react'
 import { useRemoteData } from '../../components/data/useRemoteData'
-import { Notice } from '../../components/page'
+import { HistoryBackLink, Notice } from '../../components/page'
 import { useLocale } from '../../i18n'
 import { listMembers } from '../members/membersApi'
 import { useCurrentOrganization } from '../organizations/organizations-context'
@@ -23,6 +23,7 @@ export function CrewsPage() {
   if (!can('VIEW_PLAN')) {
     return (
       <div className="page">
+        <HistoryBackLink fallback="/sites">{m.common.back}</HistoryBackLink>
         <Notice>{t.forbidden}</Notice>
       </div>
     )
@@ -30,6 +31,7 @@ export function CrewsPage() {
 
   return (
     <div className="page">
+      <HistoryBackLink fallback="/sites">{m.common.back}</HistoryBackLink>
       {members.data ? (
         <CrewsSection organizationId={orgId} members={members.data} canManage={can('MANAGE_PLAN')} />
       ) : members.status === 'error' ? (

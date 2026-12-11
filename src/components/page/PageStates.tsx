@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { ArrowLeftIcon } from '../icons'
 import './page.css'
 
@@ -10,6 +10,21 @@ export function BackLink({ to, children }: { to: string; children: ReactNode }) 
       <ArrowLeftIcon />
       {children}
     </Link>
+  )
+}
+
+/**
+ * Back to wherever the person came from, for screens reached from several places. With no earlier entry in this
+ * tab's history (a pasted link, a reload into the page) it goes to `fallback` instead of leaving the app.
+ */
+export function HistoryBackLink({ fallback, children }: { fallback: string; children: ReactNode }) {
+  const navigate = useNavigate()
+  const hasPrevious = typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0
+  return (
+    <button type="button" className="page-back" onClick={() => (hasPrevious ? navigate(-1) : navigate(fallback))}>
+      <ArrowLeftIcon />
+      {children}
+    </button>
   )
 }
 

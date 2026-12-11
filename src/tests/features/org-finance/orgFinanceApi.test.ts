@@ -80,7 +80,26 @@ describe('orgFinanceSummarySchema', () => {
 
 describe('monthlyExpensesSchema', () => {
   it('parses the contract example', () => {
-    expect(monthlyExpensesSchema.parse(monthly)).toEqual(monthly)
+    expect(monthlyExpensesSchema.parse(monthly).months[0]).toMatchObject(monthly.months[0])
+  })
+
+  it('defaults the progress fields when an older backend omits them', () => {
+    expect(monthlyExpensesSchema.parse(monthly)).toEqual({
+      totalBudget: 500000,
+      spentBefore: 0,
+      taskCount: 0,
+      months: [{ month: '2026-01', spent: 42000, tasksDone: 0, progressPct: null }],
+    })
+  })
+
+  it('parses spentBefore, taskCount, tasksDone and progressPct when present', () => {
+    const withProgress = {
+      totalBudget: 500000,
+      spentBefore: 120000,
+      taskCount: 40,
+      months: [{ month: '2026-01', spent: 42000, tasksDone: 6, progressPct: 15 }],
+    }
+    expect(monthlyExpensesSchema.parse(withProgress)).toEqual(withProgress)
   })
 
   it('rejects a month that is not YYYY-MM', () => {
@@ -101,7 +120,7 @@ describe('org finance API', () => {
   it('loads monthly expenses for the requested period', async () => {
     const client = stubApi(() => ({ status: 200, data: monthly }))
     const result = await getMonthlyExpenses('org-1', { from: '2026-01-01', to: '2026-11-04' })
-    expect(result.months).toEqual([{ month: '2026-01', spent: 42000 }])
+    expect(result.months).toEqual([{ month: '2026-01', spent: 42000, tasksDone: 0, progressPct: null }])
     expect(client.get.mock.calls[0]?.[0]).toBe(
       '/api/organizations/org-1/finance/expenses/monthly?from=2026-01-01&to=2026-11-04',
     )

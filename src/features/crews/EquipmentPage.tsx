@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useRemoteData } from '../../components/data/useRemoteData'
 import { Form, TEXT_LIMITS, useForm } from '../../components/form'
 import { ConfirmDialog, Modal } from '../../components/modal'
-import { Notice, SkeletonBlock, SkeletonRegion } from '../../components/page'
+import { HistoryBackLink, Notice, SkeletonBlock, SkeletonRegion } from '../../components/page'
 import { useCurrency } from '../../currency'
 import { formatMessage, useLocale } from '../../i18n'
 import { useCurrentOrganization } from '../organizations/organizations-context'
@@ -36,6 +36,7 @@ export function EquipmentPage() {
   if (!can('VIEW_PLAN')) {
     return (
       <div className="page">
+        <HistoryBackLink fallback="/sites">{m.common.back}</HistoryBackLink>
         <Notice>{t.forbidden}</Notice>
       </div>
     )
@@ -113,6 +114,7 @@ function EquipmentContent({ orgId, canManage, canPickRate }: { orgId: string; ca
 
   return (
     <div className="page">
+      <HistoryBackLink fallback="/sites">{m.common.back}</HistoryBackLink>
       <header className="page-header">
         <div className="page-header__text">
           <h1>{t.title}</h1>

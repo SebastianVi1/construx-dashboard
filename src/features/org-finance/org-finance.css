@@ -221,15 +221,69 @@
   background: var(--cx-chart-2);
 }
 
-.org-burn__key--ceiling {
+/* Progress is dashed with a dot, so it never relies on its hue alone. */
+.org-burn__key--progress {
   height: 0;
-  border-top: 2px dashed var(--cx-muted);
+  border-top: 2px dashed var(--cx-chart-3);
+}
+
+.org-burn__key--ceiling {
+  height: 2px;
+  background: var(--cx-muted);
+}
+
+/* One percent axis: tick labels on the left, the plot beside them, months underneath. */
+.org-burn__chart {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-rows: auto 220px auto;
+  column-gap: 8px;
+  row-gap: 6px;
+}
+
+.org-burn__axis-title {
+  grid-column: 1 / -1;
+  margin: 0 0 4px;
+  color: var(--cx-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.org-burn__ticks {
+  position: relative;
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--cx-muted);
+  font: 500 11px/14px var(--cx-font-data);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.org-burn__ticks li {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  white-space: nowrap;
 }
 
 .org-burn__plot {
   position: relative;
-  height: 220px;
+  grid-column: 2;
+  grid-row: 2;
   border-bottom: 1px solid var(--cx-border-strong);
+}
+
+.org-burn__grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px solid color-mix(in srgb, var(--cx-border) 70%, transparent);
+  pointer-events: none;
 }
 
 .org-burn__ceiling {
@@ -237,11 +291,11 @@
   left: 0;
   right: 0;
   height: 0;
-  border-top: 2px dashed var(--cx-muted);
+  border-top: 2px solid var(--cx-muted);
   pointer-events: none;
 }
 
-.org-burn__line {
+.org-burn__lines {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -251,12 +305,36 @@
   z-index: 1;
 }
 
-.org-burn__line polyline {
+.org-burn__lines polyline {
   fill: none;
-  stroke: var(--cx-chart-2);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
+}
+
+.org-burn__spend {
+  stroke: var(--cx-chart-2);
+}
+
+.org-burn__progress {
+  stroke: var(--cx-chart-3);
+  stroke-dasharray: 6 4;
+  stroke-linecap: butt;
+}
+
+/* Month markers on the progress line, ringed in the surface so they read over bars. */
+.org-burn__dot {
+  position: absolute;
+  left: 50%;
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--cx-surface);
+  border-radius: 50%;
+  background: var(--cx-chart-3);
+  box-sizing: content-box;
+  transform: translate(-50%, 50%);
+  pointer-events: none;
 }
 
 .org-burn__bars,
@@ -339,6 +417,8 @@
 }
 
 .org-burn__axis {
+  grid-column: 2;
+  grid-row: 3;
   color: var(--cx-muted);
   font-size: 12px;
   line-height: 16px;
@@ -346,10 +426,28 @@
   text-transform: capitalize;
 }
 
-.org-burn__overrun {
-  color: var(--cx-danger);
+.org-burn__notes {
+  display: grid;
+  gap: 4px;
+}
+
+.org-burn__notes p {
+  margin: 0;
   font-size: 13px;
   line-height: 18px;
+}
+
+.org-burn__gap {
+  color: var(--cx-ink);
+  font-weight: 500;
+}
+
+.org-burn__note {
+  color: var(--cx-muted);
+}
+
+.org-burn__overrun {
+  color: var(--cx-danger);
 }
 
 /* Category donut */

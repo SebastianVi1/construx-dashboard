@@ -15,6 +15,7 @@ export const permissionActions = [
   'MANAGE_PRICES',
   'VIEW_BUDGET',
   'MANAGE_BUDGET',
+  'VIEW_COMPANY_FINANCE',
   'VIEW_PLAN',
   'MANAGE_PLAN',
 ] as const
