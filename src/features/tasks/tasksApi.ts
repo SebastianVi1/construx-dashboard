@@ -44,6 +44,8 @@ export const taskSchema = z.object({
   assignees: z.array(assigneeSchema),
   /** Share of the phase budget; null when unset or without VIEW_BUDGET. */
   allocatedBudget: z.number().nullable().default(null),
+  /** Charged to this task and, with child tasks, to everything under it; null without VIEW_BUDGET. */
+  spent: z.number().nullable().default(null),
   /** The task this one sits under; null directly under the phase. */
   parentId: z.string().nullable().default(null),
   /** Order among siblings, from 0. */

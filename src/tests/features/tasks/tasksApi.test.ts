@@ -30,6 +30,7 @@ const task: Task = {
   completedAt: null,
   assignees: [{ accessId: 'a-1', membershipId: 'm-1', fullName: 'Ana Perez', avatarUrl: null, taskRole: 'LEAD' }],
   allocatedBudget: null,
+  spent: null,
   parentId: null,
   position: 0,
   hasChildren: false,

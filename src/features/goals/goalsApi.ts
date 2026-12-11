@@ -6,6 +6,7 @@ import { allocationIssue } from '../sites/budgetRules'
 /**
  * `GoalResponse`: a phase of a site. Counts are null without task visibility. The budget fields are null
  * without VIEW_BUDGET; `unallocated` is what the phase has left for its tasks, null when it has no budget.
+ * `spent` is what was charged to its tasks and `remaining` the phase budget minus that (negative on an overrun).
  */
 export const goalSchema = z.object({
   id: z.string().min(1),
@@ -21,6 +22,8 @@ export const goalSchema = z.object({
   allocatedBudget: z.number().nullable().default(null),
   allocatedToActivities: z.number().nullable().default(null),
   unallocated: z.number().nullable().default(null),
+  spent: z.number().nullable().default(null),
+  remaining: z.number().nullable().default(null),
 })
 
 export type Goal = z.infer<typeof goalSchema>

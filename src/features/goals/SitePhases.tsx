@@ -223,6 +223,19 @@ export function SitePhases({ organizationId, siteId, people, onSite, onProgressC
                                   })}
                             </span>
                           ) : null}
+                          {canViewBudget && goal.allocatedBudget !== null && goal.spent !== null ? (
+                            <span className="phase__muted data-mono" data-tone={(goal.remaining ?? 0) < 0 ? 'danger' : undefined}>
+                              {(goal.remaining ?? 0) < 0
+                                ? formatMessage(t.budget.overrunFacts, {
+                                    spent: money(goal.spent),
+                                    over: money(Math.abs(goal.remaining ?? 0)),
+                                  })
+                                : formatMessage(t.budget.spentFacts, {
+                                    spent: money(goal.spent),
+                                    remaining: money(goal.remaining ?? 0),
+                                  })}
+                            </span>
+                          ) : null}
                         </div>
                       </div>
                       {canManage || canManageBudget ? (

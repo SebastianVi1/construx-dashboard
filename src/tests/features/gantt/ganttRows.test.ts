@@ -4,7 +4,7 @@ import type { Task } from '../../../features/tasks/tasksApi'
 import { buildRows } from '../../../features/gantt/ganttRows'
 
 function goal(id: string, startAt: string, dueAt: string): Goal {
-  return { id, projectId: 'p-1', name: `Phase ${id}`, startAt, dueAt, activityCount: 0, doneCount: 0, completed: false, allocatedBudget: null, allocatedToActivities: null, unallocated: null }
+  return { id, projectId: 'p-1', name: `Phase ${id}`, startAt, dueAt, activityCount: 0, doneCount: 0, completed: false, allocatedBudget: null, allocatedToActivities: null, unallocated: null, spent: null, remaining: null }
 }
 
 function task(id: string, goalId: string, startAt: string, dueAt: string, status: Task['status'] = 'TODO'): Task {
@@ -19,6 +19,7 @@ function task(id: string, goalId: string, startAt: string, dueAt: string, status
     completedAt: null,
     assignees: [{ accessId: 'a-1', membershipId: 'm-1', fullName: 'Ana', avatarUrl: null, taskRole: 'LEAD' }],
     allocatedBudget: null,
+    spent: null,
     parentId: null,
     position: 0,
     hasChildren: false,

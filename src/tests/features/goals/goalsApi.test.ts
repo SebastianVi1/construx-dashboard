@@ -18,6 +18,8 @@ const goal: Goal = {
   allocatedBudget: 500,
   allocatedToActivities: 120.25,
   unallocated: 379.75,
+  spent: 120,
+  remaining: 380,
 }
 
 function stubApi(responses: { get?: (url: string) => unknown; send?: () => unknown } = {}) {
@@ -46,8 +48,10 @@ describe('phases API', () => {
     delete bare.allocatedBudget
     delete bare.allocatedToActivities
     delete bare.unallocated
+    delete bare.spent
+    delete bare.remaining
     stubApi({ get: () => ({ status: 200, data: [bare] }) })
-    expect((await listGoals('org-1', 'p-1'))[0]).toEqual({ ...goal, allocatedBudget: null, allocatedToActivities: null, unallocated: null })
+    expect((await listGoals('org-1', 'p-1'))[0]).toEqual({ ...goal, allocatedBudget: null, allocatedToActivities: null, unallocated: null, spent: null, remaining: null })
   })
 
   it('goalErrorKind: tells allocation errors apart from date errors', () => {

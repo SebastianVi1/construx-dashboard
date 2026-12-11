@@ -22,6 +22,7 @@ function task(id: string, over: Partial<Task> = {}): Task {
     completedAt: null,
     assignees: [],
     allocatedBudget: null,
+    spent: null,
     parentId: null,
     position: 0,
     hasChildren: false,

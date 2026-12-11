@@ -443,7 +443,9 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
                             </p>
                             {canViewBudget && task.allocatedBudget !== null ? (
                               <p className="task-item__meta data-mono">
-                                {formatMessage(t.budget.value, { amount: money(task.allocatedBudget) })}
+                                {task.spent === null
+                                  ? formatMessage(t.budget.value, { amount: money(task.allocatedBudget) })
+                                  : formatMessage(t.budget.valueSpent, { amount: money(task.allocatedBudget), spent: money(task.spent) })}
                               </p>
                             ) : null}
                             {actionsFor(task, allowed)}
@@ -507,7 +509,9 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
                   </p>
                   {canViewBudget && task.allocatedBudget !== null ? (
                     <p className="task-item__meta data-mono">
-                      {formatMessage(t.budget.value, { amount: money(task.allocatedBudget) })}
+                      {task.spent === null
+                                  ? formatMessage(t.budget.value, { amount: money(task.allocatedBudget) })
+                                  : formatMessage(t.budget.valueSpent, { amount: money(task.allocatedBudget), spent: money(task.spent) })}
                     </p>
                   ) : null}
                   {actionsFor(task, allowed)}

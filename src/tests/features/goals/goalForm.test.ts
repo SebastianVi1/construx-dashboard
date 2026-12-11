@@ -22,6 +22,8 @@ const goal: Goal = {
   allocatedBudget: null,
   allocatedToActivities: null,
   unallocated: null,
+  spent: null,
+  remaining: null,
 }
 
 describe('phase form', () => {

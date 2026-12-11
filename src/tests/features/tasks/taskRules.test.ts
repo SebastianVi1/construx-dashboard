@@ -17,6 +17,7 @@ const task: Task = {
     { accessId: 'a-2', membershipId: 'm-crew', fullName: 'Bob', avatarUrl: null, taskRole: 'CREW' },
   ],
   allocatedBudget: null,
+  spent: null,
   parentId: null,
   position: 0,
   hasChildren: false,
