@@ -18,6 +18,8 @@ export const permissionActions = [
   'VIEW_COMPANY_FINANCE',
   'VIEW_PLAN',
   'MANAGE_PLAN',
+  'VIEW_PAYROLL_DATA',
+  'MANAGE_PAYROLL_DATA',
 ] as const
 
 export type PermissionAction = (typeof permissionActions)[number]

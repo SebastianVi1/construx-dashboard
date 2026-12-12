@@ -97,6 +97,7 @@ export const workspaceMessages = defineMessages({
   en: {
     navLabel: 'Workspace',
     finance: 'Finance',
+    payroll: 'Payroll',
     sites: 'Sites',
     myTasks: 'My tasks',
     documents: 'Documents',
@@ -118,6 +119,7 @@ export const workspaceMessages = defineMessages({
   es: {
     navLabel: 'Espacio de trabajo',
     finance: 'Finanzas',
+    payroll: 'Nómina',
     sites: 'Obras',
     myTasks: 'Partidas',
     documents: 'Documentos',

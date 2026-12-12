@@ -7,6 +7,8 @@ import { GuideHeaderButton, GuideNavButton, GuideProvider } from '../guide'
 import { PermissionsProvider, usePermissions } from '../permissions'
 import { FinanceIcon } from '../org-finance/FinanceIcon'
 import { seesOrgFinance } from '../org-finance/orgFinanceAccess'
+import { PayrollIcon } from '../payroll/PayrollIcon'
+import { seesPayroll } from '../payroll/payrollAccess'
 import { hasPermission } from '../permissions/landing'
 import { peopleAccess } from '../roles/peopleAccess'
 import { useCurrentOrganization } from './organizations-context'
@@ -18,6 +20,7 @@ const MAIN_ID = 'workspace-main'
 
 const navIcons: Record<WorkspaceNavItem['key'], typeof SitesIcon> = {
   finance: FinanceIcon,
+  payroll: PayrollIcon,
   sites: SitesIcon,
   myTasks: TasksIcon,
   documents: DocumentIcon,
@@ -79,6 +82,7 @@ function WorkspaceBody({ guideSlot }: { guideSlot: HTMLDivElement | null }) {
 
   const items = workspaceNavItems({
     seesFinance: seesOrgFinance(access),
+    seesPayroll: seesPayroll(access),
     seesOwnTasks: hasPermission(access, 'VIEW_ACTIVITY') || hasPermission(access, 'MANAGE_ACTIVITY'),
     ...peopleAccess(can),
   })

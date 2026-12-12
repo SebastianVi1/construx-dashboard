@@ -16,7 +16,7 @@ function entry(action: string, group: string, en: string, es: string, scopes: Sc
 
 /**
  * The permission catalog as `GET /api/permissions/catalog` serves it (roles
- * contract §4 and §5.10): the 17 actions, their allowed scopes and requirements.
+ * contract §4 and §5.10): the 19 actions, their allowed scopes and requirements.
  */
 export const permissionCatalog: PermissionCatalog = {
   groups: [
@@ -27,6 +27,7 @@ export const permissionCatalog: PermissionCatalog = {
     { key: 'PRICES', names: { en: 'Prices', es: 'Precios' } },
     { key: 'BUDGETS', names: { en: 'Budgets', es: 'Presupuestos' } },
     { key: 'PLANS', names: { en: 'Plans', es: 'Planos' } },
+    { key: 'PAYROLL', names: { en: 'Payroll', es: 'Nómina' } },
   ],
   actions: [
     entry('MANAGE_ORGANIZATION', 'COMPANY', 'Edit company', 'Editar empresa', companyOnly),
@@ -46,5 +47,7 @@ export const permissionCatalog: PermissionCatalog = {
     entry('VIEW_COMPANY_FINANCE', 'BUDGETS', 'View company finance', 'Ver finanzas de la empresa', companyOnly, [same('VIEW_BUDGET')]),
     entry('VIEW_PLAN', 'PLANS', 'View plans', 'Ver planos', sites, [onSites]),
     entry('MANAGE_PLAN', 'PLANS', 'Edit plans', 'Editar planos', sites, [same('VIEW_PLAN'), onSites]),
+    entry('VIEW_PAYROLL_DATA', 'PAYROLL', 'View payroll data', 'Ver datos de nómina', companyOnly),
+    entry('MANAGE_PAYROLL_DATA', 'PAYROLL', 'Edit payroll data', 'Editar datos de nómina', companyOnly, [same('VIEW_PAYROLL_DATA')]),
   ],
 }

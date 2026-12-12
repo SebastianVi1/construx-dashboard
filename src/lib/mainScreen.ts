@@ -5,6 +5,7 @@
  */
 const MAIN_SCREENS = new Set([
   '/finance',
+  '/payroll',
   '/sites',
   '/tasks',
   '/documents',
