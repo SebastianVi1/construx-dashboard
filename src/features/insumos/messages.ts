@@ -1,0 +1,48 @@
+import { defineMessages } from '../../i18n/defineMessages'
+
+export const insumosMessages = defineMessages({
+  en: {
+    title: 'Supplies',
+    intro: 'The global supplies catalog, shared by every site. Costs are in MXN.',
+    search: 'Search by code or description',
+    searchPlaceholder: 'e.g. cement, vibrator, 301-ARE',
+    type: 'Type',
+    allTypes: 'All types',
+    types: {
+      MATERIAL: 'Material',
+      'EQUIPO Y HERRAMIENTA': 'Equipment and tools',
+      'MANO DE OBRA': 'Labor',
+    } as Record<string, string>,
+    column: { code: 'Code', description: 'Description', unit: 'Unit', type: 'Type', cost: 'Cost' },
+    results: '{total} supplies',
+    page: 'Page {page} of {pages}',
+    previous: 'Previous',
+    next: 'Next',
+    empty: 'No supply matches your search.',
+    loadError: 'Could not load the supplies catalog.',
+    unavailable: 'The supplies catalog is not available right now.',
+    retry: 'Retry',
+  },
+  es: {
+    title: 'Insumos',
+    intro: 'El catálogo global de insumos, compartido por todas las obras. Los costos están en MXN.',
+    search: 'Buscar por clave o descripción',
+    searchPlaceholder: 'p. ej. cemento, vibrador, 301-ARE',
+    type: 'Tipo',
+    allTypes: 'Todos los tipos',
+    types: {
+      MATERIAL: 'Material',
+      'EQUIPO Y HERRAMIENTA': 'Equipo y herramienta',
+      'MANO DE OBRA': 'Mano de obra',
+    } as Record<string, string>,
+    column: { code: 'Clave', description: 'Descripción', unit: 'Unidad', type: 'Tipo', cost: 'Costo' },
+    results: '{total} insumos',
+    page: 'Página {page} de {pages}',
+    previous: 'Anterior',
+    next: 'Siguiente',
+    empty: 'Ningún insumo coincide con tu búsqueda.',
+    loadError: 'No se pudo cargar el catálogo de insumos.',
+    unavailable: 'El catálogo de insumos no está disponible por ahora.',
+    retry: 'Reintentar',
+  },
+})
