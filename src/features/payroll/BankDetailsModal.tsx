@@ -48,7 +48,7 @@ export function BankDetailsModal({ organizationId, person, onSaved, onRemoved, o
     schema: makeSchema(t.validation, hasCard),
     onSubmit: async (values) => {
       try {
-        onSaved(await saveBankDetails(organizationId, person.membershipId, values))
+        onSaved(await saveBankDetails(organizationId, person.id, values))
       } catch (error) {
         setErrorKind(payrollErrorKind(error))
         throw error
@@ -91,7 +91,7 @@ export function BankDetailsModal({ organizationId, person, onSaved, onRemoved, o
   async function remove() {
     setRemoveError(null)
     try {
-      await removeBankDetails(organizationId, person.membershipId)
+      await removeBankDetails(organizationId, person.id)
       onRemoved(person)
     } catch (error) {
       setRemoveError(t.error[payrollErrorKind(error)])

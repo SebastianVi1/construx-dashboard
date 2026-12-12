@@ -41,25 +41,74 @@ export function groupCard(digits: string): string {
   return normalizeCard(digits).replace(/(.{4})(?=.)/g, '$1 ')
 }
 
-export type PayrollFilter = 'all' | 'missing'
+/**
+ * `missing` is Active people without bank details; `unpaid` and `paid` are Active people by the round's check.
+ * An Inactive person is never pending.
+ */
+export type PayrollFilter = 'all' | 'active' | 'inactive' | 'unpaid' | 'paid' | 'missing'
 
 function includes(text: string | null | undefined, needle: string): boolean {
   return text != null && text.toLowerCase().includes(needle)
 }
 
-/** People matching the search (name, holder or bank) and, optionally, only those without bank details. */
+/** People matching the search (name, position, holder or bank) and the filter. */
 export function filterPeople(people: PayrollPerson[], query: string, filter: PayrollFilter): PayrollPerson[] {
   const needle = query.trim().toLowerCase()
   return people.filter((person) => {
-    if (filter === 'missing' && person.bank !== null) return false
+    if (filter === 'active' && !person.active) return false
+    if (filter === 'inactive' && person.active) return false
+    if (filter === 'missing' && (!person.active || person.bank !== null)) return false
+    if (filter === 'unpaid' && (!person.active || person.paidAt !== null)) return false
+    if (filter === 'paid' && (!person.active || person.paidAt === null)) return false
     if (!needle) return true
-    return includes(person.fullName, needle) || includes(person.bank?.holderName, needle) || includes(person.bank?.bankName, needle)
+    return (
+      includes(person.fullName, needle) ||
+      includes(person.position, needle) ||
+      includes(person.bank?.holderName, needle) ||
+      includes(person.bank?.bankName, needle)
+    )
   })
 }
 
-/** The list with one person's row swapped in; the counts follow from the rows. */
+/** The list for these people, with every count taken from the rows. */
+export function recount(people: PayrollPerson[]): PayrollList {
+  const active = people.filter((person) => person.active)
+  const withDetails = active.filter((person) => person.bank !== null).length
+  const paid = active.filter((person) => person.paidAt !== null).length
+  return {
+    total: people.length,
+    active: active.length,
+    inactive: people.length - active.length,
+    paid,
+    unpaid: active.length - paid,
+    withDetails,
+    missing: active.length - withDetails,
+    people,
+  }
+}
+
+/** The list with one person's row swapped in. */
 export function replacePerson(list: PayrollList, person: PayrollPerson): PayrollList {
-  const people = list.people.map((current) => (current.membershipId === person.membershipId ? person : current))
-  const withDetails = people.filter((current) => current.bank !== null).length
-  return { total: people.length, withDetails, missing: people.length - withDetails, people }
+  return recount(list.people.map((current) => (current.id === person.id ? person : current)))
+}
+
+/** The list with a new person added. */
+export function addPerson(list: PayrollList, person: PayrollPerson): PayrollList {
+  return recount([...list.people, person])
+}
+
+/** The list without one person. */
+export function withoutPerson(list: PayrollList, personId: string): PayrollList {
+  return recount(list.people.filter((current) => current.id !== personId))
+}
+
+/** E.164 once spaces, hyphens and parentheses are dropped; empty is fine, the phone is optional. */
+export function isValidPhone(raw: string): boolean {
+  const phone = raw.replace(/[\s\-()]/g, '')
+  return phone === '' || /^\+[1-9][0-9]{1,14}$/.test(phone)
+}
+
+/** The list after a round reset: nobody is marked as paid. */
+export function clearPaid(list: PayrollList): PayrollList {
+  return recount(list.people.map((person) => (person.paidAt === null ? person : { ...person, paidAt: null })))
 }

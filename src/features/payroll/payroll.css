@@ -21,7 +21,7 @@
 
 .payroll-kpis {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: 0;
   border: 1px solid var(--cx-border);
   border-radius: var(--cx-radius-lg);
@@ -60,6 +60,16 @@
   letter-spacing: -0.01em;
 }
 
+.payroll-kpis__of {
+  color: var(--cx-muted);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.payroll-kpis__item[data-tone='success'] {
+  background: var(--cx-success-subtle);
+}
+
 .payroll-kpis__hint {
   color: var(--cx-muted);
   font-size: 13px;
@@ -86,13 +96,68 @@
 
 .payroll-person {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
   font-weight: 500;
+}
+
+.payroll-person__text {
+  display: grid;
+  gap: 2px;
+}
+
+.payroll-person__text .cell-muted {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+/* An Inactive person stays readable but recedes: the badge says why, so colour is not the only cue. */
+.payroll-table tr[data-inactive] > th,
+.payroll-table tr[data-inactive] > td:not(.cell-actions) {
+  opacity: 0.65;
 }
 
 .payroll-table__updated {
   display: block;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.payroll-header-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.payroll-table__paid {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.payroll-paid {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.payroll-paid__check {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--cx-primary);
+  cursor: pointer;
+}
+
+.payroll-paid__check:disabled {
+  cursor: default;
+}
+
+.payroll-paid__text {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
   font-size: 12px;
   line-height: 16px;
 }
@@ -106,15 +171,14 @@
 
 @media (max-width: 860px) {
   .payroll-kpis {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .payroll-kpis__item {
+  .payroll-kpis__item:nth-child(odd) {
     border-left: 0;
-    border-top: 1px solid var(--cx-border);
   }
 
-  .payroll-kpis__item:first-child {
-    border-top: 0;
+  .payroll-kpis__item:nth-child(n + 3) {
+    border-top: 1px solid var(--cx-border);
   }
 }

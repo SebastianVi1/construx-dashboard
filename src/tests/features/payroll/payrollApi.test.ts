@@ -2,7 +2,13 @@ import { afterEach, describe, expect, it, mock } from 'bun:test'
 import type { AxiosInstance } from 'axios'
 import { ApiError, configureHttp } from '../../../lib/http'
 import {
+  createPayrollPerson,
   listPayrollPeople,
+  removePayrollPerson,
+  resetPayrollPaid,
+  setPayrollPaid,
+  setPayrollActive,
+  updatePayrollPerson,
   payrollErrorKind,
   payrollListSchema,
   removeBankDetails,
@@ -13,7 +19,11 @@ import { managesPayroll, seesPayroll } from '../../../features/payroll/payrollAc
 import { seededRoles } from '../../support/seededRoles'
 
 const row = {
+  id: 'm-1',
+  kind: 'MEMBER',
   membershipId: 'm-1',
+  active: true,
+  paidAt: null,
   fullName: 'Ana Perez',
   avatarUrl: null,
   bank: { holderName: 'Ana Perez', bankName: 'BBVA', cardLast4: '1111', updatedAt: '2026-12-11T18:00:00Z' },
@@ -34,15 +44,23 @@ describe('payrollListSchema', () => {
       total: 2,
       withDetails: 1,
       missing: 1,
-      people: [row, { membershipId: 'm-2', fullName: null }],
+      people: [row, { id: 'x-2', kind: 'EXTERNAL', fullName: null }],
     })
     expect(parsed.people[1].bank).toBeNull()
     expect(parsed.people[1].avatarUrl).toBeNull()
+    expect(parsed.people[1].membershipId).toBeNull()
+    expect(parsed.people[1].active).toBe(true)
+    expect(parsed.inactive).toBe(0)
+    expect(parsed.paid).toBe(0)
+    expect(parsed.unpaid).toBe(0)
+    expect(parsed.people[1].paidAt).toBeNull()
   })
 
   it('never keeps a full card number: the schema has no such field', () => {
     const parsed = payrollListSchema.parse({
       total: 1,
+      active: 1,
+      inactive: 0,
       withDetails: 1,
       missing: 0,
       people: [{ ...row, bank: { ...row.bank, cardNumber: '4111111111111111' } }],
@@ -76,6 +94,56 @@ describe('payroll requests', () => {
     expect(url).toBe('/api/organizations/org-1/payroll/people/m-1/bank-details')
     expect(first).toEqual({ holderName: 'Ana Perez', bankName: 'BBVA', cardNumber: '4111111111111111' })
     expect(second).toEqual({ holderName: 'Ana Perez', bankName: 'BBVA' })
+  })
+
+  it('adds an external person with the phone reduced to digits and the sign', async () => {
+    const external = { ...row, id: 'x-1', kind: 'EXTERNAL', membershipId: null, position: 'Electricista' }
+    const { send } = stubApi({ send: () => ({ status: 201, data: external }) })
+    const created = await createPayrollPerson('org-1', {
+      fullName: ' Luis Gomez ',
+      position: 'Electricista',
+      phoneNumber: '+52 (55) 1234-5678',
+    })
+    expect(created.kind).toBe('EXTERNAL')
+    const [url, body] = send.mock.calls[0] as unknown as [string, unknown]
+    expect(url).toBe('/api/organizations/org-1/payroll/people')
+    expect(body).toEqual({ fullName: 'Luis Gomez', position: 'Electricista', phoneNumber: '+525512345678' })
+  })
+
+  it('edits an external person and marks anyone active or inactive', async () => {
+    const { send } = stubApi({ send: () => ({ status: 200, data: { ...row, active: false } }) })
+    await updatePayrollPerson('org-1', 'x 1', { fullName: 'Luis', position: '', phoneNumber: '' })
+    const flagged = await setPayrollActive('org-1', 'm-1', false)
+    expect(flagged.active).toBe(false)
+    const [editUrl, editBody] = send.mock.calls[0] as unknown as [string, unknown]
+    const [flagUrl, flagBody] = send.mock.calls[1] as unknown as [string, unknown]
+    expect(editUrl).toBe('/api/organizations/org-1/payroll/people/x%201')
+    expect(editBody).toEqual({ fullName: 'Luis', position: '', phoneNumber: '' })
+    expect(flagUrl).toBe('/api/organizations/org-1/payroll/people/m-1')
+    expect(flagBody).toEqual({ active: false })
+  })
+
+  it('marks a person as paid or not paid with a plain flag', async () => {
+    const paidRow = { ...row, paidAt: '2026-12-12T18:00:00Z' }
+    const { send } = stubApi({ send: () => ({ status: 200, data: paidRow }) })
+    expect((await setPayrollPaid('org-1', 'm 1', true)).paidAt).toBe('2026-12-12T18:00:00Z')
+    const [url, body] = send.mock.calls[0] as unknown as [string, unknown]
+    expect(url).toBe('/api/organizations/org-1/payroll/people/m%201')
+    expect(body).toEqual({ paid: true })
+  })
+
+  it('resets the round and returns how many payments were cleared', async () => {
+    const { send } = stubApi({ send: () => ({ status: 200, data: { cleared: 7 } }) })
+    expect(await resetPayrollPaid('org-1')).toBe(7)
+    const [url] = send.mock.calls[0] as unknown as [string]
+    expect(url).toBe('/api/organizations/org-1/payroll/paid/reset')
+  })
+
+  it('removes an external person', async () => {
+    const { send } = stubApi({ send: () => ({ status: 204, data: null }) })
+    await removePayrollPerson('org-1', 'x-1')
+    const [url] = send.mock.calls[0] as unknown as [string]
+    expect(url).toBe('/api/organizations/org-1/payroll/people/x-1')
   })
 
   it('removes one person details', async () => {
