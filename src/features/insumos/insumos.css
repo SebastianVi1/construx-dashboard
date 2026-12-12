@@ -1,0 +1,25 @@
+.insumos-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-block: 12px;
+}
+
+.insumos-filters label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--cx-muted);
+}
+
+.insumos-pager {
+  align-items: center;
+  justify-content: space-between;
+  margin-block-start: 12px;
+}
+
+@media (max-width: 640px) {
+  .insumos-filters {
+    grid-template-columns: 1fr;
+  }
+}

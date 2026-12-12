@@ -12,6 +12,7 @@ import { reportsMessages } from '../features/reports/messages'
 import { plansMessages } from '../features/plans/messages'
 import { floorPlansMessages } from '../features/floor-plans/messages'
 import { financeMessages } from '../features/finance/messages'
+import { insumosMessages } from '../features/insumos/messages'
 import { excelMessages } from '../features/excel/messages'
 import { pricesMessages } from '../features/prices/messages'
 import { membersMessages } from '../features/members/messages'
@@ -42,6 +43,7 @@ const en = {
   plans: plansMessages.en,
   floorPlans: floorPlansMessages.en,
   finance: financeMessages.en,
+  insumos: insumosMessages.en,
   excel: excelMessages.en,
   prices: pricesMessages.en,
   members: membersMessages.en,
@@ -75,6 +77,7 @@ const es: Messages = {
   plans: plansMessages.es,
   floorPlans: floorPlansMessages.es,
   finance: financeMessages.es,
+  insumos: insumosMessages.es,
   excel: excelMessages.es,
   prices: pricesMessages.es,
   members: membersMessages.es,

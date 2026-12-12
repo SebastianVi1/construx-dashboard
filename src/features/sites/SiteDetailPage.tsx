@@ -8,6 +8,7 @@ import { PhaseSchedule } from '../goals/PhasesPage'
 import { SitePhases } from '../goals/SitePhases'
 import { SiteAttendanceBar } from '../attendance/SiteAttendanceBar'
 import { SiteFloorPlans } from '../floor-plans/SiteFloorPlansPage'
+import { SiteInsumos } from '../insumos/SiteInsumos'
 import { SiteReportsSection } from '../reports/SiteReportsSection'
 import { useCurrentOrganization } from '../organizations/organizations-context'
 import { usePermissions } from '../permissions'
@@ -252,12 +253,7 @@ export function SiteDetailPage() {
         canViewPlans ? <SiteFloorPlans siteId={current.id} /> : <Notice tone="error">{m.workspace.forbidden}</Notice>
       ) : tab === 'insumos' ? (
         canViewInsumos ? (
-          <section className="page-section" aria-labelledby="site-insumos-heading">
-            <div className="page-section__header">
-              <h2 id="site-insumos-heading">{t.detail.tabs.insumos}</h2>
-            </div>
-            <Notice>{t.detail.insumosComingSoon}</Notice>
-          </section>
+          <SiteInsumos organizationId={organization.id} siteId={current.id} />
         ) : (
           <Notice tone="error">{m.workspace.forbidden}</Notice>
         )
