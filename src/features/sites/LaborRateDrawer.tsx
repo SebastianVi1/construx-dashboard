@@ -4,7 +4,6 @@ import { useRemoteData } from '../../components/data/useRemoteData'
 import { Notice, SkeletonRows } from '../../components/page'
 import { useCurrency } from '../../currency'
 import { formatDateTime, formatMessage, useLocale } from '../../i18n'
-import { laborCategoryFromLookup, lookupCatalog } from './catalogLookup'
 import '../prices/prices.css'
 import {
   getLaborRate,
@@ -122,7 +121,7 @@ export function LaborRateDrawer({ organizationId, siteId, person, canManage, onS
   )
 }
 
-/** "MO011 PEON · $610.00 per day", and when and by whom it was set. */
+/** "Fixed amount · $650.00 per day", and when and by whom it was set. */
 function RateLine({ rate }: { rate: LaborRate }) {
   const { messages: m, locale } = useLocale()
   const t = m.sites.people.rate
@@ -141,8 +140,7 @@ type RateMessages = ReturnType<typeof useLocale>['messages']['sites']['people'][
 
 function rateSummary(rate: LaborRate, t: RateMessages): string {
   if (rate.kind === 'NONE') return t.none
-  if (rate.kind === 'FIXED') return t.fixed
-  return rate.laborCategory ? formatMessage(t.catalog, { code: rate.laborCategory.code, name: rate.laborCategory.name }) : t.kind.CATALOG
+  return t.fixed
 }
 
 function RateAmount({ rate }: { rate: LaborRate }) {
@@ -150,7 +148,7 @@ function RateAmount({ rate }: { rate: LaborRate }) {
   const { money } = useCurrency()
   const t = m.sites.people.rate
   if (rate.kind === 'NONE') return null
-  if (rate.dailyAmount === null) return <span className="cell-muted">{t.noCost}</span>
+  if (rate.dailyAmount === null) return null
   return <span className="data-mono">{formatMessage(t.perDay, { amount: money(Number(rate.dailyAmount)) })}</span>
 }
 
@@ -235,15 +233,6 @@ function RateEditor({ organizationId, siteId, accessId, view, onSaved }: RateEdi
             </label>
           ))}
         </fieldset>
-        {draft.kind === 'CATALOG' ? (
-          <CategoryPicker
-            organizationId={organizationId}
-            siteId={siteId}
-            chosen={draft.category}
-            disabled={busy}
-            onChoose={(category) => setDraft({ ...draft, category })}
-          />
-        ) : null}
         {draft.kind === 'FIXED' ? (
           <label className="labor-rate-amount" htmlFor={amountId}>
             <span>{t.amountLabel}</span>
@@ -267,73 +256,5 @@ function RateEditor({ organizationId, siteId, accessId, view, onSaved }: RateEdi
         </div>
       </form>
     </section>
-  )
-}
-
-type CategoryPickerProps = {
-  organizationId: string
-  siteId: string
-  chosen: LaborRateDraft['category']
-  disabled: boolean
-  onChoose: (category: NonNullable<LaborRateDraft['category']>) => void
-}
-
-/**
- * Simple, active Labor categories, searched by code or name through the site's catalog lookup (docs/pricing.md
- * §6.7), so a Site manager without VIEW_PRICES can pick one. The lookup shows no wages.
- */
-function CategoryPicker({ organizationId, siteId, chosen, disabled, onChoose }: CategoryPickerProps) {
-  const { messages: m } = useLocale()
-  const t = m.sites.people.rate
-  const searchId = useId()
-  const [query, setQuery] = useState('')
-  const text = query.trim()
-  const results = useRemoteData(
-    `${organizationId}:${siteId}:labor-categories:${text}`,
-    () => lookupCatalog(organizationId, siteId, 'LABOR_RATE', text),
-    { immediate: true },
-  )
-
-  return (
-    <div className="labor-rate-picker">
-      <label htmlFor={searchId}>{t.searchLabel}</label>
-      <input
-        id={searchId}
-        className="input"
-        type="search"
-        value={query}
-        placeholder={t.searchPlaceholder}
-        disabled={disabled}
-        onChange={(event) => setQuery(event.target.value)}
-      />
-      {chosen ? <p className="labor-rate-picker__chosen">{formatMessage(t.chosen, { code: chosen.code, name: chosen.name })}</p> : null}
-      {results.data ? (
-        results.data.content.length === 0 ? (
-          <p className="cell-muted">{t.searchEmpty}</p>
-        ) : (
-          <ul className="labor-rate-picker__list">
-            {results.data.content.map((resource) => (
-              <li key={resource.id}>
-                <button
-                  type="button"
-                  className="labor-rate-picker__option"
-                  aria-pressed={chosen?.id === resource.id}
-                  disabled={disabled}
-                  onClick={() => onChoose(laborCategoryFromLookup(resource))}
-                >
-                  <span className="data-mono">{resource.code}</span>
-                  <span>{resource.name}</span>
-                  <span className="data-mono">{resource.unitCode}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )
-      ) : results.status === 'error' ? (
-        <Notice>{t.searchError}</Notice>
-      ) : (
-        <SkeletonRows rows={3} />
-      )}
-    </div>
   )
 }

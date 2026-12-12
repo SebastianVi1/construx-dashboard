@@ -80,14 +80,12 @@ describe('finance API', () => {
     expect(read.spent).toBe(2450.5)
   })
 
-  it('getBudgetSummary: reads a summary without the accrual as all spending recorded', async () => {
+  it('getBudgetSummary: needs the accrual fields the backend always sends', async () => {
     const older: Partial<typeof summary> = { ...summary }
     delete older.recordedExpenses
     delete older.laborAccrued
     stubApi({ get: () => ({ status: 200, data: older }) })
-    const read = await getBudgetSummary('org-1', 'p-1')
-    expect(read.laborAccrued).toBe(0)
-    expect(read.recordedExpenses).toBe(1200.5)
+    await expect(getBudgetSummary('org-1', 'p-1')).rejects.toBeDefined()
   })
 
   it('listExpenses: gets the site expenses', async () => {

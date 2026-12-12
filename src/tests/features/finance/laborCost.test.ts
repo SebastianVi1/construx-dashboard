@@ -24,7 +24,7 @@ const report: LaborCostReport = {
       days: 2,
       amount: '1250.00',
       unratedDays: 0,
-      currentRate: { kind: 'CATALOG', laborCategory: { id: 'r-1', code: 'MO011', name: 'PEON' }, dailyAmount: '650.00' },
+      currentRate: { kind: 'FIXED', dailyAmount: '650.00' },
     },
     { membershipId: 'm-2', fullName: null, days: 1, amount: '0.00', unratedDays: 1, currentRate: null },
   ],
@@ -70,10 +70,10 @@ describe('labor cost API', () => {
           day: '2026-03-10',
           membershipId: 'm-1',
           fullName: 'Ana Perez',
-          rate: { kind: 'CATALOG', laborCategory: { id: 'r-1', code: 'MO011', name: 'PEON' }, dailyAmount: null },
-          amount: '0.00',
-          unrated: true,
-          unratedReason: 'NO_COST_YET',
+          rate: { kind: 'FIXED', dailyAmount: '650.00' },
+          amount: '650.00',
+          unrated: false,
+          unratedReason: null,
         },
       ],
       page: 1,
@@ -84,7 +84,8 @@ describe('labor cost API', () => {
     const get = stubApi(page)
     const read = await listLaborCostDays('org-1', 'p-1', { membershipId: 'm-1', from: '2026-03-01', page: 1, size: 20 })
     expect(read.content[0].unratedReason).toBe('NO_RATE')
-    expect(read.content[1].rate?.dailyAmount).toBeNull()
+    expect(read.content[1].rate?.dailyAmount).toBe('650.00')
+    expect(read.content[1].unratedReason).toBeNull()
     expect(read.totalPages).toBe(2)
     expect(get.mock.calls[0][0]).toBe(`${site}/labor-cost/days?membershipId=m-1&from=2026-03-01&page=1&size=20`)
   })

@@ -320,22 +320,14 @@ function PersonDays({ organizationId, siteId, membershipId, name, range }: Perso
   )
 }
 
-/** "MO011 PEON · $610.00 per day", "Fixed amount · …", or "No rate". */
+/** "Fixed amount · $650.00 per day", or "No rate". */
 function RateText({ rate, t }: { rate: AccrualRate | null; t: LaborMessages }) {
   const { money } = useCurrency()
   if (!rate || rate.kind === 'NONE') return <span className="cell-muted">{t.noRate}</span>
-  const label =
-    rate.kind === 'CATALOG' && rate.laborCategory
-      ? formatMessage(t.catalog, { code: rate.laborCategory.code, name: rate.laborCategory.name })
-      : rate.kind === 'CATALOG'
-        ? t.column.rate
-        : t.fixed
   return (
     <span className="labor-cost__rate">
-      <span>{label}</span>
-      {rate.dailyAmount === null ? (
-        <span className="cell-muted">{t.noCost}</span>
-      ) : (
+      <span>{t.fixed}</span>
+      {rate.dailyAmount === null ? null : (
         <span className="data-mono cell-muted">{formatMessage(t.perDay, { amount: money(Number(rate.dailyAmount)) })}</span>
       )}
     </span>

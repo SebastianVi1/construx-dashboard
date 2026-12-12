@@ -2,7 +2,6 @@ import { z } from 'zod'
 import { sitePath } from '../../lib/apiPaths'
 import { getJson } from '../../lib/http'
 import { pageSchema, resourceTypes, type Page } from '../prices/pricesApi'
-import type { LaborCategoryRef } from './laborRateSchema'
 
 /**
  * What a Resource is picked for (backend docs/pricing.md §6.7): a Labor category for a Labor rate (MANAGE_PROJECT)
@@ -36,9 +35,4 @@ export function lookupCatalog(
   params.set('page', '0')
   params.set('size', String(LOOKUP_SIZE))
   return getJson(`${sitePath(organizationId, siteId)}/catalog-lookup?${params}`, pageSchema(catalogLookupItemSchema))
-}
-
-/** The rate editor's pick; the wage is unknown here and the server answers it once the rate is saved. */
-export function laborCategoryFromLookup(item: CatalogLookupItem): LaborCategoryRef {
-  return { id: item.id, code: item.code, name: item.name, realWage: null }
 }

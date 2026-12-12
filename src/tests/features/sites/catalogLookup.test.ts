@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, mock } from 'bun:test'
 import type { AxiosInstance } from 'axios'
 import { configureHttp } from '../../../lib/http'
-import { laborCategoryFromLookup, lookupCatalog } from '../../../features/sites/catalogLookup'
+import { lookupCatalog } from '../../../features/sites/catalogLookup'
 
 const csrfOk = { data: { headerName: 'X-XSRF-TOKEN', token: 'proof' } }
 const site = '/api/organizations/org-1/projects/p-1'
@@ -34,14 +34,5 @@ describe('site catalog lookup', () => {
     stubGet({ ...page, content: [{ ...peon, currentCost: '610.00' }] })
     const read = await lookupCatalog('org-1', 'p-1', 'LABOR_RATE', '')
     expect(read.content[0]).toEqual(peon as never)
-  })
-
-  it('turns a looked-up Labor category into the rate editor pick, without a wage', () => {
-    expect(laborCategoryFromLookup({ ...peon, type: 'LABOR' })).toEqual({
-      id: 'r-1',
-      code: 'MO011',
-      name: 'Peon',
-      realWage: null,
-    })
   })
 })

@@ -5,7 +5,7 @@ import { sitePath } from '../../lib/apiPaths'
 /** Longest range the accrual reads, both ends included (docs/pricing.md §6.3). */
 export const MAX_LABOR_RANGE_DAYS = 366
 
-export const unratedReasons = ['NO_RATE', 'NO_COST_YET'] as const
+export const unratedReasons = ['NO_RATE'] as const
 export type UnratedReason = (typeof unratedReasons)[number]
 
 /**
@@ -13,8 +13,7 @@ export type UnratedReason = (typeof unratedReasons)[number]
  * current rate; null for `NONE` and for a category without a cost.
  */
 export const accrualRateSchema = z.object({
-  kind: z.enum(['CATALOG', 'FIXED', 'NONE']),
-  laborCategory: z.object({ id: z.string(), code: z.string(), name: z.string() }).nullable(),
+  kind: z.enum(['FIXED', 'NONE']),
   dailyAmount: z.string().nullable(),
 })
 
