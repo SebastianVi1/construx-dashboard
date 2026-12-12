@@ -101,3 +101,22 @@ describe('sectionForPath', () => {
     expect(sectionForPath('/')).toBeNull()
   })
 })
+
+describe('workspaceNavItems payroll entry', () => {
+  const base = { seesOwnTasks: false, managesMembers: false, managesRoles: false }
+
+  it('adds Payroll only for a caller who sees it, right after Finance', () => {
+    expect(workspaceNavItems({ ...base }).map((item) => item.key)).toEqual(['sites', 'documents'])
+    expect(workspaceNavItems({ ...base, seesPayroll: true }).map((item) => item.key)).toEqual(['payroll', 'sites', 'documents'])
+    expect(workspaceNavItems({ ...base, seesFinance: true, seesPayroll: true }).map((item) => item.key)).toEqual([
+      'finance',
+      'payroll',
+      'sites',
+      'documents',
+    ])
+  })
+
+  it('knows /payroll as its own section', () => {
+    expect(sectionForPath('/payroll')).toEqual({ key: 'payroll', to: '/payroll', isRoot: true })
+  })
+})

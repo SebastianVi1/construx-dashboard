@@ -11,6 +11,7 @@ import { GuestOnly, RequireAuth } from './features/auth/RouteGuards'
 import { RequireWorkbooks } from './features/excel/RequireWorkbooks'
 import { CreateOrganizationPage, OrganizationGate, WorkspaceHome, WorkspaceLayout } from './features/organizations'
 import { RequirePeopleAccess } from './features/roles/RequirePeopleAccess'
+import { RequirePayrollAccess } from './features/payroll/RequirePayrollAccess'
 
 // Workspace screens load on first visit; WorkspaceLayout holds their Suspense boundary.
 const SitesPage = lazy(() => import('./features/sites/SitesPage').then((module) => ({ default: module.SitesPage })))
@@ -29,6 +30,9 @@ const ExcelEditorPage = lazy(() =>
 )
 const OrgFinancePage = lazy(() =>
   import('./features/org-finance/OrgFinancePage').then((module) => ({ default: module.OrgFinancePage })),
+)
+const PayrollPage = lazy(() =>
+  import('./features/payroll/PayrollPage').then((module) => ({ default: module.PayrollPage })),
 )
 const ProfilePage = lazy(() => import('./features/profile/ProfilePage').then((module) => ({ default: module.ProfilePage })))
 const AcceptInvitationPage = lazy(() =>
@@ -82,6 +86,7 @@ function App() {
         {/* `/` picks the landing screen for the role: Finance with VIEW_COMPANY_FINANCE (ADR 0015), My tasks for a Worker. */}
         <Route index element={<WorkspaceHome />} />
         <Route path="/finance" element={<OrgFinancePage />} />
+        <Route path="/payroll" element={<RequirePayrollAccess><PayrollPage /></RequirePayrollAccess>} />
         <Route path="/sites" element={<SitesPage />} />
         <Route path="/sites/:siteId" element={<SiteDetailPage />} />
         <Route path="/sites/:siteId/phases" element={<PhasesPage />} />

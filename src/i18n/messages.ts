@@ -23,6 +23,7 @@ import { tasksMessages } from '../features/tasks/messages'
 import { invitationsMessages } from '../features/invitations/messages'
 import { homeMessages } from '../features/home/messages'
 import { orgFinanceMessages } from '../features/org-finance/messages'
+import { payrollMessages } from '../features/payroll/messages'
 import { crewsMessages, equipmentMessages } from '../features/crews/messages'
 import { attendanceMessages } from '../features/attendance/messages'
 import { guideMessages } from '../features/guide/messages'
@@ -55,6 +56,7 @@ const en = {
   invitations: invitationsMessages.en,
   home: homeMessages.en,
   orgFinance: orgFinanceMessages.en,
+  payroll: payrollMessages.en,
   crews: crewsMessages.en,
   equipment: equipmentMessages.en,
   attendance: attendanceMessages.en,
@@ -89,6 +91,7 @@ const es: Messages = {
   invitations: invitationsMessages.es,
   home: homeMessages.es,
   orgFinance: orgFinanceMessages.es,
+  payroll: payrollMessages.es,
   crews: crewsMessages.es,
   equipment: equipmentMessages.es,
   attendance: attendanceMessages.es,

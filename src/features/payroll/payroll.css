@@ -1,0 +1,184 @@
+/* Payroll page: bank details directory. Tokens only. */
+.payroll {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+.payroll__security {
+  margin: 0;
+  color: var(--cx-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.payroll__empty {
+  margin: 0;
+  padding: 32px 0;
+  color: var(--cx-muted);
+  text-align: center;
+}
+
+.payroll-kpis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  border: 1px solid var(--cx-border);
+  border-radius: var(--cx-radius-lg);
+  background: var(--cx-surface);
+  overflow: hidden;
+}
+
+.payroll-kpis__item {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 16px 20px 18px;
+  border-left: 1px solid var(--cx-border);
+}
+
+.payroll-kpis__item:first-child {
+  border-left: 0;
+}
+
+.payroll-kpis__item dt {
+  color: var(--cx-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.payroll-kpis__item dd {
+  margin: 0;
+}
+
+.payroll-kpis__value.data-mono {
+  color: var(--cx-ink);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 30px;
+  letter-spacing: -0.01em;
+}
+
+.payroll-kpis__of {
+  color: var(--cx-muted);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.payroll-kpis__item[data-tone='success'] {
+  background: var(--cx-success-subtle);
+}
+
+.payroll-kpis__hint {
+  color: var(--cx-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.payroll-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.payroll-tools__search {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 260px;
+  max-width: 420px;
+  color: var(--cx-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.payroll-person {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-weight: 500;
+}
+
+.payroll-person__text {
+  display: grid;
+  gap: 2px;
+}
+
+.payroll-person__text .cell-muted {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+/* An Inactive person stays readable but recedes: the badge says why, so colour is not the only cue. */
+.payroll-table tr[data-inactive] > th,
+.payroll-table tr[data-inactive] > td:not(.cell-actions) {
+  opacity: 0.65;
+}
+
+.payroll-table__updated {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.payroll-header-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.payroll-table__paid {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.payroll-paid {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.payroll-paid__check {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--cx-primary);
+  cursor: pointer;
+}
+
+.payroll-paid__check:disabled {
+  cursor: default;
+}
+
+.payroll-paid__text {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.payroll-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 860px) {
+  .payroll-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .payroll-kpis__item:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .payroll-kpis__item:nth-child(n + 3) {
+    border-top: 1px solid var(--cx-border);
+  }
+}

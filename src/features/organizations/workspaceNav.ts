@@ -1,6 +1,6 @@
 /** A destination of the workspace navigation; `key` names its label in `messages.workspace`. */
 export type WorkspaceNavLink = {
-  key: 'finance' | 'sites' | 'myTasks' | 'documents' | 'members' | 'roles'
+  key: 'finance' | 'payroll' | 'sites' | 'myTasks' | 'documents' | 'members' | 'roles'
   to: string
 }
 
@@ -39,18 +39,22 @@ export function peoplePageRedirect(page: 'members' | 'roles', access: PeopleAcce
 /** Destinations the role can open, in display order. Sites is always present; Finance, the company landing, leads when allowed. */
 export function workspaceNavItems({
   seesFinance = false,
+  seesPayroll = false,
   seesOwnTasks,
   managesMembers,
   managesRoles,
 }: {
   /** Company-wide VIEW_COMPANY_FINANCE (`seesOrgFinance`): the organization finance dashboard. */
   seesFinance?: boolean
+  /** Company-wide VIEW_PAYROLL_DATA (`seesPayroll`): the payroll bank details panel. */
+  seesPayroll?: boolean
   seesOwnTasks: boolean
   managesMembers: boolean
   managesRoles: boolean
 }): WorkspaceNavItem[] {
   const items: WorkspaceNavItem[] = []
   if (seesFinance) items.push({ key: 'finance', to: '/finance' })
+  if (seesPayroll) items.push({ key: 'payroll', to: '/payroll' })
   items.push({ key: 'sites', to: '/sites' })
   if (seesOwnTasks) items.push({ key: 'myTasks', to: '/tasks' })
   items.push({ key: 'documents', to: '/documents' })
@@ -61,6 +65,7 @@ export function workspaceNavItems({
 
 const sections: Omit<WorkspaceSection, 'isRoot'>[] = [
   { key: 'finance', to: '/finance' },
+  { key: 'payroll', to: '/payroll' },
   { key: 'sites', to: '/sites' },
   { key: 'myTasks', to: '/tasks' },
   { key: 'documents', to: '/documents' },
