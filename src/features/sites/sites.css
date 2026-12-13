@@ -304,28 +304,105 @@
   margin-bottom: 8px;
 }
 
-.assign-person {
+/* Add member dialog: search on top, a scrolling list of candidates below it. */
+.add-member {
   display: grid;
-  gap: 8px;
+  gap: 12px;
 }
 
-.assign-person__label {
+.add-member .skeleton-screen {
+  min-height: 0;
+}
+
+.add-member__search {
+  position: relative;
+}
+
+.add-member__search-icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  color: var(--cx-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.add-member__search-input.form-field__control {
+  width: 100%;
+  padding-left: 36px;
+}
+
+.add-member__note {
+  margin: 0;
+  padding: 16px 4px;
+  color: var(--cx-muted);
   font-size: 14px;
+}
+
+.add-member__list {
+  max-height: min(52svh, 420px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--cx-border);
+  list-style: none;
+}
+
+.add-member__row {
+  --avatar-size: 32px;
+  --avatar-shadow: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--cx-border);
+}
+
+.add-member__who {
+  display: grid;
+  min-width: 0;
+}
+
+.add-member__name,
+.add-member__email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.add-member__name {
   font-weight: 500;
 }
 
-.assign-person__row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.add-member__email {
+  color: var(--cx-muted);
+  font-size: 13px;
 }
 
-.assign-person__select {
-  flex: 1 1 260px;
+.add-member__role {
+  color: var(--cx-muted);
+  font-size: 13px;
+  white-space: nowrap;
 }
 
-.assign-person__select select {
-  min-height: 44px;
+@media (max-width: 480px) {
+  .add-member__row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .add-member__role {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .add-member__row .button {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
 }
 
 @media (max-width: 640px) {
