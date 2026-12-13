@@ -5,6 +5,7 @@ import '../profile/profile.css'
 import type { Task, TaskRole, TaskStatus } from './tasksApi'
 import type { TaskActions } from './taskRules'
 import { isOnTeam } from './teamRules'
+import type { MoveKind } from './useTaskMove'
 
 const statusTone: Record<TaskStatus, string> = { TODO: 'neutral', IN_PROGRESS: 'accent', DONE: 'success' }
 
@@ -63,13 +64,13 @@ export function TaskDue({ task, now }: { task: Task; now: Date }) {
 
 type MoveButtonsProps = {
   task: Task
-  actions: Pick<TaskActions, 'start' | 'complete'>
+  actions: Pick<TaskActions, 'start' | 'complete' | 'reopen'>
   busy: boolean
   disabled: boolean
-  onMove: (kind: 'start' | 'complete') => void
+  onMove: (kind: MoveKind) => void
 }
 
-/** Start / Complete, offered only for the moves the role and status allow. */
+/** Start / Complete / Reopen, offered only for the moves the role and status allow. */
 export function TaskMoveButtons({ task, actions, busy, disabled, onMove }: MoveButtonsProps) {
   const { messages: m } = useLocale()
   const t = m.tasks
@@ -102,6 +103,17 @@ export function TaskMoveButtons({ task, actions, busy, disabled, onMove }: MoveB
           onClick={() => onMove('complete')}
         >
           {t.complete}
+        </button>
+      ) : null}
+      {actions.reopen ? (
+        <button
+          type="button"
+          className="button button--small"
+          disabled={disabled}
+          aria-label={formatMessage(t.reopenLabel, { name: task.name })}
+          onClick={() => onMove('reopen')}
+        >
+          {t.reopen}
         </button>
       ) : null}
     </>

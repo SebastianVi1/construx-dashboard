@@ -8,6 +8,9 @@ export const progressNoteMaxLength = 1000
 
 export const progressNoteSources = ['APP', 'WHATSAPP'] as const
 
+/** A plain note, or the reason a done task was moved back to in progress. */
+export const progressNoteKinds = ['NOTE', 'REOPEN'] as const
+
 export type ProgressNoteSource = (typeof progressNoteSources)[number]
 
 /** Most photos one note holds. */
@@ -17,13 +20,14 @@ export const progressNoteMaxPhotos = 5
 export const progressNotePhotoSchema = z.object({ id: z.string().min(1), url: z.string().min(1) })
 
 /**
- * A dated entry on a task: text, photos or both. Never edited or deleted. `text` is null for photos only,
+ * A dated entry on a task: text, photos or both. Never edited or deleted. `kind` is `REOPEN` for the reason a done task was reopened, `text` is null for photos only,
  * `author.name` is null without a profile name, `photos` are in the order they were sent.
  */
 export const progressNoteSchema = z.object({
   id: z.string().min(1),
   text: z.string().nullable(),
   source: z.enum(progressNoteSources),
+  kind: z.enum(progressNoteKinds).default('NOTE'),
   author: z.object({ membershipId: z.string().min(1), name: z.string().nullable() }),
   createdAt: z.string(),
   photos: z.array(progressNotePhotoSchema),

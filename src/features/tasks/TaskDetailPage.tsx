@@ -19,6 +19,7 @@ import { taskMoneyActions } from './taskMoney'
 import { taskActions } from './taskRules'
 import { getTask, taskErrorKind, taskStatuses, type PhaseRef } from './tasksApi'
 import { sortTeam } from './teamRules'
+import { TaskMoveDialog } from './TaskMoveDialog'
 import { useTaskMove } from './useTaskMove'
 import '../sites/sites.css'
 import './tasks.css'
@@ -44,7 +45,12 @@ function TaskDetail({ at, taskId }: { at: PhaseRef; taskId: string }) {
   const goals = useRemoteData(editKey, () => listGoals(at.organizationId, at.siteId))
   const people = useRemoteData(editKey && actions?.reassign ? editKey : null, () => listSiteAccess(at.organizationId, at.siteId))
   const goal = goals.data?.find((item) => item.id === at.goalId)
-  const moves = useTaskMove((updated) => data.update(() => updated))
+  // A reopen writes a progress note, so the notes are read again; other moves leave them as they are.
+  const [notesVersion, setNotesVersion] = useState(0)
+  const moves = useTaskMove((updated, kind) => {
+    data.update(() => updated)
+    if (kind === 'reopen') setNotesVersion((version) => version + 1)
+  })
   useEffect(() => { document.title = `${task?.name ?? t.detail.loading} | Construx` }, [task?.name, t.detail.loading])
   const phasePath = `/sites/${encodeURIComponent(at.siteId)}/phases`
   const sitePath = `/sites/${encodeURIComponent(at.siteId)}`
@@ -94,7 +100,7 @@ function TaskDetail({ at, taskId }: { at: PhaseRef; taskId: string }) {
       {moves.outcome?.kind === 'error' ? <Notice tone="error">{t.error[moves.outcome.error]}</Notice> : saved ? <Notice tone="success">{t.saved}</Notice> : null}
       <div className="task-detail__body">
         <div className="task-detail__main">
-          <TaskProgress key={`${task.id}:${access?.membershipId}`} at={at} taskId={task.id} canWrite={actions.note} viewer={access?.membershipId} />
+          <TaskProgress key={`${task.id}:${access?.membershipId}:${notesVersion}`} at={at} taskId={task.id} canWrite={actions.note} viewer={access?.membershipId} />
           {canViewMoney ? <TaskSpending key={`${task.id}:${access?.membershipId}:${JSON.stringify(task.assignees)}`} at={at} task={task} access={access} /> : null}
         </div>
         <aside className="task-detail__aside" aria-labelledby="task-team-title">
@@ -113,6 +119,7 @@ function TaskDetail({ at, taskId }: { at: PhaseRef; taskId: string }) {
           </section>
         </aside>
       </div>
+      <TaskMoveDialog moves={moves} />
       {editing && (goals.status === 'error' || people.status === 'error') ? <Notice tone="error" action={{ label: t.retry, onClick: () => { goals.reload(); people.reload() } }}>{t.loadError}</Notice> : null}
       {editing && goals.status !== 'error' && (!goal || (actions.reassign && !people.data)) ? <SkeletonForm fields={4} /> : null}
       {editing && goal && (!actions.reassign || people.data) ? <TaskDialog

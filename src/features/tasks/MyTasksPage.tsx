@@ -8,10 +8,11 @@ import { useCurrentOrganization } from '../organizations/organizations-context'
 import { usePermissions } from '../permissions'
 import { listSites } from '../sites/sitesApi'
 import { TaskDue, TaskMoveButtons, TaskRoleBadge, TaskStatusBadge } from './TaskBits'
+import { TaskMoveDialog } from './TaskMoveDialog'
 import { filterByStatus, taskActions, taskDetailPath } from './taskRules'
 import { listMyTasks, phaseOf, taskStatuses, type Task, type TaskStatus } from './tasksApi'
 import { myTaskRole } from './teamRules'
-import { useTaskMove } from './useTaskMove'
+import { moveDoneText, useTaskMove, type MoveKind } from './useTaskMove'
 import '../sites/sites.css'
 import './tasks.css'
 
@@ -70,7 +71,7 @@ export function MyTasksPage() {
           <Notice tone="error">{t.error[moves.outcome.error]}</Notice>
         ) : moves.outcome ? (
           <Notice tone="success">
-            {formatMessage(moves.outcome.kind === 'start' ? t.started : t.completed, { name: moves.outcome.task.name })}
+            {formatMessage(moveDoneText(t, moves.outcome.kind), { name: moves.outcome.task.name })}
           </Notice>
         ) : null}
 
@@ -120,6 +121,7 @@ export function MyTasksPage() {
           <SkeletonTable columns={6} />
         )}
       </section>
+      <TaskMoveDialog moves={moves} />
     </div>
   )
 }
@@ -132,7 +134,7 @@ type MyTaskRowProps = {
   actions: ReturnType<typeof taskActions>
   busy: boolean
   disabled: boolean
-  onMove: (kind: 'start' | 'complete') => void
+  onMove: (kind: MoveKind) => void
 }
 
 function MyTaskRow({ task, siteName, myMembershipId, now, actions, busy, disabled, onMove }: MyTaskRowProps) {

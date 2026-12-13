@@ -10,6 +10,7 @@ import {
   listTasks,
   setTaskBudget,
   setTaskTeam,
+  reopenTask,
   startTask,
   taskErrorKind,
   updateTask,
@@ -196,6 +197,15 @@ describe('tasks API', () => {
     await completeTask(at, 't-1')
     expect((send.mock.calls[0] as unknown as [string])[0]).toBe(`${base}/t-1/start`)
     expect((send.mock.calls[1] as unknown as [string])[0]).toBe(`${base}/t-1/complete`)
+  })
+
+  it('reopenTask: posts the trimmed reason to the reopen transition and parses the updated task', async () => {
+    const { send } = stubApi({ send: () => ({ status: 200, data: { ...task, status: 'IN_PROGRESS' } }) })
+
+    expect((await reopenTask(at, 't-1', '  Marked by mistake  ')).status).toBe('IN_PROGRESS')
+    const [url, body] = send.mock.calls[0] as unknown as [string, unknown]
+    expect(url).toBe(`${base}/t-1/reopen`)
+    expect(body).toEqual({ reason: 'Marked by mistake' })
   })
 
   it('deleteTask: deletes one task and expects 204', async () => {

@@ -108,6 +108,7 @@ export function TaskProgress({ at, taskId, canWrite, viewer }: {
             <p className="task-progress__meta">
               <span className="task-progress__author">{note.author.name || t.unknownAuthor}</span>
               <time className="data-mono" dateTime={note.createdAt}>{formatDateTime(note.createdAt, locale)}</time>
+              {note.kind === 'REOPEN' ? <span className="badge" data-tone="accent">{t.reopenReason}</span> : null}
               {note.source === 'WHATSAPP' ? <span className="badge" data-tone="success">{t.whatsapp}</span> : null}
             </p>
             {note.text ? <p className="task-progress__text">{note.text}</p> : null}

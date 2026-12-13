@@ -157,9 +157,17 @@ export function startTask(at: PhaseRef, taskId: string): Promise<Task> {
   return sendJson('post', `${taskPath(at, taskId)}/start`, undefined, 200, taskSchema)
 }
 
-/** TODO or IN_PROGRESS → DONE. A done task cannot be reopened in v1. */
+/** TODO or IN_PROGRESS → DONE. */
 export function completeTask(at: PhaseRef, taskId: string): Promise<Task> {
   return sendJson('post', `${taskPath(at, taskId)}/complete`, undefined, 200, taskSchema)
+}
+
+/**
+ * DONE → IN_PROGRESS, for a task marked done by mistake. The reason is required (up to the progress note limit) and
+ * the server saves it as a progress note on the task.
+ */
+export function reopenTask(at: PhaseRef, taskId: string, reason: string): Promise<Task> {
+  return sendJson('post', `${taskPath(at, taskId)}/reopen`, { reason: reason.trim() }, 200, taskSchema)
 }
 
 export function deleteTask(at: PhaseRef, taskId: string): Promise<void> {

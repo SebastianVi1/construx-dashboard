@@ -50,6 +50,7 @@ describe('taskActions', () => {
     expect(taskActions(member, task, { onSite: false })).toEqual({
       start: true,
       complete: true,
+      reopen: false,
       note: true,
       edit: true,
       reassign: true,
@@ -68,6 +69,7 @@ describe('taskActions', () => {
     expect(taskActions(worker, task, { onSite: true })).toEqual({
       start: true,
       complete: true,
+      reopen: false,
       note: true,
       edit: false,
       reassign: false,
@@ -86,6 +88,16 @@ describe('taskActions', () => {
   it('offers only the moves the status allows', () => {
     expect(taskActions(member, { ...task, status: 'IN_PROGRESS' }, {})).toMatchObject({ start: false, complete: true })
     expect(taskActions(member, { ...task, status: 'DONE' }, {})).toMatchObject({ start: false, complete: false })
+  })
+
+  it('offers reopen only on a done task without children, and only to whoever may move it', () => {
+    const done = { ...task, status: 'DONE' as const }
+    expect(taskActions(member, done, {})).toMatchObject({ reopen: true })
+    expect(taskActions(member, task, {})).toMatchObject({ reopen: false })
+    expect(taskActions(member, { ...done, hasChildren: true }, {})).toMatchObject({ reopen: false })
+    expect(taskActions(worker, done, { onSite: true })).toMatchObject({ reopen: true })
+    expect(taskActions(otherWorker, done, { onSite: true })).toMatchObject({ reopen: false })
+    expect(taskActions(siteLead, done, { onSite: false })).toMatchObject({ reopen: false })
   })
 
   it('lets whoever may move the task write Progress notes, even once it is done', () => {

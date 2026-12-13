@@ -32,7 +32,8 @@ import {
   type TaskFilter,
   type TaskStatus,
 } from './tasksApi'
-import { useTaskMove } from './useTaskMove'
+import { TaskMoveDialog } from './TaskMoveDialog'
+import { moveDoneText, useTaskMove, type MoveKind } from './useTaskMove'
 import './tasks.css'
 import { useCurrency } from '../../currency'
 
@@ -110,9 +111,10 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
 
   const moves = useTaskMove(replace)
 
-  function dragMoveKind(task: Task, targetStatus: TaskStatus, actions: TaskActions): 'start' | 'complete' | null {
+  function dragMoveKind(task: Task, targetStatus: TaskStatus, actions: TaskActions): MoveKind | null {
     if (task.status === targetStatus) return null
     if (targetStatus === 'IN_PROGRESS' && task.status === 'TODO' && actions.start) return 'start'
+    if (targetStatus === 'IN_PROGRESS' && task.status === 'DONE' && actions.reopen) return 'reopen'
     if (targetStatus === 'DONE' && task.status !== 'DONE' && actions.complete) return 'complete'
     return null
   }
@@ -178,7 +180,7 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
       <Notice tone="error">{t.error[moves.outcome.error]}</Notice>
     ) : moves.outcome ? (
       <Notice tone="success">
-        {formatMessage(moves.outcome.kind === 'start' ? t.started : t.completed, { name: moves.outcome.task.name })}
+        {formatMessage(moveDoneText(t, moves.outcome.kind), { name: moves.outcome.task.name })}
       </Notice>
     ) : notice ? (
       <Notice tone="success">{notice}</Notice>
@@ -198,13 +200,13 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
     const down = stepPosition(list, task, 1)
     const targets = allowed.move ? moveTargets(list, task).filter((target) => target.id !== task.parentId) : []
     if (
-      !(allowed.start || allowed.complete || allowed.edit || allowed.reassign || allowed.remove || allowed.addInside || allowed.move || canManageBudget)
+      !(allowed.start || allowed.complete || allowed.reopen || allowed.edit || allowed.reassign || allowed.remove || allowed.addInside || allowed.move || canManageBudget)
     ) {
       return null
     }
     return (
       <div className="task-item__actions">
-        {allowed.start || allowed.complete ? (
+        {allowed.start || allowed.complete || allowed.reopen ? (
           <TaskMoveButtons
             task={task}
             actions={allowed}
@@ -401,7 +403,7 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
                     <ul className="task-list">
                       {group.tasks.map((task) => {
                         const allowed = taskActions(access, task, { onSite })
-                        const canDrag = !moves.busyId && (allowed.start || allowed.complete)
+                        const canDrag = !moves.busyId && (allowed.start || allowed.complete || allowed.reopen)
                         const depth = depthById.get(task.id) ?? 0
                         const node = nodeById.get(task.id)
                         const progress = node && node.children.length > 0 ? leafProgress(node) : null
@@ -554,6 +556,7 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
           onClose={() => setDialog(null)}
         />
       ) : null}
+      <TaskMoveDialog moves={moves} />
       {dialog?.kind === 'delete' ? (
         <ConfirmDialog
           title={t.remove.title}

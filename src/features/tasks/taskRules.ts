@@ -6,6 +6,8 @@ import { isOnTeam } from './teamRules'
 export type TaskActions = {
   start: boolean
   complete: boolean
+  /** Take a done task back to in progress, with a reason. */
+  reopen: boolean
   /** Write a Progress note; same reach as start and complete, whatever the status. */
   note: boolean
   edit: boolean
@@ -20,7 +22,7 @@ export type TaskActions = {
 /**
  * Which task actions the UI offers. Start and complete pass `OWN` scope for
  * any team member (compared by membership id), and only for the moves the status
- * allows (Progress notes: any status); edit and delete need `MANAGE_ACTIVITY` beyond `OWN`, reassign needs
+ * allows (a done task can be reopened, with a reason; Progress notes: any status); edit and delete need `MANAGE_ACTIVITY` beyond `OWN`, reassign needs
  * `ASSIGN_ACTIVITY`. A task with child tasks is started and completed by them, so neither is offered there
  * (ADR 0012). `onSite` is the caller's own access to the task's site when known. The server still checks every request.
  */
@@ -32,6 +34,7 @@ export function taskActions(access: MyAccess | null, task: Task, context: { onSi
   return {
     start: move && leaf && task.status === 'TODO',
     complete: move && leaf && task.status !== 'DONE',
+    reopen: move && leaf && task.status === 'DONE',
     note: move,
     edit: manage,
     reassign: canPerform(access, 'ASSIGN_ACTIVITY', task.projectId, { onSite: context.onSite }),

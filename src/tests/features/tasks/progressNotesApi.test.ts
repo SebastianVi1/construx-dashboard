@@ -15,6 +15,7 @@ const note = {
   id: 'n-1',
   text: 'Slab poured',
   source: 'WHATSAPP' as const,
+  kind: 'NOTE' as const,
   author: { membershipId: 'm-1', name: 'Ana Perez' },
   createdAt: '2026-11-24T10:00:00Z',
   photos: [],
@@ -30,6 +31,15 @@ describe('listProgressNotes', () => {
     configureHttp({ baseUrl: '/api', client: { get } as unknown as AxiosInstance })
     expect(await listProgressNotes(at, 'task/1')).toEqual([note, unnamed])
     expect((get.mock.calls[0] as unknown as [string])[0]).toBe(path)
+  })
+
+  it('marks the reason a task was reopened, and reads a note without a kind as a plain note', async () => {
+    const reopen = { ...note, id: 'n-3', source: 'APP' as const, kind: 'REOPEN' as const, text: 'Marked by mistake' }
+    const legacy: Partial<typeof note> = { ...note }
+    delete legacy.kind
+    const get = mock(async () => ({ status: 200, data: [reopen, legacy] }))
+    configureHttp({ baseUrl: '/api', client: { get } as unknown as AxiosInstance })
+    expect((await listProgressNotes(at, 'task/1')).map((item) => item.kind)).toEqual(['REOPEN', 'NOTE'])
   })
 
   it('keeps a photo-only note and its photo links in order', async () => {
