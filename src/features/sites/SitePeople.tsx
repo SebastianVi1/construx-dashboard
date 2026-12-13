@@ -1,15 +1,12 @@
 import { useId, useState } from 'react'
-import { useRemoteData, type RemoteData } from '../../components/data/useRemoteData'
-import { SkeletonTable, SkeletonForm, Notice } from '../../components/page'
-import { formatMessage, useLocale, type Locale } from '../../i18n'
-import { listMembers, type Member } from '../members/membersApi'
+import type { RemoteData } from '../../components/data/useRemoteData'
+import { SkeletonTable, Notice } from '../../components/page'
+import { formatMessage, useLocale } from '../../i18n'
 import { roleLabel } from '../permissions'
-import { ApiError } from '../../lib/http'
 import { Avatar } from '../profile/Avatar'
 import '../profile/profile.css'
+import { AddMemberDialog } from './AddMemberDialog'
 import { LaborRateDrawer, RateCell } from './LaborRateDrawer'
-import { assignableMembers } from './siteHelpers'
-import { addSitePerson } from './siteSave'
 import { accessErrorKind, removeFromSite, type AccessErrorKind, type SiteAccess } from './sitesApi'
 
 type SitePeopleProps = {
@@ -32,6 +29,7 @@ export function SitePeople({ organizationId, siteId, people, canManage, canSeeRa
   const [done, setDone] = useState<string | null>(null)
   const [filterRole, setFilterRole] = useState('')
   const [rateOf, setRateOf] = useState<SiteAccess | null>(null)
+  const [adding, setAdding] = useState(false)
 
   const nameOf = (person: { fullName: string | null }) => person.fullName || t.unnamed
 
@@ -63,6 +61,19 @@ export function SitePeople({ organizationId, siteId, people, canManage, canSeeRa
           <h2 id={headingId}>{t.title}</h2>
           <p>{t.description}</p>
         </div>
+        {canManage ? (
+          <button
+            type="button"
+            className="button button--primary"
+            onClick={() => {
+              setErrorKind(null)
+              setDone(null)
+              setAdding(true)
+            }}
+          >
+            {t.addMember}
+          </button>
+        ) : null}
       </div>
 
       {errorKind ? <Notice tone="error">{t.error[errorKind]}</Notice> : done ? <Notice tone="success">{done}</Notice> : null}
@@ -169,93 +180,15 @@ export function SitePeople({ organizationId, siteId, people, canManage, canSeeRa
         />
       ) : null}
 
-      {canManage ? (
-        <AssignPerson
+      {adding ? (
+        <AddMemberDialog
           organizationId={organizationId}
           siteId={siteId}
-          people={people.data ?? []}
+          people={people.data}
           onAdded={added}
-          onFailed={(kind) => {
-            setDone(null)
-            setErrorKind(kind)
-          }}
+          onClose={() => setAdding(false)}
         />
       ) : null}
     </section>
   )
-}
-
-type AssignPersonProps = {
-  organizationId: string
-  siteId: string
-  people: SiteAccess[]
-  onAdded: (person: SiteAccess) => void
-  onFailed: (kind: AccessErrorKind) => void
-}
-
-/** Member picker fed by `GET /members` (needs MANAGE_MEMBERS on the server). */
-function AssignPerson({ organizationId, siteId, people, onAdded, onFailed }: AssignPersonProps) {
-  const { messages: m, locale } = useLocale()
-  const t = m.sites.people
-  const selectId = useId()
-  const members = useRemoteData(`${organizationId}:members`, () => listMembers(organizationId))
-  const [chosen, setChosen] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  if (!members.data) {
-    if (members.status !== 'error') return <SkeletonForm fields={1} />
-    const forbidden = members.error instanceof ApiError && members.error.status === 403
-    return <Notice>{forbidden ? t.membersForbidden : t.membersError}</Notice>
-  }
-
-  const candidates = assignableMembers(members.data, people)
-  if (candidates.length === 0) return <Notice>{t.allAssigned}</Notice>
-  const selected = candidates.some((member) => member.membershipId === chosen) ? chosen : ''
-
-  async function assign() {
-    if (!selected || busy) return
-    setBusy(true)
-    try {
-      const person = await addSitePerson(organizationId, siteId, selected)
-      onAdded(person)
-      setChosen('')
-    } catch (error) {
-      onFailed(accessErrorKind(error))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <form
-      className="assign-person"
-      onSubmit={(event) => {
-        event.preventDefault()
-        void assign()
-      }}
-    >
-      <label className="assign-person__label" htmlFor={selectId}>
-        {t.assignLabel}
-      </label>
-      <div className="assign-person__row">
-        <span className="filter-select assign-person__select">
-          <select id={selectId} value={selected} onChange={(event) => setChosen(event.target.value)} disabled={busy}>
-            <option value="">{t.assignPlaceholder}</option>
-            {candidates.map((member) => (
-              <option key={member.membershipId} value={member.membershipId}>
-                {memberOptionLabel(member, t.unnamed, locale)}
-              </option>
-            ))}
-          </select>
-        </span>
-        <button type="submit" className="button" disabled={busy || !selected} aria-busy={busy}>
-          {busy ? t.assigning : t.assign}
-        </button>
-      </div>
-    </form>
-  )
-}
-
-function memberOptionLabel(member: Member, unnamed: string, locale: Locale): string {
-  return `${member.fullName || unnamed} (${member.email}), ${roleLabel(member.role, locale)}`
 }
