@@ -1,8 +1,9 @@
-const tabs = ['overview', 'details', 'list', 'gantt', 'insumos', 'plans', 'reports'] as const
-export type SiteTab = typeof tabs[number]
+/** Every Site section, in tab order. */
+export const siteTabs = ['overview', 'details', 'list', 'gantt', 'insumos', 'conceptos', 'plans', 'reports'] as const
+export type SiteTab = typeof siteTabs[number]
 
 export function siteTab(params: URLSearchParams): SiteTab {
-  return tabs.find((tab) => tab === params.get('tab')) ?? 'overview'
+  return siteTabs.find((tab) => tab === params.get('tab')) ?? 'overview'
 }
 
 export function siteTabSearch(params: URLSearchParams, tab: SiteTab): URLSearchParams {
