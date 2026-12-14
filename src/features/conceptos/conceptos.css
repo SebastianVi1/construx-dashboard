@@ -1,0 +1,549 @@
+.conceptos-intro {
+  max-width: 72ch;
+}
+
+/* Catalog on the left, the open analysis on the right; stacked below the content breakpoint. */
+.conceptos-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 1180px) {
+  .conceptos-layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .concept-sheet,
+  .conceptos-placeholder {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+.conceptos-browse {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.conceptos-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.conceptos-filters label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--cx-muted);
+}
+
+.data-table .conceptos-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.conceptos-table td[data-empty='true'] {
+  color: var(--cx-muted);
+}
+
+.conceptos-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  min-width: 16ch;
+}
+
+/* The concept code is the row's control: it opens the analysis. */
+.conceptos-open {
+  min-height: 32px;
+  padding: 4px 6px;
+  margin-inline: -6px;
+  border: 1px solid transparent;
+  border-radius: var(--cx-radius-sm);
+  background: none;
+  color: var(--cx-accent);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.conceptos-open:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.conceptos-open:focus-visible {
+  outline: 2px solid var(--cx-focus);
+  outline-offset: 1px;
+}
+
+.conceptos-open[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--cx-accent) 45%, transparent);
+  background: var(--cx-accent-subtle);
+  color: var(--cx-ink);
+}
+
+.conceptos-table tr[aria-current='true'] td {
+  background: color-mix(in srgb, var(--cx-accent) 6%, transparent);
+}
+
+.conceptos-pager {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.conceptos-placeholder {
+  padding: 32px 24px;
+  border: 1px dashed var(--cx-border-strong);
+  border-radius: var(--cx-radius-lg);
+  text-align: center;
+}
+
+/* The open analysis: one sheet that reads top to bottom, ending on its total. */
+.concept-sheet {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--cx-border);
+  border-radius: var(--cx-radius-lg);
+  background: var(--cx-surface);
+}
+
+.concept-sheet__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.concept-sheet__title {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.concept-sheet__title h3 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.concept-sheet__title h3:focus-visible {
+  outline: 2px solid var(--cx-focus);
+  outline-offset: 2px;
+}
+
+.concept-sheet__description {
+  max-width: 68ch;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.concept-sheet__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.concept-lines tr[data-missing='true'] td:first-child {
+  box-shadow: inset 3px 0 0 var(--cx-warning);
+}
+
+.concept-lines tr[data-missing='true'] td {
+  color: var(--cx-muted);
+}
+
+.concept-quantity {
+  width: 11ch;
+  min-height: 36px;
+  padding-block: 4px;
+  text-align: right;
+  font: inherit;
+}
+
+.concept-quantity[aria-invalid='true'] {
+  border-color: var(--cx-danger);
+}
+
+.concept-quantity[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+/* Ledger total: the double rule is the accounting mark for a final sum. */
+.concept-total {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 14px 4px;
+  border-top: 3px double var(--cx-border-strong);
+}
+
+.concept-total__label {
+  font-family: var(--cx-font-display);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.concept-total__note {
+  color: var(--cx-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.concept-total__amount.data-mono {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.concept-sheet__warning {
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--cx-warning) 45%, transparent);
+  border-radius: var(--cx-radius-md);
+  background: color-mix(in srgb, var(--cx-warning) 10%, transparent);
+  color: var(--cx-warning);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.concept-sheet__readonly {
+  font-size: 13px;
+}
+
+.concept-add {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--cx-border);
+}
+
+.concept-add__title {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.concept-add__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14ch;
+  gap: 12px;
+  align-items: start;
+}
+
+.concept-add__insumo,
+.concept-add__quantity {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.concept-add__label {
+  color: var(--cx-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.concept-add__hint {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.concept-add__chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 46px;
+  padding: 6px 8px 6px 12px;
+  border: 1px solid var(--cx-accent);
+  border-radius: var(--cx-radius-md);
+  background: var(--cx-accent-subtle);
+}
+
+.concept-add__chosen-text {
+  flex: 1 1 12ch;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.concept-picker ul {
+  display: grid;
+  max-height: 280px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--cx-border);
+  border-radius: var(--cx-radius-md);
+  background: var(--cx-canvas);
+}
+
+.concept-picker > p {
+  padding: 8px 0;
+  font-size: 13px;
+}
+
+.concept-picker__option {
+  display: grid;
+  grid-template-columns: 12ch minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--cx-radius-sm);
+  background: none;
+  color: var(--cx-ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.concept-picker__option:hover:not(:disabled) {
+  background: var(--cx-surface-raised);
+}
+
+.concept-picker__option:focus-visible {
+  outline: 2px solid var(--cx-focus);
+  outline-offset: -2px;
+}
+
+.concept-picker__option:disabled {
+  color: var(--cx-muted);
+  cursor: not-allowed;
+}
+
+.concept-picker__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.concept-picker__text em {
+  font-style: normal;
+  color: var(--cx-warning);
+}
+
+/* List: price with a small source tag; analysis-based values carry the accent, typed ones stay neutral. */
+.conceptos-price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.conceptos-price__tag {
+  color: var(--cx-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.conceptos-price__tag[data-source='ANALYSIS'] {
+  color: var(--cx-accent);
+}
+
+/* The effective unit price: the figure the concept carries, so it leads the sheet. */
+.concept-price {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 24px;
+  align-items: start;
+  padding: 16px;
+  border: 1px solid var(--cx-border);
+  border-radius: var(--cx-radius-md);
+  background: var(--cx-canvas);
+}
+
+.concept-price__figure {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.concept-price__title {
+  color: var(--cx-muted);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.concept-price__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.concept-price__amount.data-mono {
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.concept-price__amount[data-none='true'] {
+  color: var(--cx-muted);
+  font-family: var(--cx-font-display);
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.concept-price__unit {
+  color: var(--cx-muted);
+  font-size: 14px;
+}
+
+.concept-price__hint,
+.concept-price__mode-text {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.concept-price__controls {
+  display: grid;
+  gap: 12px;
+  justify-items: end;
+}
+
+/* Two-option switch built on real radios, so arrow keys and screen readers work as usual. */
+.concept-price__switch {
+  display: inline-flex;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--cx-border-strong);
+  border-radius: var(--cx-radius-md);
+  background: var(--cx-surface);
+}
+
+.concept-price__switch label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--cx-radius-sm);
+  color: var(--cx-muted);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.concept-price__switch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.concept-price__switch label[data-checked='true'] {
+  background: var(--cx-accent-subtle);
+  color: var(--cx-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cx-accent) 55%, transparent);
+}
+
+.concept-price__switch label:has(input:focus-visible) {
+  outline: 2px solid var(--cx-focus);
+  outline-offset: 1px;
+}
+
+.concept-price__switch:disabled label {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.concept-price__form {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.concept-price__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.concept-price__field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.concept-price__symbol {
+  position: absolute;
+  left: 12px;
+  color: var(--cx-muted);
+  font-family: var(--cx-font-data);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.concept-price__field .form-field__control {
+  width: 16ch;
+  padding-left: 40px;
+  font-family: var(--cx-font-data);
+  text-align: right;
+}
+
+.concept-price__error {
+  grid-column: 1 / -1;
+}
+
+.concept-analysis__title {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.concept-analysis__title[data-unused='true'] {
+  color: var(--cx-muted);
+}
+
+@media (max-width: 640px) {
+  .concept-price {
+    grid-template-columns: 1fr;
+  }
+
+  .concept-price__controls {
+    justify-items: start;
+  }
+
+  .conceptos-filters,
+  .concept-add__fields {
+    grid-template-columns: 1fr;
+  }
+
+  .concept-sheet {
+    padding: 16px;
+  }
+
+  .concept-picker__option {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conceptos-open,
+  .concept-picker__option,
+  .concept-price__switch label {
+    transition: none;
+  }
+}

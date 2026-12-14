@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { useRemoteData } from '../../components/data/useRemoteData'
+import { ErrorBoundary } from '../../components/error'
 import { BackLink, Notice } from '../../components/page'
 import { SiteDetailSkeleton } from './SiteSkeletons'
 import { formatMessage, useLocale } from '../../i18n'
@@ -9,6 +10,8 @@ import { SitePhases } from '../goals/SitePhases'
 import { SiteAttendanceBar } from '../attendance/SiteAttendanceBar'
 import { SiteFloorPlans } from '../floor-plans/SiteFloorPlansPage'
 import { SiteInsumos } from '../insumos/SiteInsumos'
+import { SiteConceptos } from '../conceptos/SiteConceptos'
+import { conceptosAccess } from '../conceptos/conceptosRules'
 import { SiteReportsSection } from '../reports/SiteReportsSection'
 import { useCurrentOrganization } from '../organizations/organizations-context'
 import { usePermissions } from '../permissions'
@@ -67,6 +70,8 @@ export function SiteDetailPage() {
   // A report carries expenses and totals; Insumos is the prices catalog. Field roles see neither.
   const canViewReports = canManage || (can('VIEW_BUDGET') ?? false)
   const canViewInsumos = can('VIEW_PRICES') ?? false
+  // Concepts: the company's unit price analyses; reading needs VIEW_PRICES, editing MANAGE_PRICES too.
+  const conceptos = conceptosAccess((action) => can(action) ?? false)
   const siteName = site.data?.name
 
   useEffect(() => {
@@ -165,6 +170,11 @@ export function SiteDetailPage() {
             {t.detail.tabs.insumos}
           </button>
         ) : null}
+        {conceptos.view ? (
+          <button type="button" className="filter-tabs__tab" onClick={() => setTab('conceptos')} aria-pressed={tab === 'conceptos'}>
+            {t.detail.tabs.conceptos}
+          </button>
+        ) : null}
         {canViewPlans ? (
           <button type="button" className="filter-tabs__tab" onClick={() => setTab('plans')} aria-pressed={tab === 'plans'}>
             {t.detail.tabs.plans}
@@ -177,6 +187,8 @@ export function SiteDetailPage() {
         ) : null}
       </nav>
 
+      {/* A render error in one tab shows a message there; switching tabs starts fresh. */}
+      <ErrorBoundary key={tab}>
       {tab === 'overview' ? (
         <SiteOverviewTab
           organizationId={organization.id}
@@ -257,6 +269,12 @@ export function SiteDetailPage() {
         ) : (
           <Notice tone="error">{m.workspace.forbidden}</Notice>
         )
+      ) : tab === 'conceptos' ? (
+        conceptos.view ? (
+          <SiteConceptos organizationId={organization.id} siteId={current.id} canEdit={conceptos.edit} />
+        ) : (
+          <Notice tone="error">{m.workspace.forbidden}</Notice>
+        )
       ) : tab === 'reports' ? (
         canViewReports ? (
           <SiteReportsSection organizationId={organization.id} siteId={current.id} canGenerate={canManage} />
@@ -277,6 +295,7 @@ export function SiteDetailPage() {
       ) : (
         <PhaseSchedule organizationId={organization.id} site={current} people={people} onSite={onSite} />
       )}
+      </ErrorBoundary>
 
       {archiveOpen ? (
         <ArchiveSiteDialog
