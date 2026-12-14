@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { useRemoteData } from '../../components/data/useRemoteData'
+import { ErrorBoundary } from '../../components/error'
 import { BackLink, Notice } from '../../components/page'
 import { SiteDetailSkeleton } from './SiteSkeletons'
 import { formatMessage, useLocale } from '../../i18n'
@@ -186,6 +187,8 @@ export function SiteDetailPage() {
         ) : null}
       </nav>
 
+      {/* A render error in one tab shows a message there; switching tabs starts fresh. */}
+      <ErrorBoundary key={tab}>
       {tab === 'overview' ? (
         <SiteOverviewTab
           organizationId={organization.id}
@@ -292,6 +295,7 @@ export function SiteDetailPage() {
       ) : (
         <PhaseSchedule organizationId={organization.id} site={current} people={people} onSite={onSite} />
       )}
+      </ErrorBoundary>
 
       {archiveOpen ? (
         <ArchiveSiteDialog
