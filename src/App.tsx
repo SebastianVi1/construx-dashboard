@@ -24,6 +24,7 @@ const MembersPage = lazy(() => import('./features/members/MembersPage').then((mo
 const RolesPage = lazy(() => import('./features/roles/RolesPage').then((module) => ({ default: module.RolesPage })))
 const RolePage = lazy(() => import('./features/roles/RolePage').then((module) => ({ default: module.RolePage })))
 const TaskDetailPage = lazy(() => import('./features/tasks/TaskDetailPage').then((module) => ({ default: module.TaskDetailPage })))
+const TaskFormPage = lazy(() => import('./features/tasks/TaskFormPage').then((module) => ({ default: module.TaskFormPage })))
 const MyTasksPage = lazy(() => import('./features/tasks/MyTasksPage').then((module) => ({ default: module.MyTasksPage })))
 const ExcelEditorPage = lazy(() =>
   import('./features/excel/ExcelEditorPage').then((module) => ({ default: module.ExcelEditorPage })),
@@ -91,7 +92,10 @@ function App() {
         <Route path="/sites/:siteId" element={<SiteDetailPage />} />
         <Route path="/sites/:siteId/phases" element={<PhasesPage />} />
         <Route path="/sites/:siteId/phases/:goalId" element={<PhaseDetailPage />} />
+        {/* The static `new` segment ranks above `:taskId`, so it never reaches the task detail page. */}
+        <Route path="/sites/:siteId/phases/:goalId/tasks/new" element={<TaskFormPage />} />
         <Route path="/sites/:siteId/phases/:goalId/tasks/:taskId" element={<TaskDetailPage />} />
+        <Route path="/sites/:siteId/phases/:goalId/tasks/:taskId/edit" element={<TaskFormPage />} />
         <Route path="/tasks" element={<MyTasksPage />} />
         {/* Excel has no library screen: workbooks open from the Bitácora folder in Documents. */}
         <Route path="/excel" element={<Navigate to="/documents" replace />} />

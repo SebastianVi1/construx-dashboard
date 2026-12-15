@@ -26,6 +26,7 @@ import { siteProgress } from './siteHelpers'
 import { siteTab, siteTabSearch, siteSectionUrl, type SiteTab } from './siteNavigation'
 import { loadSite } from './siteLoad'
 import { listSiteAccess, siteErrorKind, type Site } from './sitesApi'
+import { useSavedTask } from '../tasks/useSavedTask'
 import '../../components/filter/filter-tabs.css'
 import './sites.css'
 
@@ -42,6 +43,8 @@ export function SiteDetailPage() {
   const [archiveOpen, setArchiveOpen] = useState(false)
   const [formVersion, setFormVersion] = useState(0)
   const [savedNotice, setSavedNotice] = useState<string | null>(null)
+  // The task page came back here with the task it saved; the phase list or the Gantt announces it.
+  const savedTask = useSavedTask()
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   const tab = siteTab(searchParams)
@@ -291,9 +294,10 @@ export function SiteDetailPage() {
           onSite={onSite}
           targetPhase={anchor.startsWith('phase-') ? anchor : undefined}
           onProgressChanged={site.reload}
+          savedTask={savedTask}
         />
       ) : (
-        <PhaseSchedule organizationId={organization.id} site={current} people={people} onSite={onSite} />
+        <PhaseSchedule organizationId={organization.id} site={current} people={people} onSite={onSite} savedTask={savedTask} />
       )}
       </ErrorBoundary>
 

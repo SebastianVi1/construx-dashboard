@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { TEXT_LIMITS } from '../../components/form'
 import { localInputToInstant } from '../goals/dueAt'
-import { nameSchema, sameDate, startNotAfterDue } from '../goals/goalForm'
+import { sameDate, startNotAfterDue } from '../goals/goalForm'
 import type { Goal } from '../goals/goalsApi'
 import type { Task, TaskInput, TeamPlace } from './tasksApi'
 import { sameTeam } from './teamRules'
@@ -49,8 +49,8 @@ export function makeTaskSchema(
   return z
     .object({
       color: colorSchema(invalidColor),
-      description: z.string().max(TEXT_LIMITS.longText, messages.descriptionMax).default(''),
-      name: nameSchema(messages),
+      description: z.string().max(TEXT_LIMITS.taskDescription, messages.descriptionMax).default(''),
+      name: z.string().trim().min(1, messages.nameRequired).max(TEXT_LIMITS.taskName, messages.nameMax),
       startAt: instantField(
         messages.startRequired,
         messages.beforePhase,

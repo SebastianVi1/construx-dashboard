@@ -12,12 +12,15 @@ const TYPING_DELAY_MS = 300
 type Props = {
   organizationId: string
   siteId: string
-  /** Unit of the concept, for the quantity hint ("per M2 of the concept"). */
-  conceptUnit: string
+  /** Unit of the concept, for the quantity hint ("per M2 of the concept"); absent when there is no concept Unit. */
+  conceptUnit?: string
   /** Insumo codes already in the analysis; they show but cannot be picked again. */
   taken: ReadonlySet<string>
-  /** Resolves null once the line was added (the form then clears), or with the message to show. */
-  onAdd: (insumoCodigo: string, quantity: number) => Promise<string | null>
+  /**
+   * Resolves null once the line was added (the form then clears), or with the message to show. The picked insumo is
+   * passed too, for callers that keep the line locally until a later save.
+   */
+  onAdd: (insumoCodigo: string, quantity: number, insumo: Insumo) => Promise<string | null>
 }
 
 /** Pick an insumo through the existing insumos search and add it to the analysis with a quantity. */
@@ -55,7 +58,7 @@ export function AddLineForm({ organizationId, siteId, conceptUnit, taken, onAdd 
     if (value === null) return setProblem(t.invalidQuantity)
     setProblem(null)
     setBusy(true)
-    const failure = await onAdd(insumo.codigo, value)
+    const failure = await onAdd(insumo.codigo, value, insumo)
     setBusy(false)
     setProblem(failure)
     if (failure === null) {
@@ -145,16 +148,18 @@ export function AddLineForm({ organizationId, siteId, conceptUnit, taken, onAdd 
             {...QUANTITY_RULES}
             id={quantityId}
             className="form-field__control"
-            aria-describedby={hintId}
+            aria-describedby={conceptUnit ? hintId : undefined}
             value={quantity}
             onChange={(next) => {
               setQuantity(next)
               setProblem(null)
             }}
           />
-          <span id={hintId} className="cell-muted concept-add__hint">
-            {formatMessage(t.quantityHint, { unidad: conceptUnit })}
-          </span>
+          {conceptUnit ? (
+            <span id={hintId} className="cell-muted concept-add__hint">
+              {formatMessage(t.quantityHint, { unidad: conceptUnit })}
+            </span>
+          ) : null}
         </div>
       </div>
       {problem ? (

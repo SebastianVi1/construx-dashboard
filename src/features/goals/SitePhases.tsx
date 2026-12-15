@@ -11,6 +11,7 @@ import { ProgressMeter } from '../sites/SiteBits'
 import { siteProgress } from '../sites/siteHelpers'
 import type { SiteAccess } from '../sites/sitesApi'
 import { PhaseTasks } from '../tasks/PhaseTasks'
+import type { SavedTask } from '../tasks/taskFormRoute'
 import { taskStatuses, type TaskFilter, type TaskStatus } from '../tasks/tasksApi'
 import { dueText, isOverdue } from './dueAt'
 import { deleteGoal, goalErrorKind, listGoals, setGoalBudget, type Goal } from './goalsApi'
@@ -22,6 +23,8 @@ type SitePhasesProps = {
   organizationId: string
   siteId: string
   people: SiteAccess[] | undefined
+  /** The task the task page just saved, read by the page (`useSavedTask`). */
+  savedTask?: SavedTask | null
   onSite: boolean | undefined
   /** Task counts of the site changed. */
   onProgressChanged: () => void
@@ -40,7 +43,7 @@ type Dialog =
  * VIEW_GOAL; adding, editing and deleting phases MANAGE_GOAL; the boards
  * VIEW_ACTIVITY. Budgets show with VIEW_BUDGET and change with MANAGE_BUDGET.
  */
-export function SitePhases({ organizationId, siteId, people, onSite, onProgressChanged, targetPhase }: SitePhasesProps) {
+export function SitePhases({ organizationId, siteId, people, onSite, onProgressChanged, targetPhase, savedTask = null }: SitePhasesProps) {
   const { messages: m, locale } = useLocale()
   const { money } = useCurrency()
   const t = m.goals
@@ -57,7 +60,10 @@ export function SitePhases({ organizationId, siteId, people, onSite, onProgressC
     listGoals(organizationId, siteId),
   )
   const [dialog, setDialog] = useState<Dialog>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  // The task page came back here with the task it saved: announce it once.
+  const [notice, setNotice] = useState<string | null>(() =>
+    savedTask ? (savedTask.created ? formatMessage(m.tasks.created, { name: savedTask.name }) : m.tasks.saved) : null,
+  )
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [status, setStatus] = useState<TaskStatus | ''>('')
   const [assignee, setAssignee] = useState('')
@@ -288,7 +294,6 @@ export function SitePhases({ organizationId, siteId, people, onSite, onProgressC
                         siteId={siteId}
                         goal={goal}
                         filter={filter}
-                        people={people}
                         onSite={onSite}
                         onChanged={tasksChanged}
                       />

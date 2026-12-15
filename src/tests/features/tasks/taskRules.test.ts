@@ -21,6 +21,8 @@ const task: Task = {
   parentId: null,
   position: 0,
   hasChildren: false,
+  hasConcept: false,
+  concept: null,
 }
 
 function role(membershipId: string, grants: Array<[string, 'ORGANIZATION' | 'PROJECT' | 'OWN']>): MyAccess {

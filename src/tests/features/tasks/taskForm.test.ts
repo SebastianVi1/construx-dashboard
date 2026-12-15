@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test'
+import { TEXT_LIMITS } from '../../../components/form'
 import { instantToLocalInput } from '../../../features/goals/dueAt'
 import { buildTaskChanges, makeTaskSchema } from '../../../features/tasks/taskForm'
 import type { Task } from '../../../features/tasks/tasksApi'
@@ -30,6 +31,8 @@ const task: Task = {
   parentId: null,
   position: 0,
   hasChildren: false,
+  hasConcept: false,
+  concept: null,
 }
 
 type Values = { name: string; startAt: string; dueAt: string }
@@ -92,6 +95,25 @@ describe('task form', () => {
       patch: { startAt: new Date(2026, 10, 21).toISOString() },
       team: null,
     })
+  })
+
+  it('takes a name of 160 characters and refuses 161 with nameMax', () => {
+    expect(issues({ ...valid, name: 'x'.repeat(160) })).toEqual([])
+    expect(issues({ ...valid, name: 'x'.repeat(161) })).toEqual(['max'])
+  })
+
+  it('takes a description of 2000 characters and refuses 2001 with descriptionMax', () => {
+    const schema = makeTaskSchema(messages)
+    const messagesOf = (description: string) =>
+      schema.safeParse({ ...valid, description }).error?.issues.map((issue) => issue.message) ?? []
+    expect(messagesOf('d'.repeat(2000))).toEqual([])
+    expect(messagesOf('d'.repeat(2001))).toEqual(['descMax'])
+  })
+
+  it('aligns the limits with the API: name 160, description 2000, other long texts still 500', () => {
+    expect(TEXT_LIMITS.taskName).toBe(160)
+    expect(TEXT_LIMITS.taskDescription).toBe(2000)
+    expect(TEXT_LIMITS.longText).toBe(500)
   })
 
   it('patches a changed color, sends an empty color to reset it, and skips an unchanged one', () => {

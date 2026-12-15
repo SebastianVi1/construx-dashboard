@@ -16,8 +16,16 @@ import { useCurrency } from '../../currency'
 
 type Dialog = { kind: 'edit'; expense?: Expense } | { kind: 'delete'; expense: Expense } | null
 
+type TaskSpendingProps = {
+  at: PhaseRef
+  task: Task
+  access: MyAccess | null
+  /** An expense was recorded, changed or deleted: the concept's planned against spent is stale. */
+  onChanged?: () => void
+}
+
 /** Mounted only when the current caller may see task money. Allocation is deliberately read-only. */
-export function TaskSpending({ at, task, access }: { at: PhaseRef; task: Task; access: MyAccess | null }) {
+export function TaskSpending({ at, task, access, onChanged }: TaskSpendingProps) {
   const { messages: m } = useLocale()
   const { money: moneyText } = useCurrency()
   const t = m.tasks.money
@@ -36,6 +44,7 @@ export function TaskSpending({ at, task, access }: { at: PhaseRef; task: Task; a
     setDialog(null)
     setNotice(message)
     money.reload()
+    onChanged?.()
   }
   const budget = money.data?.budget
   const overrun = budget && (budget.remaining !== null ? budget.remaining < 0 : budget.spent > 0)
@@ -58,7 +67,7 @@ export function TaskSpending({ at, task, access }: { at: PhaseRef; task: Task; a
         <>
           <dl className="task-money">
             <div className="task-money__figure">
-              <dt>{t.allocated}</dt>
+              <dt>{task.hasConcept ? m.tasks.concept.plannedCost : t.allocated}</dt>
               <dd className="data-mono">{allocated === null ? <span className="task-money__missing">{t.noBudget}</span> : moneyText(allocated)}</dd>
             </div>
             <div className="task-money__figure">
