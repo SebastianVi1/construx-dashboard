@@ -77,6 +77,7 @@ function Choice<T extends string>({ legend, legendVisible = true, value, options
 
 type DescriptionSourceProps = {
   organizationId: string
+  siteId: string
   draft: ConceptDraft
   onChange: (draft: ConceptDraft) => void
   /** A save was attempted: every invalid input shows its message, not only the visited ones. */
@@ -94,6 +95,7 @@ type DescriptionSourceProps = {
  */
 export function DescriptionSourceField({
   organizationId,
+  siteId,
   draft,
   onChange,
   showAll,
@@ -126,6 +128,7 @@ export function DescriptionSourceField({
       ) : draft.picked === null ? (
         <ConceptPicker
           organizationId={organizationId}
+          siteId={siteId}
           inputId={conceptFieldIds.picked}
           label={t.searchLabel}
           error={shown('picked')}

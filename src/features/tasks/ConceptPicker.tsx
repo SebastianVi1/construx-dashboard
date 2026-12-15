@@ -4,6 +4,7 @@ import { useCurrency } from '../../currency'
 import { useLocale } from '../../i18n'
 import { searchConceptos, type Concepto } from '../conceptos/conceptosApi'
 import { priceLabel } from '../conceptos/conceptosRules'
+import { siteSectionUrl } from '../sites/siteNavigation'
 import '../conceptos/conceptos.css'
 
 const PICKER_SIZE = 8
@@ -11,6 +12,8 @@ const TYPING_DELAY_MS = 300
 
 type Props = {
   organizationId: string
+  /** The Site whose Concepts tab the "browse the catalog" link opens. */
+  siteId: string
   /** Id of the search input, so a field error can point at it and a failed submit can focus it. */
   inputId: string
   label: string
@@ -20,7 +23,7 @@ type Props = {
 }
 
 /** Search the Catalog concepts by code or words and pick one; each result shows the company price. */
-export function ConceptPicker({ organizationId, inputId, label, error, disabled, onPick }: Props) {
+export function ConceptPicker({ organizationId, siteId, inputId, label, error, disabled, onPick }: Props) {
   const { messages: m } = useLocale()
   const t = m.tasks.concept
   const { money } = useCurrency()
@@ -65,6 +68,14 @@ export function ConceptPicker({ organizationId, inputId, label, error, disabled,
           {error}
         </p>
       ) : null}
+      <a
+        className="task-link task-concept__browse"
+        href={siteSectionUrl(siteId, 'conceptos')}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {t.browseCatalog}
+      </a>
       <div id={resultsId} className="concept-picker" aria-live="polite">
         {!q ? null : results.status === 'error' ? (
           <p className="cell-muted">{t.searchError}</p>

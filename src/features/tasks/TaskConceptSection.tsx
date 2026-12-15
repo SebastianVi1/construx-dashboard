@@ -255,6 +255,7 @@ export function TaskConceptSection({ at, task, actions, editable: wantsEdit, rel
         <div className="task-concept__change">
           <ConceptPicker
             organizationId={at.organizationId}
+            siteId={at.siteId}
             inputId={`${titleId}-change`}
             label={variant === 'linked' ? t.changeConceptTitle : t.searchLabel}
             disabled={busy}

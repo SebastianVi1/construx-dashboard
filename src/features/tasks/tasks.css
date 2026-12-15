@@ -162,6 +162,14 @@
   outline-offset: 2px;
 }
 
+.task-concept__browse {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  margin-left: -8px;
+  text-decoration: none;
+}
+
 .task-link--danger {
   color: var(--cx-danger);
 }

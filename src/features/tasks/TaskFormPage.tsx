@@ -397,6 +397,7 @@ function TaskForm({ at, goal, people, task, parent, canEdit, canReassign, return
           ) : canPickConcept ? (
             <DescriptionSourceField
               organizationId={at.organizationId}
+              siteId={at.siteId}
               draft={draft}
               onChange={(next) => {
                 setDraft(next)
