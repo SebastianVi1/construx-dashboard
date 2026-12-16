@@ -289,6 +289,18 @@
   background: var(--cx-success-subtle);
 }
 
+/* Open work is a ring, started work a filled dot; done work shows the check. The status badge carries the words. */
+.my-task__dot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.my-task[data-status='IN_PROGRESS'] .my-task__dot {
+  background: currentColor;
+}
+
 .my-task__identity {
   display: grid;
   gap: 8px;

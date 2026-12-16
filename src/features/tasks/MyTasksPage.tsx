@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useRemoteData } from '../../components/data/useRemoteData'
 import { FilterTabs, type FilterOption } from '../../components/filter'
+import { CheckIcon, SitesIcon } from '../../components/icons'
 import { SkeletonTable, Notice } from '../../components/page'
 import { formatMessage, useLocale } from '../../i18n'
+import { PHONE_QUERY } from '../../lib/breakpoints'
+import { useMediaQuery } from '../../lib/useMediaQuery'
 import { useCurrentOrganization } from '../organizations/organizations-context'
 import { usePermissions } from '../permissions'
 import { listSites } from '../sites/sitesApi'
@@ -30,6 +33,8 @@ export function MyTasksPage() {
   const tasks = useRemoteData(`${organization.id}:mine`, () => listMyTasks(organization.id))
   const sites = useRemoteData(`${organization.id}:mine:sites`, () => listSites(organization.id))
   const [now] = useState(() => new Date())
+  // Phones get the card list the phone layout was designed for; wider screens keep the table.
+  const phone = useMediaQuery(PHONE_QUERY)
   const moves = useTaskMove((moved) =>
     tasks.update((list) => list.map((item) => (item.id === moved.id ? moved : item))),
   )
@@ -45,6 +50,16 @@ export function MyTasksPage() {
   ]
 
   const siteNames = new Map((sites.data ?? []).map((site) => [site.id, site.name]))
+  const rowProps = (task: Task) => ({
+    task,
+    siteName: siteNames.get(task.projectId),
+    myMembershipId: access?.membershipId ?? null,
+    now,
+    actions: taskActions(access, task, {}),
+    busy: moves.busyId === task.id,
+    disabled: moves.busyId !== null,
+    onMove: (kind: 'start' | 'complete') => void moves.move(phaseOf(organization.id, task), task, kind),
+  })
 
   return (
     <div className="page">
@@ -76,37 +91,35 @@ export function MyTasksPage() {
 
         {tasks.data ? (
           visible.length > 0 ? (
-            <div className="table-scroll">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th scope="col">{t.mine.column.task}</th>
-                    <th scope="col">{t.mine.column.site}</th>
-                    <th scope="col">{t.mine.column.role}</th>
-                    <th scope="col">{t.mine.column.due}</th>
-                    <th scope="col">{t.mine.column.status}</th>
-                    <th scope="col" className="cell-actions">
-                      {t.mine.column.actions}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visible.map((task) => (
-                    <MyTaskRow
-                      key={task.id}
-                      task={task}
-                      siteName={siteNames.get(task.projectId)}
-                      myMembershipId={access?.membershipId ?? null}
-                      now={now}
-                      actions={taskActions(access, task, {})}
-                      busy={moves.busyId === task.id}
-                      disabled={moves.busyId !== null}
-                      onMove={(kind) => void moves.move(phaseOf(organization.id, task), task, kind)}
-                    />
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            phone ? (
+              <ul className="my-tasks__list">
+                {visible.map((task) => (
+                  <MyTaskCard key={task.id} {...rowProps(task)} />
+                ))}
+              </ul>
+            ) : (
+              <div className="table-scroll">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">{t.mine.column.task}</th>
+                      <th scope="col">{t.mine.column.site}</th>
+                      <th scope="col">{t.mine.column.role}</th>
+                      <th scope="col">{t.mine.column.due}</th>
+                      <th scope="col">{t.mine.column.status}</th>
+                      <th scope="col" className="cell-actions">
+                        {t.mine.column.actions}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visible.map((task) => (
+                      <MyTaskRow key={task.id} {...rowProps(task)} />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )
           ) : (
             <div className="empty-state">
               <p>{status ? t.mine.noResults : t.mine.empty}</p>
@@ -164,5 +177,40 @@ function MyTaskRow({ task, siteName, myMembershipId, now, actions, busy, disable
         </span>
       </td>
     </tr>
+  )
+}
+
+/** A phone row: identity first, then status and due, then the moves (`.my-task` in tasks.css). */
+function MyTaskCard({ task, siteName, myMembershipId, now, actions, busy, disabled, onMove }: MyTaskRowProps) {
+  const { messages: m } = useLocale()
+  const t = m.tasks
+  const role = myTaskRole(task, myMembershipId)
+  return (
+    <li className="my-task" data-status={task.status}>
+      <span className="my-task__marker" aria-hidden="true">
+        {task.status === 'DONE' ? <CheckIcon /> : <span className="my-task__dot" />}
+      </span>
+      <div className="my-task__identity">
+        <h2 className="my-task__name">
+          <Link to={taskDetailPath(task)} aria-label={formatMessage(t.openLabel, { name: task.name })}>
+            {task.name}
+          </Link>
+        </h2>
+        <div className="my-task__context">
+          <Link className="my-task__site" to={`/sites/${encodeURIComponent(task.projectId)}`}>
+            <SitesIcon />
+            {siteName ?? task.projectName ?? t.mine.unknownSite}
+          </Link>
+          {role ? <TaskRoleBadge role={role} /> : null}
+        </div>
+      </div>
+      <div className="my-task__timing">
+        <TaskStatusBadge status={task.status} labels={t.status} />
+        <TaskDue task={task} now={now} />
+      </div>
+      <div className="my-task__actions">
+        <TaskMoveButtons task={task} actions={actions} busy={busy} disabled={disabled} onMove={onMove} />
+      </div>
+    </li>
   )
 }
