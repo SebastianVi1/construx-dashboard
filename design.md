@@ -1,23 +1,29 @@
 ---
 version: alpha
 name: Construx Dashboard
-description: A dark blueprint-style operations workspace for construction companies, sharing the Construx landing page palette.
+description: A light-by-default operations workspace for construction companies with a dark blueprint theme, sharing the Construx landing page palette.
 colors:
+  # Raw scales (src/index.css :root). Components use the semantic roles in the Colors section.
+  concrete-50: "#F3F4F1"
+  concrete-100: "#ECEEE9"
+  concrete-300: "#D3D8D0"
+  concrete-400: "#B4BBB1"
+  concrete-700: "#545C56"
+  concrete-950: "#18201C"
   ink-950: "#060D1A"
   ink-900: "#0A1628"
   ink-800: "#102039"
   ink-700: "#1A2F52"
   ink-600: "#2A4373"
+  blueprint-700: "#163A87"
+  blueprint-600: "#1B47A6"
+  blueprint-500: "#2257C9"
   blueprint-400: "#6FA8FF"
   blueprint-300: "#9CC2FF"
   paper: "#F3F6FB"
   paper-dim: "#C4CFE0"
-  safety-600: "#E5640A"
+  safety-700: "#B4500A"
   safety-500: "#FF7A1A"
-  safety-400: "#FF9446"
-  success: "#3DDC97"
-  warning: "#FFC24A"
-  danger: "#FF7B8A"
 typography:
   display:
     fontFamily: "Space Grotesk Variable, system-ui, sans-serif"
@@ -64,19 +70,20 @@ This direction implements the [dashboard constitution](.specify/memory/constitut
 
 ## Colors
 
-The raw landing-page scale lives in `src/index.css` (`--cx-ink-*`, `--cx-blueprint-*`, `--cx-safety-*`, `--cx-paper*`). Components use only the semantic roles below.
+The raw scales live in `src/index.css` `:root` (`--cx-concrete-*`, `--cx-ink-*`, `--cx-blueprint-*`, `--cx-safety-*`, `--cx-paper*`). Components use only the semantic roles below. The light theme is the default (`:root`); the blueprint night theme is `:root[data-theme='dark']`, chosen by the user and applied by `ThemeProvider`.
 
-| Role | Token | Value | Use |
-| --- | --- | --- | --- |
-| App canvas | `--cx-canvas` | ink-950 | Page background and input fill. |
-| Surface | `--cx-surface` / `--cx-surface-raised` | ink-900 / ink-800 | Panels, dialogs, raised items. |
-| Text | `--cx-ink` / `--cx-muted` | paper / paper-dim | Primary reading and supporting text. |
-| Structural line | `--cx-border` / `--cx-border-strong` | ink-700 / ink-600 | Panel dividers and input outlines. |
-| Action | `--cx-primary` (+ `-hover`, `-pressed`, `-subtle`) | safety-500 / 400 / 600 | One primary button per view. Text on it uses `--cx-on-primary` (ink-950), never white. |
-| Structure and focus | `--cx-accent` / `--cx-accent-subtle` | blueprint-400 | Links, input hover and focus ring, loaders. |
-| Status | `--cx-success` / `--cx-warning` / `--cx-danger` (+ `-subtle`) | green / amber / rose | Confirmed outcomes, caution, errors. |
+| Role | Token | Light (default) | Dark (`data-theme='dark'`) | Use |
+| --- | --- | --- | --- | --- |
+| App canvas | `--cx-canvas` | concrete-50 `#F3F4F1` | ink-950 `#060D1A` | Page background. |
+| Surface | `--cx-surface` / `--cx-surface-raised` | `#FFFFFF` / concrete-100 `#ECEEE9` | ink-900 `#0A1628` / ink-800 `#102039` | Panels, dialogs, raised items, inputs. |
+| Text | `--cx-ink` / `--cx-muted` | concrete-950 `#18201C` / concrete-700 `#545C56` | paper `#F3F6FB` / paper-dim `#C4CFE0` | Primary reading and supporting text. |
+| Structural line | `--cx-border` / `--cx-border-strong` | concrete-300 `#D3D8D0` / concrete-400 `#B4BBB1` | ink-700 `#1A2F52` / ink-600 `#2A4373` | Panel dividers and input outlines. |
+| Action | `--cx-primary` (+ `-hover`, `-pressed`, `-subtle`) | blueprint-500 `#2257C9` / 600 / 700 | blueprint-400 `#6FA8FF` / 300 / 500 | One primary button per view. Text on it uses `--cx-on-primary`: white in light, ink-950 in dark. |
+| Structure and focus | `--cx-accent` / `--cx-focus` (+ `-subtle`) | blueprint-500 `#2257C9` | blueprint-400 `#6FA8FF`; focus ring blueprint-300 `#9CC2FF` | Links, input hover, loaders, the `:focus-visible` ring. |
+| Brand | `--cx-brand` / `--cx-brand-text` | safety-500 `#FF7A1A` / safety-700 `#B4500A` | safety-500 `#FF7A1A` (both) | Logo and the auth panel's plan-sheet corner marks. Not an action color. |
+| Status | `--cx-success` / `--cx-warning` / `--cx-danger` (+ `-subtle`) | `#1F7A4F` / `#9A6200` / `#C23B3B` | `#3DDC97` / `#FFC24A` / `#FF7B8A` | Confirmed outcomes, caution, errors. |
 
-Orange means "act", blue means "structure and focus"; never swap them. Errors use a rose `danger` rather than orange so they cannot be confused with the primary action. Dark only for now. Do not infer financial health from hue alone: label **Savings**, **Overrun**, or **No data** and show the amount, period, and currency. Contrast is expected to be at least 4.5:1 for `paper`, `paper-dim`, `blueprint-400`, `success`, `danger`, and ink-950 text on `safety-500`, but it has not been measured in the rendered UI yet; recheck every composed state, especially tinted error and success fills.
+Blue means "act and structure", orange means "brand"; the primary action is never orange. Errors use the `danger` red-rose, which is distinct from the primary blue. Do not infer financial health from hue alone: label **Savings**, **Overrun**, or **No data** and show the amount, period, and currency. Contrast is expected to be at least 4.5:1 for text on each surface and for the primary button's label, but it has not been measured in the rendered UI yet; recheck every composed state, especially tinted error and success fills.
 
 ## Typography
 
@@ -134,7 +141,7 @@ Use `sm` for compact badges, `md` for inputs and buttons, and `lg` for cards and
 ### Motion and accessibility
 
 - Motion should confirm an interaction, not delay access: roughly 120–180 ms for hover/press and up to 220 ms for a small panel transition. Avoid entrance choreography on routine dashboard loads.
-- Respect `prefers-reduced-motion` by removing nonessential transitions. Focus indicators are a 2 px `safety-400` outline (or the blue accent ring on inputs) and must stay visible, keyboard order logical, and state changes announced where appropriate. Target WCAG 2.2 AA when implementing and verify contrast, focus, touch targets, and chart alternatives in the rendered UI.
+- Respect `prefers-reduced-motion` by removing nonessential transitions. Focus indicators are a 2 px `--cx-focus` outline with a 3 px offset (blueprint-500 in light, blueprint-300 in dark, from the global `:focus-visible` rule in `src/index.css`) and must stay visible, keyboard order logical, and state changes announced where appropriate. Target WCAG 2.2 AA when implementing and verify contrast, focus, touch targets, and chart alternatives in the rendered UI.
 
 ## Brand assets
 
@@ -149,7 +156,7 @@ Logo files are kept in `src/assets/logo` (not committed). Usage:
 | Narrow spaces (collapsed nav) | `symbol-on-dark.svg` |
 | Light backgrounds (emails, print) | `lockup-horizontal.svg` |
 
-Browser chrome colour is `#0A1628` (`ink-900`).
+Browser chrome colour (`index.html` `theme-color`) is `#F3F4F1` (concrete-50) in light and `#060D1A` (ink-950) in dark, as set by `ThemeProvider`.
 
 ## Do's and Don'ts
 

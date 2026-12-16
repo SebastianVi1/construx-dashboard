@@ -525,8 +525,8 @@
 }
 
 .task-sheet__heading h1 {
-  font-size: 30px;
-  line-height: 38px;
+  font-size: 28px;
+  line-height: 36px;
   font-weight: 600;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
@@ -1079,8 +1079,6 @@
 .task-tree__level {
   font-size: 12px;
   line-height: 16px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   opacity: 0.7;
 }
 

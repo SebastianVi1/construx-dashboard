@@ -139,7 +139,7 @@ export function SitePlanFolderPage() {
                 </div>
                 {canManage && (
                   <button
-                    className="button button--ghost plan-card__delete"
+                    className="button plan-card__delete"
                     type="button"
                     onClick={() => {
                       setDeleteError(null)

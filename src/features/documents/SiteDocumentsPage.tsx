@@ -106,7 +106,7 @@ export function SiteDocumentsPage() {
         </div>
         {canManage && (
           <div className="page-header__actions">
-            <button className="button button--secondary" type="button" onClick={() => setCreating(true)}>
+            <button className="button" type="button" onClick={() => setCreating(true)}>
               {t.newFolder}
             </button>
           </div>
@@ -214,7 +214,7 @@ export function SiteDocumentsPage() {
                     </Link>
                     {canManage && !folder.standard && (
                       <button
-                        className="button button--ghost document-folder-card__delete-btn"
+                        className="button document-folder-card__delete-btn"
                         type="button"
                         onClick={() => {
                           setDeleteError(null)

@@ -132,7 +132,7 @@ export function SiteReportsSection({ organizationId, siteId, canGenerate }: Prop
                       <div className="button-row">
                         <button
                           type="button"
-                          className="button button--ghost button--sm"
+                          className="button button--small"
                           onClick={() => openPreview(report)}
                           disabled={opening === report.id}
                           aria-busy={opening === report.id}
@@ -141,7 +141,7 @@ export function SiteReportsSection({ organizationId, siteId, canGenerate }: Prop
                         </button>
                         <button
                           type="button"
-                          className="button button--ghost button--sm"
+                          className="button button--small"
                           onClick={() => download(report)}
                           disabled={downloading === report.id}
                           aria-busy={downloading === report.id}
@@ -173,7 +173,7 @@ export function SiteReportsSection({ organizationId, siteId, canGenerate }: Prop
           onClick={() => setPreview(null)}
         >
           <button
-            className="document-preview-overlay__close button button--ghost"
+            className="document-preview-overlay__close button"
             type="button"
             aria-label={t.closePreview}
             onClick={() => setPreview(null)}

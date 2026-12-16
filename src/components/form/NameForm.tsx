@@ -46,7 +46,7 @@ export function NameForm({ label, maxLength, messages, submitLabel, pendingLabel
         <button className="button button--primary" type="submit" disabled={busy} aria-busy={busy}>
           {busy ? pendingLabel : submitLabel}
         </button>
-        <button className="button button--ghost" type="button" onClick={onCancel} disabled={busy}>
+        <button className="button" type="button" onClick={onCancel} disabled={busy}>
           {cancelLabel}
         </button>
       </div>

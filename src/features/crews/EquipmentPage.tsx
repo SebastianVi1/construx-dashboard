@@ -200,7 +200,7 @@ function EquipmentContent({ orgId, canManage, canPickRate }: { orgId: string; ca
                     {item.equipmentRate?.hourlyCost != null ? (
                       <button
                         type="button"
-                        className="button button--sm"
+                        className="button button--small"
                         disabled={togglingId !== null}
                         aria-label={formatMessage(t.refreshFromRateLabel, { identifier: item.identifier })}
                         onClick={() => void handleRefreshFromRate(item)}
@@ -210,7 +210,7 @@ function EquipmentContent({ orgId, canManage, canPickRate }: { orgId: string; ca
                     ) : null}
                     <button
                       type="button"
-                      className="button button--sm"
+                      className="button button--small"
                       disabled={togglingId !== null}
                       aria-busy={togglingId === item.id}
                       onClick={() => void handleToggleActive(item)}
@@ -219,7 +219,7 @@ function EquipmentContent({ orgId, canManage, canPickRate }: { orgId: string; ca
                     </button>
                     <button
                       type="button"
-                      className="button button--danger button--sm"
+                      className="button button--danger button--small"
                       disabled={togglingId === item.id}
                       onClick={() => {
                         setDeleteError(null)
