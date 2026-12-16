@@ -347,6 +347,20 @@
   outline-offset: -2px;
 }
 
+/* Touch screens have no hover to reveal the row menu, which holds the company's delete action. */
+@media (hover: none) {
+  .popover__org-menu {
+    opacity: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  .popover__org-menu {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 .popover__org-actions {
   margin: 2px 4px 4px;
   border-radius: var(--cx-radius-md);

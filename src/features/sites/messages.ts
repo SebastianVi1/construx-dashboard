@@ -81,6 +81,7 @@ export const sitesMessages = defineMessages({
     },
     detail: {
       back: 'All sites',
+      sections: 'Site sections',
       details: 'Details',
       save: 'Save changes',
       saving: 'Saving…',
@@ -320,6 +321,7 @@ export const sitesMessages = defineMessages({
     },
     detail: {
       back: 'Todas las obras',
+      sections: 'Secciones de la obra',
       details: 'Datos',
       save: 'Guardar cambios',
       saving: 'Guardando…',

@@ -87,6 +87,13 @@ button.page-back {
   outline-offset: 2px;
 }
 
+/* The back link is text-sized with a pointer; on touch it gets the 44 px target the other controls use. */
+@media (pointer: coarse) {
+  .page-back {
+    min-height: 44px;
+  }
+}
+
 .page-section {
   display: grid;
   gap: 16px;

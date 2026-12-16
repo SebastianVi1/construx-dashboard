@@ -7,6 +7,19 @@
   border-bottom: 1px solid var(--cx-border);
 }
 
+/* Each edge that hides tabs fades out, so the tabs past it are visibly there. useTabRow sets the flags. */
+.filter-tabs[data-more-end]:not([data-more-start]) {
+  mask-image: linear-gradient(to right, currentcolor calc(100% - 32px), transparent);
+}
+
+.filter-tabs[data-more-start]:not([data-more-end]) {
+  mask-image: linear-gradient(to right, transparent, currentcolor 32px);
+}
+
+.filter-tabs[data-more-start][data-more-end] {
+  mask-image: linear-gradient(to right, transparent, currentcolor 32px, currentcolor calc(100% - 32px), transparent);
+}
+
 .filter-tabs::-webkit-scrollbar {
   display: none;
 }

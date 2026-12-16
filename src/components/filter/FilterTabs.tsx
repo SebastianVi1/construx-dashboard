@@ -1,4 +1,5 @@
 import './filter-tabs.css'
+import { useTabRow } from './useTabRow'
 
 export type FilterOption<V extends string> = {
   value: V
@@ -15,10 +16,14 @@ type FilterTabsProps<V extends string> = {
   onChange: (value: V) => void
 }
 
-/** A row of underlined text tabs that filter a dataset; any number of options, left aligned. */
+/**
+ * A row of underlined text tabs that filter a dataset or switch a section; any number of options,
+ * left aligned. The selected tab scrolls into view, and a row that runs off a phone fades at the edge.
+ */
 export function FilterTabs<V extends string>({ label, options, value, onChange }: FilterTabsProps<V>) {
+  const row = useTabRow(value)
   return (
-    <div className="filter-tabs" role="group" aria-label={label}>
+    <div ref={row} className="filter-tabs" role="group" aria-label={label}>
       {options.map((option) => (
         <button
           key={option.value || 'all'}
