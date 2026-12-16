@@ -308,7 +308,7 @@
 .form-submit:hover:not(:disabled) {
   background: var(--cx-primary-hover);
   border-color: var(--cx-primary-hover);
-  box-shadow: 0 8px 24px -8px rgb(255 122 26 / 0.55);
+  box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--cx-brand) 55%, transparent);
 }
 
 .form-submit:active:not(:disabled) {

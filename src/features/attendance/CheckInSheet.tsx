@@ -105,7 +105,7 @@ export function CheckInSheet({ organizationId, siteId, current, expectedZone = n
         pendingLabel={t.checkingIn}
         beforeFields={gone && current?.zone ? <Notice>{formatMessage(t.goneZoneNote, { zone: current.zone.name })}</Notice> : null}
         beforeSubmit={(
-          <button type="button" className="button button--ghost" onClick={onClose} disabled={form.isSubmitting}>
+          <button type="button" className="button" onClick={onClose} disabled={form.isSubmitting}>
             {t.cancel}
           </button>
         )}

@@ -450,7 +450,7 @@
 .gantt__done-mark {
   margin-right: 4px;
   color: var(--cx-success);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Resize grips: a 14px grab zone on each end, with a visible grip on hover, focus or touch. */

@@ -181,8 +181,8 @@
   justify-items: center;
   gap: 2px;
   border-radius: 50%;
-  background: rgb(6 13 26 / 0.62);
-  color: #fff;
+  background: color-mix(in srgb, var(--cx-ink-950) 62%, transparent);
+  color: var(--cx-paper);
   font-size: 11px;
   font-weight: 600;
   line-height: 14px;
@@ -204,8 +204,8 @@
 .avatar-picker__spinner {
   width: 28px;
   height: 28px;
-  border: 2.5px solid rgb(255 255 255 / 0.3);
-  border-top-color: #fff;
+  border: 2.5px solid color-mix(in srgb, var(--cx-paper) 30%, transparent);
+  border-top-color: var(--cx-paper);
   border-radius: 50%;
   animation: avatar-spin 800ms linear infinite;
 }
@@ -268,8 +268,8 @@
 }
 
 .profile-hero__text h1 {
-  font-size: 26px;
-  line-height: 34px;
+  font-size: 28px;
+  line-height: 36px;
   font-weight: 600;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
@@ -317,8 +317,6 @@
   color: var(--cx-muted);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 .profile-details dd {

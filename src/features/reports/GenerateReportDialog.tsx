@@ -68,7 +68,7 @@ export function GenerateReportDialog({ organizationId, siteId, onGenerated, onCl
           </p>
         ) : null}
         <div className="button-row button-row--end modal-actions">
-          <button type="button" className="button button--ghost" onClick={onClose} disabled={busy}>
+          <button type="button" className="button" onClick={onClose} disabled={busy}>
             {t.dialog.cancel}
           </button>
           <button type="submit" className="button button--primary" disabled={busy || title.trim().length === 0} aria-busy={busy}>

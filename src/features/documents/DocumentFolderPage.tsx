@@ -258,7 +258,7 @@ export function DocumentFolderPage() {
                 <div className="document-entry__actions">
                   {(isImageFile(entry) || isPdfFile(entry)) && (
                     <button
-                      className="button button--ghost button--sm"
+                      className="button button--small"
                       type="button"
                       onClick={() => setPreviewEntry(entry)}
                     >
@@ -267,7 +267,7 @@ export function DocumentFolderPage() {
                   )}
                   {seesWorkbooks(access) && folder && isLogbookFolder(folder) && isWorkbookFile(entry) && (
                     <button
-                      className="button button--ghost button--sm"
+                      className="button button--small"
                       type="button"
                       disabled={openingId === entry.id}
                       aria-busy={openingId === entry.id}
@@ -277,7 +277,7 @@ export function DocumentFolderPage() {
                     </button>
                   )}
                   <button
-                    className="button button--ghost button--sm"
+                    className="button button--small"
                     type="button"
                     onClick={() => handleDownload(entry)}
                   >
@@ -285,7 +285,7 @@ export function DocumentFolderPage() {
                   </button>
                   {canManage && (
                     <button
-                      className="button button--ghost button--sm button--danger"
+                      className="button button--small button--danger"
                       type="button"
                       onClick={() => {
                         setDeleteError(null)
@@ -313,7 +313,7 @@ export function DocumentFolderPage() {
           onClick={() => setPreviewEntry(null)}
         >
           <button
-            className="document-preview-overlay__close button button--ghost"
+            className="document-preview-overlay__close button"
             type="button"
             onClick={() => setPreviewEntry(null)}
           >
