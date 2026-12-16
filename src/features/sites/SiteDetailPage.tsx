@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { useRemoteData } from '../../components/data/useRemoteData'
+import { FilterTabs, type FilterOption } from '../../components/filter'
 import { ErrorBoundary } from '../../components/error'
 import { BackLink, Notice } from '../../components/page'
 import { SiteDetailSkeleton } from './SiteSkeletons'
@@ -27,7 +28,6 @@ import { siteTab, siteTabSearch, siteSectionUrl, type SiteTab } from './siteNavi
 import { loadSite } from './siteLoad'
 import { listSiteAccess, siteErrorKind, type Site } from './sitesApi'
 import { useSavedTask } from '../tasks/useSavedTask'
-import '../../components/filter/filter-tabs.css'
 import './sites.css'
 
 /** One site: its details (editable with MANAGE_PROJECT), budget summary (finance roles), progress, people, plans and its phases. */
@@ -98,6 +98,17 @@ export function SiteDetailPage() {
 
   const current = site.data
   const progress = siteProgress(current)
+  // Only the sections this person may open. On a phone the row fades where tabs run off screen.
+  const sectionTabs: FilterOption<SiteTab>[] = [
+    { value: 'overview', label: t.detail.tabs.overview },
+    { value: 'details', label: t.detail.tabs.details },
+    { value: 'list', label: t.detail.tabs.list },
+    { value: 'gantt', label: t.detail.tabs.gantt },
+    ...(canViewInsumos ? [{ value: 'insumos' as const, label: t.detail.tabs.insumos }] : []),
+    ...(conceptos.view ? [{ value: 'conceptos' as const, label: t.detail.tabs.conceptos }] : []),
+    ...(canViewPlans ? [{ value: 'plans' as const, label: t.detail.tabs.plans }] : []),
+    ...(canViewReports ? [{ value: 'reports' as const, label: m.reports.title }] : []),
+  ]
 
   function saved(updated: Site, notice: string) {
     site.update(() => updated)
@@ -155,40 +166,7 @@ export function SiteDetailPage() {
 
       {savedNotice ? <Notice tone="success">{savedNotice}</Notice> : null}
 
-      <nav className="filter-tabs" aria-label={t.detail.tabs.overview}>
-        <button type="button" className="filter-tabs__tab" onClick={() => setTab('overview')} aria-pressed={tab === 'overview'}>
-          {t.detail.tabs.overview}
-        </button>
-        <button type="button" className="filter-tabs__tab" onClick={() => setTab('details')} aria-pressed={tab === 'details'}>
-          {t.detail.tabs.details}
-        </button>
-        <button type="button" className="filter-tabs__tab" onClick={() => setTab('list')} aria-pressed={tab === 'list'}>
-          {t.detail.tabs.list}
-        </button>
-        <button type="button" className="filter-tabs__tab" onClick={() => setTab('gantt')} aria-pressed={tab === 'gantt'}>
-          {t.detail.tabs.gantt}
-        </button>
-        {canViewInsumos ? (
-          <button type="button" className="filter-tabs__tab" onClick={() => setTab('insumos')} aria-pressed={tab === 'insumos'}>
-            {t.detail.tabs.insumos}
-          </button>
-        ) : null}
-        {conceptos.view ? (
-          <button type="button" className="filter-tabs__tab" onClick={() => setTab('conceptos')} aria-pressed={tab === 'conceptos'}>
-            {t.detail.tabs.conceptos}
-          </button>
-        ) : null}
-        {canViewPlans ? (
-          <button type="button" className="filter-tabs__tab" onClick={() => setTab('plans')} aria-pressed={tab === 'plans'}>
-            {t.detail.tabs.plans}
-          </button>
-        ) : null}
-        {canViewReports ? (
-          <button type="button" className="filter-tabs__tab" onClick={() => setTab('reports')} aria-pressed={tab === 'reports'}>
-            {m.reports.title}
-          </button>
-        ) : null}
-      </nav>
+      <FilterTabs label={t.detail.sections} options={sectionTabs} value={tab} onChange={setTab} />
 
       {/* A render error in one tab shows a message there; switching tabs starts fresh. */}
       <ErrorBoundary key={tab}>

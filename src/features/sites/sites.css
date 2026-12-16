@@ -414,10 +414,6 @@
     gap: 10px 24px;
   }
 
-  .filter-tabs__tab--desktop {
-    display: none;
-  }
-
   .site-overview {
     gap: 16px;
   }
