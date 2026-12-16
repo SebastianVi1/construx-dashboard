@@ -1,7 +1,7 @@
 import { PhasesPageSkeleton, ScheduleSkeleton } from './PhaseSkeletons'
 import { taskDetailPath } from '../tasks/taskRules'
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useRemoteData, type RemoteData } from '../../components/data/useRemoteData'
 import { FilterTabs } from '../../components/filter'
 import { BackLink, Notice } from '../../components/page'
@@ -14,9 +14,9 @@ import { useCurrentOrganization } from '../organizations/organizations-context'
 import { usePermissions } from '../permissions'
 import { loadSite } from '../sites/siteLoad'
 import { listSiteAccess, siteErrorKind, type Site, type SiteAccess } from '../sites/sitesApi'
-import { TaskDialog } from '../tasks/TaskDialog'
-import { taskActions } from '../tasks/taskRules'
+import { newTaskPath, type SavedTask } from '../tasks/taskFormRoute'
 import { listTasks, taskErrorKind, updateTask, type Task } from '../tasks/tasksApi'
+import { useSavedTask } from '../tasks/useSavedTask'
 import { goalErrorKind, listGoals, shiftGoal, updateGoal, type Goal } from './goalsApi'
 import { PhaseDialog } from './PhaseDialog'
 import { SitePhases } from './SitePhases'
@@ -38,7 +38,17 @@ export function PhasesPage() {
   const { access, can } = usePermissions()
   const site = useRemoteData(`${organization.id}:${siteId}`, () => loadSite(organization.id, siteId))
   const people = useRemoteData(`${organization.id}:${siteId}:access`, () => listSiteAccess(organization.id, siteId))
-  const [view, setView] = useState<View>('schedule')
+  // The view lives in the URL, so the task page returns to the same one.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const view: View = searchParams.get('view') === 'list' ? 'list' : 'schedule'
+  const savedTask = useSavedTask()
+
+  function setView(next: View) {
+    const query = new URLSearchParams(searchParams)
+    if (next === 'list') query.set('view', 'list')
+    else query.delete('view')
+    setSearchParams(query, { replace: true })
+  }
 
   const myMembershipId = access?.membershipId ?? null
   const onSite = people.data ? people.data.some((person) => person.membershipId === myMembershipId) : undefined
@@ -91,7 +101,7 @@ export function PhasesPage() {
             onChange={setView}
           />
           {view === 'schedule' ? (
-            <PhaseSchedule organizationId={organization.id} site={current} people={people} onSite={onSite} />
+            <PhaseSchedule organizationId={organization.id} site={current} people={people} onSite={onSite} savedTask={savedTask} />
           ) : (
             <SitePhases
               organizationId={organization.id}
@@ -99,6 +109,7 @@ export function PhasesPage() {
               people={people.data}
               onSite={onSite}
               onProgressChanged={site.reload}
+              savedTask={savedTask}
             />
           )}
         </>
@@ -113,12 +124,7 @@ function siteLoadMessage(t: { notFound: string; session: string; generic: string
   return t.generic
 }
 
-type Dialog =
-  | { kind: 'createPhase' }
-  | { kind: 'editPhase'; goal: Goal }
-  | { kind: 'createTask'; goal: Goal }
-  | { kind: 'editTask'; goal: Goal; task: Task }
-  | null
+type Dialog = { kind: 'createPhase' } | { kind: 'editPhase'; goal: Goal } | null
 
 type Toast = { tone: 'success' | 'error'; text: string; id: number }
 
@@ -129,14 +135,17 @@ type PhaseScheduleProps = {
   site: Site
   people: RemoteData<SiteAccess[]>
   onSite: boolean | undefined
+  /** The task the task page just saved, read by the page (`useSavedTask`); the toast announces it. */
+  savedTask?: SavedTask | null
 }
 
 /** The Gantt with its data, dialogs and the toast that reports each drag. */
-export function PhaseSchedule({ organizationId, site, people, onSite }: PhaseScheduleProps) {
+export function PhaseSchedule({ organizationId, site, people, onSite, savedTask = null }: PhaseScheduleProps) {
   const navigate = useNavigate()
+  const location = useLocation()
   const { messages: m } = useLocale()
   const t = m.gantt
-  const { access, can } = usePermissions()
+  const { can } = usePermissions()
   const siteId = site.id
   const canManageGoal = can('MANAGE_GOAL', siteId, { onSite })
   const canManageTask = can('MANAGE_ACTIVITY', siteId, { onSite })
@@ -151,7 +160,15 @@ export function PhaseSchedule({ organizationId, site, people, onSite }: PhaseSch
     return Object.fromEntries(entries) as Record<string, Task[]>
   })
   const [dialog, setDialog] = useState<Dialog>(null)
-  const [toast, setToast] = useState<Toast | null>(null)
+  const [toast, setToast] = useState<Toast | null>(() =>
+    savedTask
+      ? {
+          tone: 'success',
+          text: savedTask.created ? formatMessage(m.tasks.created, { name: savedTask.name }) : m.tasks.saved,
+          id: 0,
+        }
+      : null,
+  )
   const [today] = useState(() => new Date())
 
   useEffect(() => {
@@ -168,14 +185,11 @@ export function PhaseSchedule({ organizationId, site, people, onSite }: PhaseSch
     goals.update((list) => list.map((item) => (item.id === goal.id ? goal : item)))
   }
 
-  function replaceTask(task: Task, created = false) {
-    tasks.update((byGoal) => {
-      const list = byGoal[task.goalId] ?? []
-      return {
-        ...byGoal,
-        [task.goalId]: created ? [...list, task] : list.map((item) => (item.id === task.id ? task : item)),
-      }
-    })
+  function replaceTask(task: Task) {
+    tasks.update((byGoal) => ({
+      ...byGoal,
+      [task.goalId]: (byGoal[task.goalId] ?? []).map((item) => (item.id === task.id ? task : item)),
+    }))
   }
 
   function phaseSaved(goal: Goal, created: boolean) {
@@ -183,12 +197,6 @@ export function PhaseSchedule({ organizationId, site, people, onSite }: PhaseSch
     else replaceGoal(goal)
     setDialog(null)
     say('success', created ? formatMessage(m.goals.created, { name: goal.name }) : m.goals.saved)
-  }
-
-  function taskSaved(task: Task, created: boolean) {
-    replaceTask(task, created)
-    setDialog(null)
-    say('success', created ? formatMessage(m.tasks.created, { name: task.name }) : m.tasks.saved)
   }
 
   async function reschedule(change: Reschedule) {
@@ -265,10 +273,7 @@ export function PhaseSchedule({ organizationId, site, people, onSite }: PhaseSch
           today={today}
           canAddTask={canAddTask && people.data !== undefined}
           canOpen={canOpen}
-          onAddTask={(goal) => {
-            setToast(null)
-            setDialog({ kind: 'createTask', goal })
-          }}
+          onAddTask={(goal) => navigate(newTaskPath(siteId, goal.id, { returnTo: location.pathname + location.search }))}
           onOpen={open}
           onReschedule={reschedule}
           action={
@@ -291,8 +296,6 @@ export function PhaseSchedule({ organizationId, site, people, onSite }: PhaseSch
     )
   }
 
-  const editTask = dialog?.kind === 'editTask' ? taskActions(access, dialog.task, { onSite }) : null
-
   return (
     <section className="page-section phases-schedule" aria-label={m.phasesPage.view.schedule}>
       {body}
@@ -307,22 +310,6 @@ export function PhaseSchedule({ organizationId, site, people, onSite }: PhaseSch
           onClose={() => setDialog(null)}
         />
       ) : null}
-      {dialog?.kind === 'createTask' || dialog?.kind === 'editTask' ? (
-        <TaskDialog
-          at={{ organizationId, siteId, goalId: dialog.goal.id }}
-          goal={dialog.goal}
-          people={people.data ?? []}
-          task={dialog.kind === 'editTask' ? dialog.task : undefined}
-          initialStartAt={dialog.goal.startAt}
-          initialDueAt={dialog.goal.dueAt}
-          canEdit={editTask ? editTask.edit : true}
-          canReassign={editTask ? editTask.reassign : true}
-          onSaved={taskSaved}
-          onUpdated={(task) => replaceTask(task)}
-          onClose={() => setDialog(null)}
-        />
-      ) : null}
-
       {toast ? (
         <div key={toast.id} className="gantt-toast" data-tone={toast.tone} role={toast.tone === 'error' ? 'alert' : 'status'}>
           <p>{toast.text}</p>

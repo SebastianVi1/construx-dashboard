@@ -23,6 +23,8 @@ function task(id: string, goalId: string, startAt: string, dueAt: string, status
     parentId: null,
     position: 0,
     hasChildren: false,
+    hasConcept: false,
+    concept: null,
   }
 }
 

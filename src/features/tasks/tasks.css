@@ -162,6 +162,14 @@
   outline-offset: 2px;
 }
 
+.task-concept__browse {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  margin-left: -8px;
+  text-decoration: none;
+}
+
 .task-link--danger {
   color: var(--cx-danger);
 }
@@ -1083,4 +1091,333 @@
   border-radius: var(--cx-radius-sm);
   background: var(--cx-surface-raised);
   color: inherit;
+}
+
+/* Task concept (contract §6.2): reads like one line of a takeoff sheet, code first, then quantity, price and insumos. */
+.task-concept {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.task-concept__title {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.task-concept__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.task-concept__heading {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 32ch;
+}
+
+.task-concept__identity,
+.task-concept__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.task-concept__code {
+  color: var(--cx-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.task-concept__text {
+  max-width: 72ch;
+  color: var(--cx-muted);
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.task-concept__actions,
+.task-concept__row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.task-concept__row-actions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
+.task-concept__picked {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--cx-accent);
+  border-radius: var(--cx-radius-md);
+  background: var(--cx-accent-subtle);
+}
+
+.task-concept__note,
+.task-concept__warning {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.task-concept__note {
+  color: var(--cx-muted);
+}
+
+.task-concept__warning {
+  color: var(--cx-warning);
+}
+
+.task-concept__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16ch, 1fr));
+  gap: 0 12px;
+  align-items: start;
+}
+
+.task-concept__preview {
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+  border-left: 2px solid var(--cx-accent);
+  background: var(--cx-canvas);
+}
+
+.task-concept__preview .data-mono:first-child {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.task-concept__figures {
+  padding-top: 12px;
+}
+
+.task-concept__quantity,
+.task-concept__details,
+.task-concept__details-form,
+.task-concept__lines,
+.task-concept__execution,
+.task-concept__add,
+.task-concept__change {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.task-concept__details {
+  justify-items: start;
+}
+
+.task-concept__details-form {
+  justify-self: stretch;
+}
+
+.task-concept__suffixed {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.task-concept__suffixed .form-field__control {
+  width: 16ch;
+}
+
+.task-concept__table td {
+  vertical-align: middle;
+}
+
+.task-concept__editing .form-field__control {
+  min-width: 8ch;
+}
+
+.task-concept__unit-input.form-field__control {
+  width: 8ch;
+}
+
+.task-concept__lines-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--cx-border);
+  color: var(--cx-muted);
+  font-size: 13px;
+}
+
+.task-concept__lines-total .data-mono {
+  color: var(--cx-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.task-concept__hand {
+  padding-top: 12px;
+}
+
+/* Confirmations stay inside the section, next to what they change. */
+.task-concept__confirm {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--cx-danger);
+  border-radius: var(--cx-radius-md);
+  background: var(--cx-danger-subtle);
+}
+
+.task-concept__confirm:focus-visible {
+  outline: 2px solid var(--cx-focus);
+  outline-offset: 2px;
+}
+
+.task-concept__confirm-title {
+  font-weight: 600;
+}
+
+.task-concept__tag {
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-item__hint {
+  padding: 0 8px;
+  color: var(--cx-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/*
+ * The task page (contract §6.2): one readable column that reads top to bottom like a takeoff sheet entry: what the
+ * task is, who does it, what it costs. Sections are divided by a rule, not boxed; the one primary action ends the form.
+ */
+.task-form-page {
+  max-width: calc(720px + 2 * var(--cx-page-gutter));
+}
+
+.task-form {
+  gap: var(--cx-section-gap);
+}
+
+.task-form__section {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--cx-border);
+}
+
+.task-form__title {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.task-form__live {
+  padding-top: 24px;
+}
+
+.task-form__choice {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.task-form__choice .concept-price__switch {
+  justify-self: start;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.concept-price__switch label[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.task-form__description,
+.task-form__budget,
+.task-form__lines {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.task-form__lines:focus-visible {
+  outline: 2px solid var(--cx-focus);
+  outline-offset: 4px;
+}
+
+.task-form__lines[data-invalid] .concept-analysis__title {
+  color: var(--cx-danger);
+}
+
+/* A Catalog concept's description can run to 2000 characters: it is read whole, at a reading width. */
+.task-form__concept-text,
+.task-form__readonly-text--long {
+  max-width: 72ch;
+  white-space: pre-line;
+}
+
+.task-form__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24ch), 1fr));
+  gap: 20px 16px;
+  align-items: start;
+}
+
+.task-form__readonly {
+  display: grid;
+  gap: 8px;
+}
+
+.task-form__readonly-text {
+  color: var(--cx-ink);
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.task-form__readonly-text--long {
+  color: var(--cx-muted);
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.task-form__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+}
+
+.task-form__facts dt {
+  color: var(--cx-muted);
+  font-size: 13px;
+}
+
+.task-form__actions {
+  padding-top: 8px;
+}
+
+@media (max-width: 560px) {
+  .task-form__actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
 }

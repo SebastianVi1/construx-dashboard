@@ -3,6 +3,7 @@ import { ApiError, deleteJson, getJson, sendJson } from '../../lib/http'
 import { goalPath } from '../goals/goalsApi'
 import { personSchema } from '../people/personSchema'
 import { organizationPath } from '../../lib/apiPaths'
+import { taskConceptSummarySchema } from './taskConceptApi'
 
 export const taskStatuses = ['TODO', 'IN_PROGRESS', 'DONE'] as const
 
@@ -52,6 +53,10 @@ export const taskSchema = z.object({
   position: z.number().int().nonnegative().default(0),
   /** True when the task has child tasks: its dates, budget and status come from them. */
   hasChildren: z.boolean().default(false),
+  /** Whether the task has a Task concept, for every caller; its budget then comes from the concept. */
+  hasConcept: z.boolean().default(false),
+  /** The Task concept summary; null without one or without VIEW_PRICES. */
+  concept: taskConceptSummarySchema.nullable().default(null),
 })
 
 export type Task = z.infer<typeof taskSchema>

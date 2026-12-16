@@ -12,11 +12,13 @@ type TeamEditorProps = {
   people: SiteAccess[]
   error?: string
   disabled?: boolean
+  /** The legend stays for assistive technology only, when a section heading above already says "Team". */
+  hideLegend?: boolean
   onChange: (team: TeamPlace[]) => void
 }
 
 /** The task's team: who is on it and in which task role; exactly one person leads. */
-export function TeamEditor({ team, people, error, disabled, onChange }: TeamEditorProps) {
+export function TeamEditor({ team, people, error, disabled, hideLegend = false, onChange }: TeamEditorProps) {
   const { messages: m } = useLocale()
   const t = m.tasks
   const addId = useId()
@@ -27,7 +29,7 @@ export function TeamEditor({ team, people, error, disabled, onChange }: TeamEdit
 
   return (
     <fieldset className="team-editor" id="field-team" tabIndex={-1} aria-describedby={error ? errorId : hintId}>
-      <legend className="form-field__label">{t.team.title}</legend>
+      <legend className={hideLegend ? 'visually-hidden' : 'form-field__label'}>{t.team.title}</legend>
       {team.length > 0 ? (
         <ul className="team-editor__list">
           {sortTeam(team).map((place) => {

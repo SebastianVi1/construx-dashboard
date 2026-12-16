@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'bun:test'
-import { addTask, editTask } from '../../../features/tasks/taskSave'
+import { emptyConceptDraft, type ConceptDraft } from '../../../features/tasks/taskConceptRules'
+import type { NewTaskConcept, TaskConceptView } from '../../../features/tasks/taskConceptApi'
+import { addTask, addTaskWithBudget, budgetStep, editTask, saveBudgetStep, type BudgetStep } from '../../../features/tasks/taskSave'
 import type { PhaseRef, Task, TaskInput, TeamPlace } from '../../../features/tasks/tasksApi'
 import { recordGuideMarks } from '../../support/guideMarks'
 
@@ -123,5 +125,173 @@ describe('editTask', () => {
     ).rejects.toBe(failure)
     expect(partial).toEqual([])
     expect(marks).toEqual([])
+  })
+})
+
+const dollars = { toMxn: (amount: number) => Math.round(amount * 2000) / 100, fromMxn: (mxn: number) => mxn / 20 }
+const picked = { codigo: 'K1', descripcion: 'TRAZO Y NIVELACION', unidad: 'M2', price: 9, priceSource: 'ANALYSIS' as const }
+const lines = [{ id: 'l-1', insumoCodigo: 'PZA-07', description: 'BLOCK', unit: 'PZA', quantity: 4, unitCost: 85 }]
+const draft = (patch: Partial<ConceptDraft>): ConceptDraft => ({ ...emptyConceptDraft, ...patch })
+
+describe('budgetStep: what the Budget section sends after the task', () => {
+  it('the catalog source creates the concept', () => {
+    expect(budgetStep(draft({ descriptionSource: 'catalog', picked, quantity: '100' }), null)).toEqual({
+      kind: 'concept',
+      body: { conceptoCodigo: 'K1', quantity: 100 },
+    })
+  })
+
+  it('"From insumos" creates the lump concept with its lines', () => {
+    expect(budgetStep(draft({ budgetSource: 'insumos', lines }), null)).toEqual({
+      kind: 'concept',
+      body: { conceptoCodigo: null, lines: [{ insumoCodigo: 'PZA-07', quantity: 4 }] },
+    })
+  })
+
+  it('on create, "Typed by hand" puts the amount in pesos and "No budget" sends nothing', () => {
+    expect(budgetStep(draft({ budgetSource: 'typed', typedBudget: '1500' }), null)).toEqual({ kind: 'budget', amount: 1500 })
+    expect(budgetStep(draft({ budgetSource: 'typed', typedBudget: '25' }), null, dollars)).toEqual({ kind: 'budget', amount: 500 })
+    expect(budgetStep(draft({}), null)).toEqual({ kind: 'none' })
+  })
+
+  it('on edit, puts the typed amount only when it changed', () => {
+    const task = { allocatedBudget: 1500 }
+    expect(budgetStep(draft({ budgetSource: 'typed', typedBudget: '1500.00' }), task)).toEqual({ kind: 'none' })
+    expect(budgetStep(draft({ budgetSource: 'typed', typedBudget: '1600' }), task)).toEqual({ kind: 'budget', amount: 1600 })
+    expect(budgetStep(draft({ budgetSource: 'typed', typedBudget: '75.00' }), task, dollars)).toEqual({ kind: 'none' })
+    expect(budgetStep(draft({ budgetSource: 'typed', typedBudget: '10' }), { allocatedBudget: null })).toEqual({ kind: 'budget', amount: 10 })
+  })
+
+  it('on edit, "No budget" clears a stored budget with null, and sends nothing when there is none', () => {
+    expect(budgetStep(draft({}), { allocatedBudget: 1500 })).toEqual({ kind: 'budget', amount: null })
+    expect(budgetStep(draft({}), { allocatedBudget: null })).toEqual({ kind: 'none' })
+  })
+})
+
+const conceptView = {
+  activityId: 'task-1',
+  catalogConceptCode: 'K1',
+  linked: true,
+  description: 'TRAZO Y NIVELACION',
+  unit: 'M2',
+  quantity: 100,
+  priceMode: 'ANALYSIS',
+  manualUnitPrice: null,
+  linesCost: 9,
+  unitPrice: 9,
+  plannedCost: 900,
+  lines: [],
+  skippedInsumoCodes: [],
+  execution: null,
+  createdAt: '2026-12-15T10:00:00Z',
+  updatedAt: '2026-12-15T10:00:00Z',
+} satisfies TaskConceptView
+
+describe('addTaskWithBudget: the create sequence (contract §6.2)', () => {
+  const input: TaskInput = { name: 'Colar losa', startAt: '2026-12-01T14:00:00Z', dueAt: '2026-12-02T23:00:00Z', assignees: team }
+  const created = { ...taskWith(crew), allocatedBudget: null, hasConcept: false, concept: null, description: null } as Task
+
+  function recorder(fail?: 'budget' | 'concept') {
+    const calls: string[] = []
+    const failure = new Error('400')
+    const deps = {
+      create: async (...args: unknown[]) => {
+        calls.push(`create ${JSON.stringify(args[1])}`)
+        return created
+      },
+      setBudget: async (_at: PhaseRef, id: string, amount: number | null) => {
+        calls.push(`budget ${id} ${amount}`)
+        if (fail === 'budget') throw failure
+        return { ...created, allocatedBudget: amount }
+      },
+      createConcept: async (_at: PhaseRef, id: string, body: NewTaskConcept) => {
+        calls.push(`concept ${id} ${JSON.stringify(body)}`)
+        if (fail === 'concept') throw failure
+        return conceptView
+      },
+    }
+    return { calls, deps, failure }
+  }
+
+  const steps: Array<[string, BudgetStep, string[]]> = [
+    ['nothing more for "No budget"', { kind: 'none' }, []],
+    ['PUT budget for "Typed by hand"', { kind: 'budget', amount: 1500 }, ['budget task-1 1500']],
+    ['POST concept for a concept', { kind: 'concept', body: { conceptoCodigo: 'K1', quantity: 100 } }, ['concept task-1 {"conceptoCodigo":"K1","quantity":100}']],
+  ]
+
+  for (const [name, step, after] of steps) {
+    it(`creates the task first, then ${name}`, async () => {
+      const { calls, deps } = recorder()
+      const result = await addTaskWithBudget(at, input, step, deps)
+      expect(calls).toEqual([`create ${JSON.stringify(input)}`, ...after])
+      expect(result.failed).toBeNull()
+    })
+  }
+
+  it('returns the task as the concept leaves it: its budget and the copied description', async () => {
+    const { deps } = recorder()
+    const result = await addTaskWithBudget(at, input, { kind: 'concept', body: { conceptoCodigo: 'K1', quantity: 100 } }, deps)
+    expect(result.task).toMatchObject({ id: 'task-1', hasConcept: true, allocatedBudget: 900, description: 'TRAZO Y NIVELACION' })
+  })
+
+  it('reports a failed concept as a partial create carrying the created task', async () => {
+    const { deps, failure } = recorder('concept')
+    const result = await addTaskWithBudget(at, input, { kind: 'concept', body: { conceptoCodigo: null, lines: [] } }, deps)
+    expect(result).toEqual({ task: created, failed: 'concept', error: failure })
+  })
+
+  it('reports a failed budget as a partial create carrying the created task', async () => {
+    const { deps, failure } = recorder('budget')
+    const result = await addTaskWithBudget(at, input, { kind: 'budget', amount: 1500 }, deps)
+    expect(result).toEqual({ task: created, failed: 'budget', error: failure })
+  })
+
+  it('passes a failed task create on, with nothing else sent', async () => {
+    const failure = new Error('409')
+    const calls: string[] = []
+    const deps = {
+      create: async () => {
+        throw failure
+      },
+      setBudget: async () => {
+        calls.push('budget')
+        return created
+      },
+      createConcept: async () => {
+        calls.push('concept')
+        return conceptView
+      },
+    }
+    await expect(addTaskWithBudget(at, input, { kind: 'budget', amount: 1 }, deps)).rejects.toBe(failure)
+    expect(calls).toEqual([])
+  })
+})
+
+describe('saveBudgetStep: the second call alone, as an edit or a retry sends it', () => {
+  const task = { ...taskWith(crew), allocatedBudget: 1500, hasConcept: false, concept: null } as Task
+
+  it('sends nothing and keeps the task when there is nothing to send', async () => {
+    const result = await saveBudgetStep(at, task, { kind: 'none' }, {
+      setBudget: async () => {
+        throw new Error('no request expected')
+      },
+      createConcept: async () => {
+        throw new Error('no request expected')
+      },
+    })
+    expect(result).toEqual({ task, failed: null })
+  })
+
+  it('clears the budget with null', async () => {
+    const sent: unknown[] = []
+    const result = await saveBudgetStep(at, task, { kind: 'budget', amount: null }, {
+      setBudget: async (...args) => {
+        sent.push(args)
+        return { ...task, allocatedBudget: null }
+      },
+      createConcept: async () => conceptView,
+    })
+    expect(sent).toEqual([[at, 'task-1', null]])
+    expect(result.task.allocatedBudget).toBeNull()
   })
 })

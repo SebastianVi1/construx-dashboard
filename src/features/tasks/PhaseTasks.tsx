@@ -1,6 +1,6 @@
 import { TaskBoardSkeleton } from './TaskSkeletons'
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { useRemoteData } from '../../components/data/useRemoteData'
 import { ConfirmDialog } from '../../components/modal'
 import { Notice } from '../../components/page'
@@ -8,9 +8,8 @@ import { formatMessage, useLocale } from '../../i18n'
 import { BudgetAmountDialog } from '../finance/BudgetAmountDialog'
 import type { Goal } from '../goals/goalsApi'
 import { usePermissions } from '../permissions'
-import { allocationIssue } from '../sites/budgetRules'
-import type { SiteAccess } from '../sites/sitesApi'
-import { TaskDialog } from './TaskDialog'
+import { budgetErrorText, taskConceptActions, taskConceptErrorKind, taskConceptErrorText } from './taskConceptRules'
+import { editTaskPath, newTaskPath, type SavedTask } from './taskFormRoute'
 import { TaskDue, TaskMoveButtons, TaskStatusBadge, TaskTeamSummary } from './TaskBits'
 import { groupByStatus, taskActions, taskDetailPath, type TaskActions } from './taskRules'
 import {
@@ -41,18 +40,16 @@ type PhaseTasksProps = {
   siteId: string
   goal: Goal
   filter: TaskFilter
-  /** People on the site, the team choices; undefined while loading. */
-  people: SiteAccess[] | undefined
   onSite: boolean | undefined
   /** A task was added, changed or removed: phase and site progress are stale. */
   onChanged: () => void
   /** The view that opens first. A phase's own page opens on the tree. */
   defaultView?: 'board' | 'tree'
+  /** The task the task page just saved, read by this screen (`useSavedTask`); announced once. */
+  savedTask?: SavedTask | null
 }
 
 type Dialog =
-  | { kind: 'create'; parent?: Task }
-  | { kind: 'edit'; task: Task }
   | { kind: 'budget'; task: Task }
   | { kind: 'delete'; task: Task }
   | null
@@ -72,10 +69,14 @@ const PHASE_LEVEL = '__phase__'
  * task with child tasks takes its dates, budget and status from them, so it cannot be dragged. Filters come from the
  * server with the tasks above each match. Budgets need VIEW_BUDGET / MANAGE_BUDGET.
  */
-export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSite, onChanged, defaultView = 'board' }: PhaseTasksProps) {
+export function PhaseTasks({ organizationId, siteId, goal, filter, onSite, onChanged, defaultView = 'board', savedTask = null }: PhaseTasksProps) {
   const { messages: m } = useLocale()
   const { money } = useCurrency()
   const t = m.tasks
+  const navigate = useNavigate()
+  const location = useLocation()
+  // Adding or editing is a page of its own; it comes back here, to this URL.
+  const here = location.pathname + location.search
   const { access, can } = usePermissions()
   const at: PhaseRef = { organizationId, siteId, goalId: goal.id }
   const tasks = useRemoteData(
@@ -84,7 +85,9 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
   )
   const [view, setView] = useState<View>(defaultView)
   const [dialog, setDialog] = useState<Dialog>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(() =>
+    savedTask ? (savedTask.created ? formatMessage(t.created, { name: savedTask.name }) : t.saved) : null,
+  )
   const [treeError, setTreeError] = useState<string | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set())
@@ -96,6 +99,7 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
   const myMembershipId = access?.membershipId ?? null
   const canViewBudget = can('VIEW_BUDGET')
   const canManageBudget = can('MANAGE_BUDGET')
+  const canViewPrices = can('VIEW_PRICES')
 
   /** A change to one task can move its parents' dates, budget and status, so the whole tree is read again. */
   function refresh() {
@@ -117,13 +121,6 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
     return null
   }
 
-  function saved(task: Task, created: boolean) {
-    moves.clear()
-    setDialog(null)
-    setNotice(created ? formatMessage(t.created, { name: task.name }) : t.saved)
-    refresh()
-  }
-
   async function saveBudget(task: Task, amount: number | null) {
     const updated = await setTaskBudget(at, task.id, amount)
     setDialog(null)
@@ -132,10 +129,7 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
   }
 
   function budgetError(error: unknown): string {
-    const allocation = allocationIssue(error)
-    if (allocation) return t.budget.error[allocation]
-    const kind = taskErrorKind(error)
-    return kind === 'afterPhase' ? t.budget.error.invalid : t.error[kind]
+    return budgetErrorText(error, m)
   }
 
   async function remove(task: Task) {
@@ -160,7 +154,11 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
       setNotice(formatMessage(t.moved, { name: task.name }))
       refresh()
     } catch (error) {
-      setTreeError(t.error[taskErrorKind(error)])
+      setTreeError(
+        taskConceptErrorKind(error) === 'taskHasConcept'
+          ? taskConceptErrorText(error, m, money)
+          : t.error[taskErrorKind(error)],
+      )
     }
   }
 
@@ -196,9 +194,15 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
     const childCount = childCountById.get(task.id) ?? 0
     const up = stepPosition(list, task, -1)
     const down = stepPosition(list, task, 1)
-    const targets = allowed.move ? moveTargets(list, task).filter((target) => target.id !== task.parentId) : []
+    // A task with a concept cannot take tasks inside it (TASK_HAS_CONCEPT), so it is no move target either.
+    const targets = allowed.move
+      ? moveTargets(list, task).filter((target) => target.id !== task.parentId && !target.hasConcept)
+      : []
+    const addInside = allowed.addInside && !task.hasConcept
+    // Finance writes a concept without MANAGE_ACTIVITY; the task page then lets it change only the budget.
+    const conceptEdit = taskConceptActions(access, task).edit
     if (
-      !(allowed.start || allowed.complete || allowed.edit || allowed.reassign || allowed.remove || allowed.addInside || allowed.move || canManageBudget)
+      !(allowed.start || allowed.complete || allowed.edit || allowed.reassign || allowed.remove || addInside || allowed.move || canManageBudget || conceptEdit)
     ) {
       return null
     }
@@ -258,35 +262,29 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
             ))}
           </select>
         ) : null}
-        {allowed.addInside ? (
+        {addInside ? (
           <button
             type="button"
             className="task-link"
             aria-label={formatMessage(t.addInsideLabel, { name: task.name })}
-            onClick={() => {
-              setNotice(null)
-              setTreeError(null)
-              setDialog({ kind: 'create', parent: task })
-            }}
+            onClick={() => navigate(newTaskPath(siteId, goal.id, { parentId: task.id, returnTo: here }))}
           >
             {t.addInside}
           </button>
         ) : null}
-        {allowed.edit || allowed.reassign ? (
+        {allowed.edit || allowed.reassign || conceptEdit ? (
           <button
             type="button"
             className="task-link"
             aria-label={formatMessage(t.editLabel, { name: task.name })}
-            onClick={() => {
-              setNotice(null)
-              setTreeError(null)
-              setDialog({ kind: 'edit', task })
-            }}
+            onClick={() => navigate(editTaskPath(task, here))}
           >
             {t.edit}
           </button>
         ) : null}
-        {canManageBudget && childCount === 0 ? (
+        {canManageBudget && childCount === 0 && task.hasConcept ? (
+          <span className="task-item__hint">{t.concept.budgetFromConcept}</span>
+        ) : canManageBudget && childCount === 0 ? (
           <button
             type="button"
             className="task-link"
@@ -317,6 +315,16 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
     )
   }
 
+  /** With VIEW_PRICES, a task with a concept shows its code or "Hand-made"; the summary is null otherwise. */
+  function conceptTag(task: Task) {
+    if (!canViewPrices || task.concept === null) return null
+    return (
+      <span className="badge task-concept__tag" data-tone="accent" title={task.concept.description}>
+        {task.concept.catalogConceptCode ?? t.concept.handMade}
+      </span>
+    )
+  }
+
   const groups = groupByStatus(list).filter((group) => !filter.status || group.status === filter.status)
   const rows = visibleNodes(buildTaskTree(list), collapsed)
 
@@ -328,10 +336,7 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
             type="button"
             className="button button--small"
             aria-label={formatMessage(t.addLabel, { phase: goal.name })}
-            onClick={() => {
-              setNotice(null)
-              setDialog({ kind: 'create' })
-            }}
+            onClick={() => navigate(newTaskPath(siteId, goal.id, { returnTo: here }))}
           >
             {t.add}
           </button>
@@ -433,6 +438,7 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
                               </Link>
                             </p>
                             <p className="task-item__meta">
+                              {conceptTag(task)}
                               {task.assignees.length > 0 ? <TaskTeamSummary task={task} myMembershipId={myMembershipId} /> : null}
                               <TaskDue task={task} now={now} />
                               {progress ? (
@@ -499,6 +505,7 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
                     <TaskStatusBadge status={task.status} labels={t.status} />
                   </div>
                   <p className="task-item__meta">
+                    {conceptTag(task)}
                     {task.assignees.length > 0 ? <TaskTeamSummary task={task} myMembershipId={myMembershipId} /> : null}
                     <TaskDue task={task} now={now} />
                     {progress ? (
@@ -528,22 +535,6 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, people, onSit
         <TaskBoardSkeleton columns={view === 'board' && !filter.status ? 3 : 1} />
       )}
 
-      {dialog?.kind === 'create' || dialog?.kind === 'edit' ? (
-        <TaskDialog
-          at={at}
-          goal={goal}
-          people={people ?? []}
-          task={dialog.kind === 'edit' ? dialog.task : undefined}
-          parent={dialog.kind === 'create' ? dialog.parent : undefined}
-          initialStartAt={dialog.kind === 'create' && dialog.parent ? dialog.parent.startAt : undefined}
-          initialDueAt={dialog.kind === 'create' && dialog.parent ? dialog.parent.dueAt : undefined}
-          canEdit={dialog.kind === 'create' || taskActions(access, dialog.task, { onSite }).edit}
-          canReassign={dialog.kind === 'create' ? can('ASSIGN_ACTIVITY', siteId, { onSite }) : taskActions(access, dialog.task, { onSite }).reassign}
-          onSaved={saved}
-          onUpdated={replace}
-          onClose={() => setDialog(null)}
-        />
-      ) : null}
       {dialog?.kind === 'budget' ? (
         <BudgetAmountDialog
           title={t.budget.dialogTitle}

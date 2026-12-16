@@ -26,6 +26,8 @@ function task(id: string, over: Partial<Task> = {}): Task {
     parentId: null,
     position: 0,
     hasChildren: false,
+    hasConcept: false,
+    concept: null,
     ...over,
   }
 }

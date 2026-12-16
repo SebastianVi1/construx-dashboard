@@ -6,6 +6,7 @@ import { useCurrentOrganization } from '../organizations/organizations-context'
 import { usePermissions } from '../permissions'
 import { listSiteAccess } from '../sites/sitesApi'
 import { PhaseTasks } from '../tasks/PhaseTasks'
+import { useSavedTask } from '../tasks/useSavedTask'
 import { dueText, isOverdue } from './dueAt'
 import { listGoals } from './goalsApi'
 import '../sites/sites.css'
@@ -33,6 +34,8 @@ function PhaseDetail({ organizationId, siteId, goalId }: { organizationId: strin
   const { messages: m, locale } = useLocale()
   const t = m.goals.detail
   const { access, can } = usePermissions()
+  // Read here, once per visit: the task page came back with the task it saved.
+  const savedTask = useSavedTask()
   const people = useRemoteData(`${organizationId}:${siteId}:access`, () => listSiteAccess(organizationId, siteId))
   const goals = useRemoteData(`${organizationId}:${siteId}:goals`, () => listGoals(organizationId, siteId))
   const myMembershipId = access?.membershipId ?? null
@@ -83,10 +86,10 @@ function PhaseDetail({ organizationId, siteId, goalId }: { organizationId: strin
               siteId={siteId}
               goal={goal}
               filter={{}}
-              people={people.data}
               onSite={onSite}
               onChanged={ignoreChange}
               defaultView="tree"
+              savedTask={savedTask}
             />
           ) : (
             <Notice>{t.noTasks}</Notice>
