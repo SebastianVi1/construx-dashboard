@@ -1,6 +1,21 @@
 import { z } from 'zod'
 import { organizationPath } from '../../lib/apiPaths'
-import { getJson } from '../../lib/http'
+import { deleteJson, getJson, sendJson } from '../../lib/http'
+
+/** A Payment request with where to transfer the money. */
+export const paymentRequestSchema = z.object({
+  id: z.string(),
+  type: z.enum(['MONTH', 'EXTRA_LICENSES']),
+  licenses: z.number(),
+  unitPrice: z.number(),
+  amount: z.number(),
+  reference: z.string(),
+  requestedAt: z.string(),
+  clabe: z.string(),
+  accountHolder: z.string(),
+})
+
+export type PaymentRequest = z.infer<typeof paymentRequestSchema>
 
 /** `GET /api/organizations/{id}/subscription`, Owner only. Dates are Mexico City calendar days. */
 export const subscriptionSchema = z.object({
@@ -11,10 +26,24 @@ export const subscriptionSchema = z.object({
   licenses: z.number(),
   licensesUsed: z.number(),
   pricePerLicense: z.number(),
+  pendingRequest: paymentRequestSchema.nullable(),
 })
 
 export type Subscription = z.infer<typeof subscriptionSchema>
 
 export function getSubscription(organizationId: string): Promise<Subscription> {
   return getJson(`${organizationPath(organizationId)}/subscription`, subscriptionSchema)
+}
+
+const paymentRequestsPath = (organizationId: string) =>
+  `${organizationPath(organizationId)}/subscription/payment-requests`
+
+/** Ask to pay one month; the server computes the amount. */
+export function createPaymentRequest(organizationId: string, licenses: number): Promise<PaymentRequest> {
+  const body = { type: 'MONTH', licenses }
+  return sendJson('post', paymentRequestsPath(organizationId), body, 201, paymentRequestSchema)
+}
+
+export function cancelPaymentRequest(organizationId: string, requestId: string): Promise<void> {
+  return deleteJson(`${paymentRequestsPath(organizationId)}/${encodeURIComponent(requestId)}`)
 }
