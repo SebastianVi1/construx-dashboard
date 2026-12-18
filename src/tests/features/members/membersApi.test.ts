@@ -148,6 +148,7 @@ describe('invitation rules', () => {
 
   it('maps an invite failure to a message kind', () => {
     expect(inviteErrorKind(new ApiError(409, undefined, 'STATE_CONFLICT'))).toBe('alreadyMember')
+    expect(inviteErrorKind(new ApiError(409, undefined, 'LICENSE_LIMIT_REACHED'))).toBe('licenseLimit')
     expect(inviteErrorKind(new ApiError(400, undefined, 'VALIDATION_FAILED'))).toBe('invalidEmail')
     expect(inviteErrorKind(new ApiError(400, undefined, 'INVALID_ARGUMENT'))).toBe('invalid')
     expect(inviteErrorKind(new ApiError(401))).toBe('session')

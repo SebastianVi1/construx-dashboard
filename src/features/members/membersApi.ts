@@ -134,6 +134,7 @@ export function makeInviteSchema(messages: InviteValidationMessages) {
 
 export type InviteErrorKind =
   | 'alreadyMember'
+  | 'licenseLimit'
   | 'invalidEmail'
   | 'invalid'
   | 'roleAboveCaller'
@@ -145,6 +146,7 @@ export type InviteErrorKind =
 export function inviteErrorKind(error: unknown): InviteErrorKind {
   if (!(error instanceof ApiError)) return 'generic'
   if (error.code === 'ROLE_ABOVE_CALLER') return 'roleAboveCaller'
+  if (error.code === 'LICENSE_LIMIT_REACHED') return 'licenseLimit'
   if (error.status === 409) return 'alreadyMember'
   if (error.status === 400) return error.code === 'VALIDATION_FAILED' ? 'invalidEmail' : 'invalid'
   if (error.status === 401) return 'session'
