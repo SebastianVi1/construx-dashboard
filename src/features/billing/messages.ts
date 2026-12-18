@@ -30,6 +30,10 @@ export const billingMessages = defineMessages({
         'This company is read-only because its subscription is not paid. You can see everything, but changes are not saved. Tell the Owner.',
       pay: 'Go to Subscription',
     },
+    endingSoon: {
+      trial: 'Your free trial ends soon. Days left: {days}.',
+      month: 'Your paid month ends soon. Days left: {days}.',
+    },
     payment: {
       title: 'Pay one month',
       pendingTitle: 'Payment pending',
@@ -97,6 +101,10 @@ export const billingMessages = defineMessages({
       member:
         'Esta empresa está en solo lectura porque la suscripción no está pagada. Puedes ver todo, pero los cambios no se guardan. Avisa a quien es propietario.',
       pay: 'Ir a Suscripción',
+    },
+    endingSoon: {
+      trial: 'Tu prueba gratuita está por terminar. Días restantes: {days}.',
+      month: 'Tu mes pagado está por terminar. Días restantes: {days}.',
     },
     payment: {
       title: 'Pagar un mes',

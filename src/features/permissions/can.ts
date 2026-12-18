@@ -46,6 +46,8 @@ export const myAccessSchema = z.object({
   role: roleSchema,
   // Optional so an older backend still parses; every member is told when the Company is read-only.
   subscriptionStatus: z.enum(['TRIAL', 'ACTIVE', 'GRACE', 'READ_ONLY']).optional(),
+  // Owner only: days until the Trial or paid month ends with nothing paid after it.
+  subscriptionEndsInDays: z.number().nullish(),
   permissions: z.array(
     z.object({
       // Unknown actions are kept (a newer backend may add some); scopes are a closed set.

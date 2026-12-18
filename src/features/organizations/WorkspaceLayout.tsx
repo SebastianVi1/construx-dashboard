@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router'
 import { DocumentIcon, SitesIcon, TasksIcon, TeamIcon } from '../../components/icons'
 import { SkeletonList, Notice } from '../../components/page'
 import { useLocale } from '../../i18n'
-import { ReadOnlyBanner } from '../billing/ReadOnlyBanner'
+import { SubscriptionBanner } from '../billing/SubscriptionBanner'
 import { GuideHeaderButton, GuideNavButton, GuideProvider } from '../guide'
 import { PermissionsProvider, usePermissions } from '../permissions'
 import { FinanceIcon } from '../org-finance/FinanceIcon'
@@ -142,7 +142,7 @@ function WorkspaceBody({ guideSlot }: { guideSlot: HTMLDivElement | null }) {
         </div>
       </nav>
       <main id={MAIN_ID} ref={mainRef} tabIndex={-1} className="workspace-main">
-        <ReadOnlyBanner />
+        <SubscriptionBanner />
         {status === 'ready' ? (
           <Suspense
             fallback={

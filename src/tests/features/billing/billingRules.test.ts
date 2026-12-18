@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import {
   billingView,
+  endingSoonBanner,
   extraPaymentLapsed,
   formatDay,
   offersExtraLicenses,
@@ -173,5 +174,27 @@ describe('extra Licenses', () => {
 
   it('says when they can no longer be added', () => {
     expect(paymentErrorKind(new ApiError(409, undefined, 'EXTRA_LICENSES_NOT_AVAILABLE'))).toBe('extraNotAvailable')
+  })
+})
+
+describe('endingSoonBanner', () => {
+  const owner = { membershipId: 'm1', role: { code: 'OWNER', name: 'Owner' }, permissions: [] }
+  const warned = (subscriptionStatus: 'TRIAL' | 'ACTIVE', subscriptionEndsInDays: number | null) =>
+    endingSoonBanner({ ...owner, subscriptionStatus, subscriptionEndsInDays })
+
+  it('warns the Owner from 3 days before the Trial or paid month ends', () => {
+    expect(warned('TRIAL', 4)).toBeNull()
+    expect(warned('TRIAL', 3)).toEqual({ kind: 'trial', days: 3 })
+    expect(warned('ACTIVE', 1)).toEqual({ kind: 'month', days: 1 })
+  })
+
+  it('stays quiet when nothing is about to end, as with a next month already paid', () => {
+    expect(warned('TRIAL', null)).toBeNull()
+    expect(endingSoonBanner(null)).toBeNull()
+  })
+
+  it('reads the days the server sends', () => {
+    expect(myAccessSchema.parse({ ...owner, subscriptionEndsInDays: 2 }).subscriptionEndsInDays).toBe(2)
+    expect(myAccessSchema.parse({ ...owner, subscriptionEndsInDays: null }).subscriptionEndsInDays).toBeNull()
   })
 })

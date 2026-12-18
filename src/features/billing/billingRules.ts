@@ -36,6 +36,16 @@ export function readOnlyBanner(access: MyAccess | null): 'owner' | 'member' | nu
   return seesBilling(access.role) ? 'owner' : 'member'
 }
 
+/** When the Owner starts being warned that the Trial or paid month ends; the reminder email uses the same. */
+const WARNING_DAYS = 3
+
+/** The days come only to the Owner, and only while nothing already paid follows the running Trial or month. */
+export function endingSoonBanner(access: MyAccess | null): { kind: 'trial' | 'month'; days: number } | null {
+  const days = access?.subscriptionEndsInDays
+  if (days == null || days > WARNING_DAYS) return null
+  return { kind: access?.subscriptionStatus === 'TRIAL' ? 'trial' : 'month', days }
+}
+
 /** The most Licenses the backend takes in one request. */
 const MAX_LICENSES = 10_000
 
