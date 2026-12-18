@@ -30,6 +30,16 @@ export function dueText(instant: string, intlLocale: string, timeZone?: string):
   })
 }
 
+/** The local calendar date as a day number, so differences ignore time of day and DST. */
+function localDay(date: Date): number {
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000
+}
+
+/** Calendar days `end` falls after the due day; the due day itself is still on time. */
+export function daysLate(dueAt: string, end: Date): number {
+  return Math.max(0, localDay(end) - localDay(new Date(dueAt)))
+}
+
 export function isOverdue(instant: string, now: Date): boolean {
-  return new Date(instant).getTime() < now.getTime()
+  return daysLate(instant, now) > 0
 }
