@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { ChevronDownIcon, DocumentIcon, SignOutIcon, UserIcon } from '../../components/icons'
+import { ChevronDownIcon, DocumentIcon, SignOutIcon, TeamIcon, UserIcon } from '../../components/icons'
 import { usePopover } from '../../components/popover'
 import { devTools } from '../../config/env'
 import { CurrencySwitcher, ExchangeRateNote } from '../../currency'
 import { LocaleSwitcher, useLocale } from '../../i18n'
 import { ThemeSwitcher } from '../../theme'
+import { seesAdmin } from '../admin/adminRules'
 import { useAuth } from '../auth/auth-context'
 import { Avatar } from './Avatar'
 import { DevTourItem } from './DevTourItem'
@@ -70,6 +71,12 @@ export function AccountMenu({ showBilling = false }: { showBilling?: boolean }) 
           <Link className="popover__item" to="/billing" onClick={() => close(false)}>
             <DocumentIcon width="18" height="18" />
             <span>{m.billing.title}</span>
+          </Link>
+        ) : null}
+        {seesAdmin(user) ? (
+          <Link className="popover__item" to="/admin" onClick={() => close(false)}>
+            <TeamIcon width="18" height="18" />
+            <span>{m.admin.title}</span>
           </Link>
         ) : null}
         <div className="popover__row">

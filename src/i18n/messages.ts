@@ -2,6 +2,7 @@ import type { DeepStringify } from './defineMessages'
 import type { Locale } from './locale'
 import { commonMessages } from './slices/common'
 import { validationMessages } from './slices/validation'
+import { adminMessages } from '../features/admin/messages'
 import { authMessages } from '../features/auth/messages'
 import { billingMessages } from '../features/billing/messages'
 import { onboardingMessages } from '../features/onboarding/messages'
@@ -67,6 +68,7 @@ const en = {
   attendance: attendanceMessages.en,
   guide: guideMessages.en,
   billing: billingMessages.en,
+  admin: adminMessages.en,
 }
 
 export type Messages = DeepStringify<typeof en>
@@ -105,6 +107,7 @@ const es: Messages = {
   attendance: attendanceMessages.es,
   guide: guideMessages.es,
   billing: billingMessages.es,
+  admin: adminMessages.es,
 }
 
 export const messages: Record<Locale, Messages> = { en, es }

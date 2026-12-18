@@ -74,6 +74,7 @@ export const problemSchema = z.object({
 export const userSchema = z.object({
   id: z.union([z.string(), z.number()]),
   email: z.string().email(),
+  platformAdmin: z.boolean().optional(),
 })
 
 export type CurrentUser = z.infer<typeof userSchema>

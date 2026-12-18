@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { formatMessage, useLocale } from '../../i18n'
+import { seesAdmin } from '../admin/adminRules'
 import { useAuth } from '../auth/auth-context'
 import { AuthLayout } from '../auth/AuthLayout'
 import { useOnboarding } from '../onboarding'
@@ -46,6 +47,11 @@ export function NoOrganization() {
             <p className="org-empty__hint">{t.inviteHint}</p>
           </>
         )}
+        {seesAdmin(user) ? (
+          <Link className="org-empty__secondary" to="/admin">
+            {m.admin.title}
+          </Link>
+        ) : null}
         <button type="button" className="auth-signout" disabled={signingOut} onClick={() => void leave()}>
           {signingOut ? m.auth.account.signingOut : m.auth.account.signOut}
         </button>

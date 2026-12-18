@@ -1,0 +1,18 @@
+.admin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.admin-stack {
+  display: grid;
+  gap: 2px;
+}
+
+.admin-empty {
+  color: var(--cx-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
