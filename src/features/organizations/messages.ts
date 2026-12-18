@@ -28,6 +28,8 @@ export const organizationsMessages = defineMessages({
     },
     error: {
       invalidName: 'The company name was not accepted. Check it and try again.',
+      paidRequired:
+        'To create another company, one of the companies you created must be paid up. Pay its subscription and try again.',
       session: 'Your session has ended. Sign in again to create the company.',
       generic: 'We could not create the company. Try again.',
     },
@@ -73,6 +75,8 @@ export const organizationsMessages = defineMessages({
     },
     error: {
       invalidName: 'El nombre de la empresa no fue aceptado. Revísalo e inténtalo de nuevo.',
+      paidRequired:
+        'Para crear otra empresa, una de las empresas que creaste debe tener el pago al día. Paga su suscripción e inténtalo de nuevo.',
       session: 'Tu sesión terminó. Inicia sesión de nuevo para crear la empresa.',
       generic: 'No pudimos crear la empresa. Inténtalo de nuevo.',
     },
