@@ -25,6 +25,12 @@ const RolesPage = lazy(() => import('./features/roles/RolesPage').then((module) 
 const RolePage = lazy(() => import('./features/roles/RolePage').then((module) => ({ default: module.RolePage })))
 const TaskDetailPage = lazy(() => import('./features/tasks/TaskDetailPage').then((module) => ({ default: module.TaskDetailPage })))
 const TaskFormPage = lazy(() => import('./features/tasks/TaskFormPage').then((module) => ({ default: module.TaskFormPage })))
+const ConceptSelectionPage = lazy(() =>
+  import('./features/conceptSelection/ConceptSelectionPage').then((module) => ({ default: module.ConceptSelectionPage })),
+)
+const ConceptImportPage = lazy(() =>
+  import('./features/conceptos/ConceptImportPage').then((module) => ({ default: module.ConceptImportPage })),
+)
 const MyTasksPage = lazy(() => import('./features/tasks/MyTasksPage').then((module) => ({ default: module.MyTasksPage })))
 const ExcelEditorPage = lazy(() =>
   import('./features/excel/ExcelEditorPage').then((module) => ({ default: module.ExcelEditorPage })),
@@ -96,6 +102,8 @@ function App() {
         <Route path="/sites/:siteId/phases/:goalId/tasks/new" element={<TaskFormPage />} />
         <Route path="/sites/:siteId/phases/:goalId/tasks/:taskId" element={<TaskDetailPage />} />
         <Route path="/sites/:siteId/phases/:goalId/tasks/:taskId/edit" element={<TaskFormPage />} />
+        <Route path="/sites/:siteId/phases/:goalId/concept-selection" element={<ConceptSelectionPage />} />
+        <Route path="/sites/:siteId/conceptos/import" element={<ConceptImportPage />} />
         <Route path="/tasks" element={<MyTasksPage />} />
         {/* Excel has no library screen: workbooks open from the Bitácora folder in Documents. */}
         <Route path="/excel" element={<Navigate to="/documents" replace />} />

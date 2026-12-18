@@ -50,6 +50,7 @@ const task: Task = {
   hasChildren: false,
   hasConcept: false,
   concept: null,
+  conceptAwaitingPrice: false,
 }
 
 function role(...actions: string[]): MyAccess {
@@ -466,6 +467,7 @@ describe('after a concept write', () => {
     lines: [],
     skippedInsumoCodes: [],
     execution: null,
+    awaitingPrice: false,
     createdAt: '2026-12-14T16:02:11Z',
     updatedAt: '2026-12-14T16:05:40Z',
   }
@@ -483,6 +485,7 @@ describe('after a concept write', () => {
       unitPrice: 4.74,
       plannedCost: 571.17,
       lineCount: 0,
+      awaitingPrice: false,
     })
   })
 

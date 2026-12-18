@@ -483,6 +483,7 @@ export function taskWithConcept(task: Task, view: TaskConceptView): Task {
   return {
     ...task,
     hasConcept: true,
+    conceptAwaitingPrice: view.awaitingPrice,
     // A linked concept's description is the task's (T10): the server copied it on link, change and refresh.
     description: view.linked ? view.description : task.description,
     allocatedBudget: view.plannedCost ?? task.allocatedBudget,
@@ -495,13 +496,14 @@ export function taskWithConcept(task: Task, view: TaskConceptView): Task {
       unitPrice: view.unitPrice,
       plannedCost: view.plannedCost,
       lineCount: view.lines.length,
+      awaitingPrice: view.awaitingPrice,
     },
   }
 }
 
 /** The task after its concept was removed: it keeps its last budget, now a plain manual one. */
 export function taskWithoutConcept(task: Task): Task {
-  return { ...task, hasConcept: false, concept: null }
+  return { ...task, hasConcept: false, concept: null, conceptAwaitingPrice: false }
 }
 
 /** The note about analysis lines not copied on a link or refresh (singular or plural), or null when all were copied. */

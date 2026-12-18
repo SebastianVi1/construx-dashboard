@@ -9,7 +9,7 @@ import { useCurrentOrganization } from '../organizations/organizations-context'
 import { usePermissions } from '../permissions'
 import { Avatar } from '../profile/Avatar'
 import '../profile/profile.css'
-import { TaskMoveButtons, TaskRoleBadge } from './TaskBits'
+import { AwaitingPriceBadge, TaskMoveButtons, TaskRoleBadge } from './TaskBits'
 import { TaskConceptSection } from './TaskConceptSection'
 import { taskConceptActions } from './taskConceptRules'
 import { editTaskPath, newTaskPath } from './taskFormRoute'
@@ -75,6 +75,7 @@ function TaskDetail({ at, taskId }: { at: PhaseRef; taskId: string }) {
         <div className="task-sheet__heading">
           <h1>{task.name}</h1>
           {late ? <span className="badge" data-tone="danger">{t.overdue}</span> : null}
+          {task.conceptAwaitingPrice ? <AwaitingPriceBadge label={m.selection.awaitingPriceTag} /> : null}
           <div className="button-row task-sheet__actions">
             {canOpenEdit ? <button type="button" className="button" disabled={moves.busyId !== null} onClick={() => navigate(editTaskPath(task, here))}>{t.edit}</button> : null}
             {canAddInside ? <button type="button" className="button" disabled={moves.busyId !== null}

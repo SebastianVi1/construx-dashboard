@@ -6,6 +6,7 @@ import { useCurrency } from '../../currency'
 import { formatMessage, useLocale } from '../../i18n'
 import { QUANTITY_RULES, quantityValue } from '../conceptos/conceptosRules'
 import { ConceptPicker } from './ConceptPicker'
+import { AwaitingPriceBadge } from './TaskBits'
 import {
   addTaskConceptLine,
   getTaskConcept,
@@ -225,6 +226,11 @@ export function TaskConceptSection({ at, task, actions, editable: wantsEdit, rel
               <span className="badge" data-tone="accent">
                 {formatMessage(m.conceptos.analysis.unit, { unidad: view.unit })}
               </span>
+              {view.awaitingPrice ? <AwaitingPriceBadge label={m.selection.awaitingPriceTag} /> : null}
+            </p>
+          ) : view.awaitingPrice ? (
+            <p className="task-concept__identity">
+              <AwaitingPriceBadge label={m.selection.awaitingPriceTag} />
             </p>
           ) : null}
           {variant === 'linked' && editable ? <p className="task-concept__text">{view.description}</p> : null}

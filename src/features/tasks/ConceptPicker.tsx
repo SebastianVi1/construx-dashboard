@@ -4,6 +4,8 @@ import { useCurrency } from '../../currency'
 import { useLocale } from '../../i18n'
 import { searchConceptos, type Concepto } from '../conceptos/conceptosApi'
 import { priceLabel } from '../conceptos/conceptosRules'
+import { MineTag } from '../conceptos/MineTag'
+import { usePermissions } from '../permissions'
 import { siteSectionUrl } from '../sites/siteNavigation'
 import '../conceptos/conceptos.css'
 
@@ -22,11 +24,17 @@ type Props = {
   onPick: (concepto: Concepto) => void
 }
 
-/** Search the Catalog concepts by code or words and pick one; each result shows the company price. */
+/**
+ * Search the concepts by code or words, the company's own first and marked "Mine", and pick one; each result shows the
+ * company price. The search answers VIEW_PRICES and BUILD_FROM_CONCEPTS holders; the link to the Concepts tab shows
+ * only to those who can open it (VIEW_PRICES).
+ */
 export function ConceptPicker({ organizationId, siteId, inputId, label, error, disabled, onPick }: Props) {
   const { messages: m } = useLocale()
   const t = m.tasks.concept
   const { money } = useCurrency()
+  const { can } = usePermissions()
+  const canBrowse = can('VIEW_PRICES')
   const resultsId = useId()
   const errorId = useId()
   const [typed, setTyped] = useState('')
@@ -68,14 +76,16 @@ export function ConceptPicker({ organizationId, siteId, inputId, label, error, d
           {error}
         </p>
       ) : null}
-      <a
-        className="task-link task-concept__browse"
-        href={siteSectionUrl(siteId, 'conceptos')}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {t.browseCatalog}
-      </a>
+      {canBrowse ? (
+        <a
+          className="task-link task-concept__browse"
+          href={siteSectionUrl(siteId, 'conceptos')}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t.browseCatalog}
+        </a>
+      ) : null}
       <div id={resultsId} className="concept-picker" aria-live="polite">
         {!q ? null : results.status === 'error' ? (
           <p className="cell-muted">{t.searchError}</p>
@@ -93,7 +103,9 @@ export function ConceptPicker({ organizationId, siteId, inputId, label, error, d
                     disabled={disabled}
                     onClick={() => onPick(option)}
                   >
-                    <span className="data-mono">{option.codigo}</span>
+                    <span className="data-mono">
+                      {option.codigo} <MineTag source={option.source} />
+                    </span>
                     <span className="concept-picker__text">{option.descripcion}</span>
                     <span className="data-mono cell-muted">
                       {option.unidad} · {price.amount}

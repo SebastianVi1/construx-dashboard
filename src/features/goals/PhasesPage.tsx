@@ -14,7 +14,7 @@ import { useCurrentOrganization } from '../organizations/organizations-context'
 import { usePermissions } from '../permissions'
 import { loadSite } from '../sites/siteLoad'
 import { listSiteAccess, siteErrorKind, type Site, type SiteAccess } from '../sites/sitesApi'
-import { newTaskPath, type SavedTask } from '../tasks/taskFormRoute'
+import { newTaskPath, savedTaskText, type SavedTask } from '../tasks/taskFormRoute'
 import { listTasks, taskErrorKind, updateTask, type Task } from '../tasks/tasksApi'
 import { useSavedTask } from '../tasks/useSavedTask'
 import { goalErrorKind, listGoals, shiftGoal, updateGoal, type Goal } from './goalsApi'
@@ -164,7 +164,7 @@ export function PhaseSchedule({ organizationId, site, people, onSite, savedTask 
     savedTask
       ? {
           tone: 'success',
-          text: savedTask.created ? formatMessage(m.tasks.created, { name: savedTask.name }) : m.tasks.saved,
+          text: savedTaskText(savedTask, m),
           id: 0,
         }
       : null,

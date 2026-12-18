@@ -33,6 +33,7 @@ const task: Task = {
   hasChildren: false,
   hasConcept: false,
   concept: null,
+  conceptAwaitingPrice: false,
 }
 
 type Values = { name: string; startAt: string; dueAt: string }

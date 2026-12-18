@@ -16,7 +16,16 @@ export function TaskStatusBadge({ status, labels }: { status: TaskStatus; labels
   )
 }
 
-const roleTone: Record<TaskRole, string> = { LEAD: 'accent', FOREMAN: 'neutral', CREW: 'neutral' }
+/** A Task concept with no price yet (created by a Concept selection at 0.00): caution, not an error. */
+export function AwaitingPriceBadge({ label }: { label: string }) {
+  return (
+    <span className="badge" data-tone="warning">
+      {label}
+    </span>
+  )
+}
+
+const roleTone: Record<TaskRole, string> ={ LEAD: 'accent', FOREMAN: 'neutral', CREW: 'neutral' }
 
 export function TaskRoleBadge({ role }: { role: TaskRole }) {
   const { messages: m } = useLocale()

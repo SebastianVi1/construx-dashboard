@@ -18,8 +18,19 @@ export const priceSourceSchema = z.enum(['MANUAL', 'ANALYSIS', 'NONE'])
 
 export type PriceSource = z.infer<typeof priceSourceSchema>
 
+/** Which list a concept belongs to: the read-only reference catalog or the company's own (ADR 0022). */
+export const conceptSourceSchema = z.enum(['CATALOG', 'COMPANY'])
+
+export type ConceptSource = z.infer<typeof conceptSourceSchema>
+
+/** The search's list filter; `ALL` (the default) is never sent. */
+export type ConceptSearchSource = 'ALL' | ConceptSource
+
+/** `source` arrived with company concepts; an answer without it can only be a Catalog concept. */
+const sourceField = conceptSourceSchema.default('CATALOG')
+
 /**
- * One concept of the global catalog, with the number of analysis lines this company has for it and its effective
+ * One concept of the global catalog or of the company's own list, with the number of analysis lines this company has for it and its effective
  * price (MXN per unit of the concept; null when the source is `NONE`).
  */
 export const conceptoSchema = z.object({
@@ -31,6 +42,7 @@ export const conceptoSchema = z.object({
   priceMode: priceModeSchema,
   price: z.number().nullable(),
   priceSource: priceSourceSchema,
+  source: sourceField,
 })
 
 export type Concepto = z.infer<typeof conceptoSchema>
@@ -80,11 +92,12 @@ export const conceptDetailSchema = z.object({
   manualPrice: z.number().nullable(),
   price: z.number().nullable(),
   priceSource: priceSourceSchema,
+  source: sourceField,
 })
 
 export type ConceptDetail = z.infer<typeof conceptDetailSchema>
 
-export type ConceptoQuery = { q: string; grupo: string; page: number; size: number }
+export type ConceptoQuery = { q: string; grupo: string; page: number; size: number; source?: ConceptSearchSource }
 
 export type NewAnalysisLine = { conceptoCodigo: string; insumoCodigo: string; quantity: number }
 
@@ -95,13 +108,14 @@ function conceptosPath(organizationId: string): string {
   return `${organizationPath(organizationId)}/conceptos`
 }
 
-/** Query string of a search; blank filters are left out. */
-export function conceptosQueryString({ q, grupo, page, size }: ConceptoQuery): string {
+/** Query string of a search; blank filters and the `ALL` source are left out. */
+export function conceptosQueryString({ q, grupo, page, size, source }: ConceptoQuery): string {
   const params = new URLSearchParams()
   if (q.trim()) params.set('q', q.trim())
   if (grupo.trim()) params.set('grupo', grupo.trim())
   params.set('page', String(page))
   params.set('size', String(size))
+  if (source && source !== 'ALL') params.set('source', source)
   return params.toString()
 }
 
