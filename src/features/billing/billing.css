@@ -1,0 +1,23 @@
+.billing-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px 24px;
+}
+
+.billing-facts__item {
+  display: grid;
+  gap: 4px;
+}
+
+.billing-facts dt,
+.billing-help {
+  color: var(--cx-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.billing-facts dd {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+}

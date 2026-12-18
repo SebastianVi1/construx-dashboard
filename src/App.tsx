@@ -66,6 +66,7 @@ const SiteFloorPlansPage = lazy(() =>
 const FloorPlanPage = lazy(() =>
   import('./features/floor-plans/FloorPlanPage').then((module) => ({ default: module.FloorPlanPage })),
 )
+const BillingPage = lazy(() => import('./features/billing/BillingPage').then((module) => ({ default: module.BillingPage })))
 const AttendancePage = lazy(() =>
   import('./features/attendance/AttendancePage').then((module) => ({ default: module.AttendancePage })),
 )
@@ -124,6 +125,7 @@ function App() {
         <Route path="/members" element={<RequirePeopleAccess page="members"><MembersPage /></RequirePeopleAccess>} />
         <Route path="/members/roles" element={<RequirePeopleAccess page="roles"><RolesPage /></RequirePeopleAccess>} />
         <Route path="/members/roles/:code" element={<RequirePeopleAccess page="roles"><RolePage /></RequirePeopleAccess>} />
+        <Route path="/billing" element={<BillingPage />} />
         <Route path="/account" element={<ProfilePage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
