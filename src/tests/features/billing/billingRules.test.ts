@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'bun:test'
-import { billingView, formatDay, seesBilling } from '../../../features/billing/billingRules'
+import {
+  billingView,
+  formatDay,
+  makePaymentRequestSchema,
+  paymentErrorKind,
+  seesBilling,
+  suggestedLicenses,
+} from '../../../features/billing/billingRules'
+import { ApiError } from '../../../lib/http'
 import { subscriptionSchema, type Subscription } from '../../../features/billing/billingApi'
 
 const trial: Subscription = {
@@ -10,7 +18,22 @@ const trial: Subscription = {
   licenses: 10,
   licensesUsed: 1,
   pricePerLicense: 50,
+  pendingRequest: null,
 }
+
+const pending = {
+  id: 'r1',
+  type: 'MONTH' as const,
+  licenses: 12,
+  unitPrice: 50,
+  amount: 600,
+  reference: '4821973',
+  requestedAt: '2030-03-10T18:00:00Z',
+  clabe: '012180001234567897',
+  accountHolder: 'Construx Test SA',
+}
+
+const validation = { whole: 'whole', belowUsed: 'below {used}', max: 'max' }
 
 describe('billingView', () => {
   it('shows the trial end and the days left during a trial', () => {
@@ -52,5 +75,45 @@ describe('seesBilling', () => {
     expect(seesBilling({ code: 'OWNER', name: 'Owner' })).toBe(true)
     expect(seesBilling({ code: 'ADMINISTRATOR', name: 'Administrator' })).toBe(false)
     expect(seesBilling(null)).toBe(false)
+  })
+})
+
+describe('payment request', () => {
+  const schema = makePaymentRequestSchema(3, validation)
+  const error = (licenses: string) => schema.safeParse({ licenses }).error?.issues[0]?.message
+
+  it('takes a whole number of Licenses that covers those in use', () => {
+    expect(schema.parse({ licenses: '3' })).toEqual({ licenses: '3' })
+    expect(error('10000')).toBeUndefined()
+  })
+
+  it('refuses a missing, fractional or out of range number', () => {
+    expect(error('')).toBe('whole')
+    expect(error('2.5')).toBe('whole')
+    expect(error('0')).toBe('whole')
+    expect(error('10001')).toBe('max')
+  })
+
+  it('says how many are in use when the number is below it', () => {
+    expect(error('2')).toBe('below 3')
+  })
+
+  it('suggests what was bought, and never less than is in use', () => {
+    expect(suggestedLicenses(trial)).toBe(10)
+    expect(suggestedLicenses({ ...trial, licensesUsed: 14 })).toBe(14)
+    expect(suggestedLicenses({ ...trial, licenses: 0, licensesUsed: 0 })).toBe(1)
+  })
+
+  it('reads the pending request with its transfer instructions', () => {
+    expect(subscriptionSchema.parse({ ...trial, pendingRequest: pending }).pendingRequest).toEqual(pending)
+  })
+
+  it('maps each refusal to its own message', () => {
+    const conflict = (code: string) => paymentErrorKind(new ApiError(409, undefined, code))
+    expect(conflict('LICENSES_BELOW_USED')).toBe('belowUsed')
+    expect(conflict('PAYMENT_REQUEST_PENDING')).toBe('pending')
+    expect(conflict('PAYMENT_REQUEST_NOT_PENDING')).toBe('notPending')
+    expect(conflict('OTHER')).toBe('generic')
+    expect(paymentErrorKind(new Error('offline'))).toBe('generic')
   })
 })

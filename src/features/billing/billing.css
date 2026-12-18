@@ -21,3 +21,16 @@
   font-weight: 600;
   line-height: 26px;
 }
+
+.billing-form {
+  max-width: 360px;
+  justify-items: start;
+}
+
+.billing-form .form-field {
+  width: 100%;
+}
+
+.billing-facts dd {
+  overflow-wrap: anywhere;
+}

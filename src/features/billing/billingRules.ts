@@ -1,4 +1,7 @@
+import { z } from 'zod'
+import { formatMessage } from '../../i18n/format'
 import { intlLocales, type Locale } from '../../i18n/locale'
+import { ApiError } from '../../lib/http'
 import type { RoleRef } from '../permissions/can'
 import type { Subscription } from './billingApi'
 
@@ -25,4 +28,43 @@ export function formatDay(day: string, locale: Locale): string {
 /** Only the Owner sees billing; the server refuses everyone else. */
 export function seesBilling(role: RoleRef | null | undefined): boolean {
   return role?.code === 'OWNER'
+}
+
+/** The most Licenses the backend takes in one request. */
+const MAX_LICENSES = 10_000
+
+export type PaymentValidationMessages = { whole: string; belowUsed: string; max: string }
+
+export function makePaymentRequestSchema(licensesUsed: number, messages: PaymentValidationMessages) {
+  return z.object({
+    licenses: z.string().superRefine((value, context) => {
+      const licenses = Number(value)
+      const message = !Number.isInteger(licenses) || licenses < 1
+        ? messages.whole
+        : licenses > MAX_LICENSES
+          ? messages.max
+          : licenses < licensesUsed
+            ? formatMessage(messages.belowUsed, { used: String(licensesUsed) })
+            : null
+      if (message) context.addIssue({ code: 'custom', message })
+    }),
+  })
+}
+
+/** What the form starts with: the Licenses already bought, or those in use when that is more. */
+export function suggestedLicenses({ licenses, licensesUsed }: Subscription): number {
+  return Math.max(licenses, licensesUsed, 1)
+}
+
+export type PaymentErrorKind = 'belowUsed' | 'pending' | 'notPending' | 'generic'
+
+const errorKinds: Record<string, PaymentErrorKind> = {
+  LICENSES_BELOW_USED: 'belowUsed',
+  PAYMENT_REQUEST_PENDING: 'pending',
+  PAYMENT_REQUEST_NOT_PENDING: 'notPending',
+}
+
+/** Which message to show when creating or cancelling a request fails. */
+export function paymentErrorKind(error: unknown): PaymentErrorKind {
+  return (error instanceof ApiError && error.code ? errorKinds[error.code] : undefined) ?? 'generic'
 }

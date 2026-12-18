@@ -9,9 +9,10 @@ import { usePermissions } from '../permissions'
 import { landingPath } from '../permissions/landing'
 import { getSubscription } from './billingApi'
 import { billingView, formatDay, seesBilling } from './billingRules'
+import { PaymentSection } from './PaymentSection'
 import './billing.css'
 
-/** `/billing`: the Owner reads the company's Subscription. */
+/** `/billing`: the Owner reads the company's Subscription and asks to pay. */
 export function BillingPage() {
   const { access } = usePermissions()
   if (!seesBilling(access?.role)) return <Navigate to={landingPath(access)} replace />
@@ -43,23 +44,26 @@ function OwnerBilling() {
           {t.error}
         </Notice>
       ) : subscription.data && view ? (
-        <section className="page-section">
-          <dl className="billing-facts">
-            <Fact label={t.status} value={t.statuses[subscription.data.status]} />
-            {view.date ? <Fact label={t.dates[view.date.kind]} value={formatDay(view.date.on, locale)} /> : null}
-            {view.daysLeft !== null ? <Fact label={t.daysLeft} value={String(view.daysLeft)} /> : null}
-            <Fact label={t.licensesUsed} value={String(subscription.data.licensesUsed)} />
-            <Fact label={t.licensesBought} value={String(subscription.data.licenses)} />
-            <Fact
-              label={t.price}
-              // The transfer is in pesos, so this never follows the currency switcher.
-              value={formatMessage(t.priceValue, {
-                price: formatMoney(subscription.data.pricePerLicense, 'MXN', null),
-              })}
-            />
-          </dl>
-          <p className="billing-help">{t.licenseHelp}</p>
-        </section>
+        <>
+          <section className="page-section">
+            <dl className="billing-facts">
+              <Fact label={t.status} value={t.statuses[subscription.data.status]} />
+              {view.date ? <Fact label={t.dates[view.date.kind]} value={formatDay(view.date.on, locale)} /> : null}
+              {view.daysLeft !== null ? <Fact label={t.daysLeft} value={String(view.daysLeft)} /> : null}
+              <Fact label={t.licensesUsed} value={String(subscription.data.licensesUsed)} />
+              <Fact label={t.licensesBought} value={String(subscription.data.licenses)} />
+              <Fact
+                label={t.price}
+                // The transfer is in pesos, so this never follows the currency switcher.
+                value={formatMessage(t.priceValue, {
+                  price: formatMoney(subscription.data.pricePerLicense, 'MXN', null),
+                })}
+              />
+            </dl>
+            <p className="billing-help">{t.licenseHelp}</p>
+          </section>
+          <PaymentSection organizationId={organization.id} subscription={subscription.data} onChange={subscription.reload} />
+        </>
       ) : (
         <SkeletonList />
       )}
