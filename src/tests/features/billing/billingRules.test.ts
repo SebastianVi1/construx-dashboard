@@ -11,6 +11,7 @@ import {
   readOnlyBanner,
   seesBilling,
   suggestedLicenses,
+  upcomingChange,
 } from '../../../features/billing/billingRules'
 import { myAccessSchema } from '../../../features/permissions/can'
 import { ApiError } from '../../../lib/http'
@@ -22,6 +23,8 @@ const trial: Subscription = {
   paidUntil: null,
   daysLeft: 15,
   licenses: 10,
+  upcomingLicenses: null,
+  upcomingFrom: null,
   licensesUsed: 1,
   pricePerLicense: 50,
   pendingRequest: null,
@@ -131,6 +134,11 @@ describe('payment request', () => {
     expect(suggestedLicenses({ ...trial, licenses: 0, licensesUsed: 0 })).toBe(1)
   })
 
+  it('suggests the number already paid for the coming month', () => {
+    const renewed = { ...trial, licenses: 5, upcomingLicenses: 3, upcomingFrom: '2030-04-25' }
+    expect(suggestedLicenses(renewed)).toBe(3)
+  })
+
   it('reads the pending request with its transfer instructions', () => {
     expect(subscriptionSchema.parse({ ...trial, pendingRequest: pending }).pendingRequest).toEqual(pending)
   })
@@ -140,8 +148,25 @@ describe('payment request', () => {
     expect(conflict('LICENSES_BELOW_USED')).toBe('belowUsed')
     expect(conflict('PAYMENT_REQUEST_PENDING')).toBe('pending')
     expect(conflict('PAYMENT_REQUEST_NOT_PENDING')).toBe('notPending')
+    expect(conflict('PAYMENT_DETAILS_NOT_CONFIGURED')).toBe('notConfigured')
     expect(conflict('OTHER')).toBe('generic')
     expect(paymentErrorKind(new Error('offline'))).toBe('generic')
+  })
+})
+
+describe('upcomingChange', () => {
+  it('is there only when a month paid ahead has another number', () => {
+    expect(upcomingChange(trial)).toBeNull()
+    expect(upcomingChange({ ...trial, upcomingLicenses: 12, upcomingFrom: '2030-03-25' })).toEqual({
+      licenses: 12,
+      from: '2030-03-25',
+      capped: false,
+    })
+  })
+
+  it('says when the lower coming number already limits who can join', () => {
+    const lower = { ...trial, upcomingLicenses: 4, upcomingFrom: '2030-03-25' }
+    expect(upcomingChange(lower)?.capped).toBe(true)
   })
 })
 

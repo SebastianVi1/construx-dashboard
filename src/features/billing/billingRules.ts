@@ -7,6 +7,15 @@ import type { Subscription } from './billingApi'
 
 export type BillingDate = { kind: 'trialEnds' | 'trialEnded' | 'paidUntil' | 'paidEnded'; on: string }
 
+/**
+ * The number a month paid ahead brings, when it differs from the one in force. A lower one is `capped`: the server
+ * already lets no more than that many people hold a License.
+ */
+export function upcomingChange({ licenses, upcomingLicenses, upcomingFrom }: Subscription) {
+  if (upcomingLicenses === null || upcomingFrom === null) return null
+  return { licenses: upcomingLicenses, from: upcomingFrom, capped: upcomingLicenses < licenses }
+}
+
 /** Which date the screen shows for a status, and the days left while there are any. */
 export function billingView({ status, trialEndsOn, paidUntil, daysLeft }: Subscription): {
   date: BillingDate | null
@@ -84,18 +93,25 @@ export function extraPaymentLapsed({ status, pendingRequest }: Subscription): bo
   return pendingRequest?.type === 'EXTRA_LICENSES' && status !== 'ACTIVE'
 }
 
-/** What the form starts with: the Licenses already bought, or those in use when that is more. */
-export function suggestedLicenses({ licenses, licensesUsed }: Subscription): number {
-  return Math.max(licenses, licensesUsed, 1)
+/** What the form starts with: the Licenses last paid for, or those in use when that is more. */
+export function suggestedLicenses({ licenses, upcomingLicenses, licensesUsed }: Subscription): number {
+  return Math.max(upcomingLicenses ?? licenses, licensesUsed, 1)
 }
 
-export type PaymentErrorKind = 'belowUsed' | 'pending' | 'notPending' | 'extraNotAvailable' | 'generic'
+export type PaymentErrorKind =
+  | 'belowUsed'
+  | 'pending'
+  | 'notPending'
+  | 'extraNotAvailable'
+  | 'notConfigured'
+  | 'generic'
 
 const errorKinds: Record<string, PaymentErrorKind> = {
   LICENSES_BELOW_USED: 'belowUsed',
   PAYMENT_REQUEST_PENDING: 'pending',
   PAYMENT_REQUEST_NOT_PENDING: 'notPending',
   EXTRA_LICENSES_NOT_AVAILABLE: 'extraNotAvailable',
+  PAYMENT_DETAILS_NOT_CONFIGURED: 'notConfigured',
 }
 
 /** Which message to show when creating or cancelling a request fails. */

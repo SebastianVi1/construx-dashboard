@@ -9,6 +9,7 @@ export const adminMessages = defineMessages({
     owner: 'Owner',
     status: 'Status',
     licenses: 'Licenses used / bought',
+    upcomingLicenses: '{licenses} from {date}',
     trialEnds: 'Trial end',
     paidUntil: 'Paid until',
     pending: 'Pending request',
@@ -34,6 +35,8 @@ export const adminMessages = defineMessages({
     resolveError: {
       notPending: 'This request is no longer pending.',
       lapsed: 'The paid month these Licenses were priced for is over. Reject the request.',
+      belowUsed:
+        'The company now uses more Licenses than this request has. It stays pending: ask the Owner to remove people, or reject it.',
       generic: 'We could not save your change. Try again.',
     },
     dates: 'Dates',
@@ -53,6 +56,7 @@ export const adminMessages = defineMessages({
     owner: 'Propietario',
     status: 'Estado',
     licenses: 'Licencias en uso / contratadas',
+    upcomingLicenses: '{licenses} a partir del {date}',
     trialEnds: 'Fin de la prueba',
     paidUntil: 'Pagado hasta',
     pending: 'Solicitud pendiente',
@@ -78,6 +82,8 @@ export const adminMessages = defineMessages({
     resolveError: {
       notPending: 'Esta solicitud ya no está pendiente.',
       lapsed: 'El mes pagado de estas licencias ya terminó. Rechaza la solicitud.',
+      belowUsed:
+        'La empresa ya usa más licencias que las de esta solicitud. Sigue pendiente: pide a quien es propietario que quite personas, o recházala.',
       generic: 'No pudimos guardar el cambio. Inténtalo de nuevo.',
     },
     dates: 'Fechas',

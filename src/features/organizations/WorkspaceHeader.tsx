@@ -20,13 +20,9 @@ export function WorkspaceHeader({ guideSlotRef }: { guideSlotRef?: (element: HTM
   const t = m.workspace
   const { pathname } = useLocation()
   const section = sectionForPath(pathname)
-  const sectionLabel = !section
-    ? null
-    : section.key === 'account'
-      ? m.profile.title
-      : section.key === 'billing'
-        ? m.billing.title
-        : t[section.key]
+  // Account and billing take their own page's title; the rest are named by the navigation.
+  const sectionLabels = { ...t, account: m.profile.title, billing: m.billing.title }
+  const sectionLabel = section ? sectionLabels[section.key] : null
   const { current } = useOrganizations()
 
   return (

@@ -2,10 +2,12 @@ import { z } from 'zod'
 import { organizationPath } from '../../lib/apiPaths'
 import { deleteJson, getJson, sendJson } from '../../lib/http'
 
+export const paymentRequestTypeSchema = z.enum(['MONTH', 'EXTRA_LICENSES'])
+
 /** A Payment request with where to transfer the money. */
 export const paymentRequestSchema = z.object({
   id: z.string(),
-  type: z.enum(['MONTH', 'EXTRA_LICENSES']),
+  type: paymentRequestTypeSchema,
   licenses: z.number(),
   unitPrice: z.number(),
   amount: z.number(),
@@ -23,7 +25,11 @@ export const subscriptionSchema = z.object({
   trialEndsOn: z.string().nullable(),
   paidUntil: z.string().nullable(),
   daysLeft: z.number().nullable(),
+  /** Those in force today. */
   licenses: z.number(),
+  /** Another number that a month paid ahead brings on `upcomingFrom`; both null otherwise. */
+  upcomingLicenses: z.number().nullable(),
+  upcomingFrom: z.string().nullable(),
   licensesUsed: z.number(),
   pricePerLicense: z.number(),
   pendingRequest: paymentRequestSchema.nullable(),

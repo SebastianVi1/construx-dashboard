@@ -43,6 +43,10 @@ describe('resolveErrorKind', () => {
     expect(resolveErrorKind(new ApiError(500))).toBe('generic')
   })
 
+  it('tells apart a month with fewer Licenses than the company now uses', () => {
+    expect(resolveErrorKind(new ApiError(409, undefined, 'LICENSES_BELOW_USED'))).toBe('belowUsed')
+  })
+
   it('tells apart extra Licenses whose paid month is over', () => {
     expect(resolveErrorKind(new ApiError(409, undefined, 'PAYMENT_REQUEST_LAPSED'))).toBe('lapsed')
   })
@@ -95,6 +99,8 @@ describe('adminCompaniesSchema', () => {
     ownerEmail: 'ana@example.test',
     status: 'READ_ONLY',
     licenses: 0,
+    upcomingLicenses: null,
+    upcomingFrom: null,
     licensesUsed: 1,
     trialEndsOn: null,
     paidUntil: null,

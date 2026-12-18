@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { getJson, sendWithCsrf } from '../../lib/http'
-import { subscriptionSchema } from '../billing/billingApi'
+import { paymentRequestTypeSchema, subscriptionSchema } from '../billing/billingApi'
 
 /** `GET /api/admin/companies`, Platform admins only. Only the Company as a customer: nothing from inside it. */
 export const adminCompaniesSchema = z.object({
@@ -13,13 +13,15 @@ export const adminCompaniesSchema = z.object({
       ownerEmail: z.string(),
       status: subscriptionSchema.shape.status,
       licenses: z.number(),
+      upcomingLicenses: z.number().nullable(),
+      upcomingFrom: z.string().nullable(),
       licensesUsed: z.number(),
       trialEndsOn: z.string().nullable(),
       paidUntil: z.string().nullable(),
       pendingRequest: z
         .object({
           id: z.string(),
-          type: z.enum(['MONTH', 'EXTRA_LICENSES']),
+          type: paymentRequestTypeSchema,
           licenses: z.number(),
           amount: z.number(),
           reference: z.string(),

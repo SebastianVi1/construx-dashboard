@@ -8,7 +8,7 @@ import { useCurrentOrganization } from '../organizations/organizations-context'
 import { usePermissions } from '../permissions'
 import { landingPath } from '../permissions/landing'
 import { getSubscription } from './billingApi'
-import { billingView, formatDay, seesBilling } from './billingRules'
+import { billingView, formatDay, seesBilling, upcomingChange } from './billingRules'
 import { PaymentSection } from './PaymentSection'
 import './billing.css'
 
@@ -25,6 +25,7 @@ function OwnerBilling() {
   const t = m.billing
   const subscription = useRemoteData(`${organization.id}:billing`, () => getSubscription(organization.id))
   const view = subscription.data ? billingView(subscription.data) : null
+  const upcoming = subscription.data ? upcomingChange(subscription.data) : null
 
   useEffect(() => {
     document.title = `${t.title} | Construx`
@@ -52,6 +53,12 @@ function OwnerBilling() {
               {view.daysLeft !== null ? <Fact label={t.daysLeft} value={String(view.daysLeft)} /> : null}
               <Fact label={t.licensesUsed} value={String(subscription.data.licensesUsed)} />
               <Fact label={t.licensesBought} value={String(subscription.data.licenses)} />
+              {upcoming ? (
+                <Fact
+                  label={formatMessage(t.licensesFrom, { date: formatDay(upcoming.from, locale) })}
+                  value={String(upcoming.licenses)}
+                />
+              ) : null}
               <Fact
                 label={t.price}
                 // The transfer is in pesos, so this never follows the currency switcher.
@@ -61,6 +68,9 @@ function OwnerBilling() {
               />
             </dl>
             <p className="billing-help">{t.licenseHelp}</p>
+            {upcoming?.capped ? (
+              <p className="billing-help">{formatMessage(t.upcomingCap, { licenses: String(upcoming.licenses) })}</p>
+            ) : null}
           </section>
           <PaymentSection organizationId={organization.id} subscription={subscription.data} onChange={subscription.reload} />
         </>

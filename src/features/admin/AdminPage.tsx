@@ -112,6 +112,15 @@ function CompanyTable({ companies, onChange }: { companies: AdminCompany[]; onCh
                 <td>{m.billing.statuses[company.status]}</td>
                 <td className="data-mono">
                   {company.licensesUsed} / {company.licenses}
+                  {company.upcomingLicenses !== null ? (
+                    <span className="cell-muted">
+                      {' '}
+                      {formatMessage(t.upcomingLicenses, {
+                        licenses: String(company.upcomingLicenses),
+                        date: day(company.upcomingFrom),
+                      })}
+                    </span>
+                  ) : null}
                 </td>
                 <td>{day(company.trialEndsOn)}</td>
                 <td>{day(company.paidUntil)}</td>
