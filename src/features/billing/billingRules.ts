@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { formatMessage } from '../../i18n/format'
 import { intlLocales, type Locale } from '../../i18n/locale'
 import { ApiError } from '../../lib/http'
-import type { RoleRef } from '../permissions/can'
+import type { MyAccess, RoleRef } from '../permissions/can'
 import type { Subscription } from './billingApi'
 
 export type BillingDate = { kind: 'trialEnds' | 'trialEnded' | 'paidUntil' | 'paidEnded'; on: string }
@@ -28,6 +28,12 @@ export function formatDay(day: string, locale: Locale): string {
 /** Only the Owner sees billing; the server refuses everyone else. */
 export function seesBilling(role: RoleRef | null | undefined): boolean {
   return role?.code === 'OWNER'
+}
+
+/** Who reads the read-only notice: the Owner can pay, everyone else can only be told why nothing saves. */
+export function readOnlyBanner(access: MyAccess | null): 'owner' | 'member' | null {
+  if (access?.subscriptionStatus !== 'READ_ONLY') return null
+  return seesBilling(access.role) ? 'owner' : 'member'
 }
 
 /** The most Licenses the backend takes in one request. */

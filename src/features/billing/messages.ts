@@ -24,6 +24,12 @@ export const billingMessages = defineMessages({
     price: 'Price per License',
     priceValue: '{price} MXN per month, IVA included',
     error: 'We could not load the subscription.',
+    readOnly: {
+      owner: 'This company is read-only until its payment is made. You can see everything, but changes are not saved.',
+      member:
+        'This company is read-only because its subscription is not paid. You can see everything, but changes are not saved. Tell the Owner.',
+      pay: 'Go to Subscription',
+    },
     payment: {
       title: 'Pay one month',
       pendingTitle: 'Payment pending',
@@ -79,6 +85,12 @@ export const billingMessages = defineMessages({
     price: 'Precio por Licencia',
     priceValue: '{price} MXN al mes, IVA incluido',
     error: 'No pudimos cargar la suscripción.',
+    readOnly: {
+      owner: 'Esta empresa está en solo lectura hasta que se pague. Puedes ver todo, pero los cambios no se guardan.',
+      member:
+        'Esta empresa está en solo lectura porque la suscripción no está pagada. Puedes ver todo, pero los cambios no se guardan. Avisa a quien es propietario.',
+      pay: 'Ir a Suscripción',
+    },
     payment: {
       title: 'Pagar un mes',
       pendingTitle: 'Pago pendiente',

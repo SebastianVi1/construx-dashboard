@@ -4,9 +4,11 @@ import {
   formatDay,
   makePaymentRequestSchema,
   paymentErrorKind,
+  readOnlyBanner,
   seesBilling,
   suggestedLicenses,
 } from '../../../features/billing/billingRules'
+import { myAccessSchema } from '../../../features/permissions/can'
 import { ApiError } from '../../../lib/http'
 import { subscriptionSchema, type Subscription } from '../../../features/billing/billingApi'
 
@@ -75,6 +77,27 @@ describe('seesBilling', () => {
     expect(seesBilling({ code: 'OWNER', name: 'Owner' })).toBe(true)
     expect(seesBilling({ code: 'ADMINISTRATOR', name: 'Administrator' })).toBe(false)
     expect(seesBilling(null)).toBe(false)
+  })
+})
+
+describe('read-only banner', () => {
+  const member = { membershipId: 'm-1', role: { code: 'WORKER', name: 'Worker' }, permissions: [] }
+  const owner = { ...member, role: { code: 'OWNER', name: 'Owner' } }
+
+  it('reads the status the current-member response carries', () => {
+    expect(myAccessSchema.parse({ ...member, subscriptionStatus: 'READ_ONLY' }).subscriptionStatus).toBe('READ_ONLY')
+  })
+
+  it('is shown to every member of a read-only company, telling the Owner apart', () => {
+    expect(readOnlyBanner({ ...member, subscriptionStatus: 'READ_ONLY' })).toBe('member')
+    expect(readOnlyBanner({ ...owner, subscriptionStatus: 'READ_ONLY' })).toBe('owner')
+  })
+
+  it('is not shown while the company can make changes, or before access is known', () => {
+    for (const subscriptionStatus of ['TRIAL', 'ACTIVE', 'GRACE'] as const) {
+      expect(readOnlyBanner({ ...owner, subscriptionStatus })).toBeNull()
+    }
+    expect(readOnlyBanner(null)).toBeNull()
   })
 })
 

@@ -178,8 +178,10 @@ function parseRetryAfter(value: unknown): number | undefined {
 
 function errorFromResponse(response: HttpResponse): ApiError {
   const problem = parseProblem(response.data)
+  // Any write in a read-only Company answers 409. It is not a conflict with what a screen was saving, so report it
+  // as 423 Locked: the handlers that explain a 409 ("already a member", "has tasks") must not explain this one.
   return new ApiError(
-    response.status,
+    problem.code === 'SUBSCRIPTION_READ_ONLY' ? 423 : response.status,
     parseRetryAfter(response.headers?.['retry-after']),
     typeof problem.code === 'string' ? problem.code : undefined,
     problem,

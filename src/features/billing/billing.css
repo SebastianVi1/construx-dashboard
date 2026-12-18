@@ -34,3 +34,19 @@
 .billing-facts dd {
   overflow-wrap: anywhere;
 }
+
+/* Lines up with the page below it, which brings its own top spacing. */
+.billing-banner {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--cx-section-gap) var(--cx-page-gutter) 0;
+}
+
+.billing-banner__link {
+  margin-left: 12px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

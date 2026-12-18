@@ -44,6 +44,8 @@ export type RoleRef = z.infer<typeof roleSchema>
 export const myAccessSchema = z.object({
   membershipId: z.string().min(1),
   role: roleSchema,
+  // Optional so an older backend still parses; every member is told when the Company is read-only.
+  subscriptionStatus: z.enum(['TRIAL', 'ACTIVE', 'GRACE', 'READ_ONLY']).optional(),
   permissions: z.array(
     z.object({
       // Unknown actions are kept (a newer backend may add some); scopes are a closed set.
