@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { FilterTabs } from '../../components/filter'
+import { ConfirmDialog } from '../../components/modal'
 import { formatMessage, intlLocales, useLocale } from '../../i18n'
 import type { Goal } from '../goals/goalsApi'
 import {
@@ -11,12 +12,13 @@ import {
   shiftInstant,
   type Edge,
 } from './drag'
-import type { GanttRow, PhaseRow, TaskRow } from './ganttRows'
+import { rowDelay, type GanttRow, type PhaseRow, type TaskRow } from './ganttRows'
 import {
   barPosition,
   buildRange,
   chartWidth,
   coversDay,
+  dayScale,
   endsAfterSite,
   siteWindow,
   ticks,
@@ -53,7 +55,8 @@ type GanttChartProps = {
 
 type Mode = 'move' | Edge
 
-type Drag = { row: GanttRow; mode: Mode; originX: number; days: number; moved: boolean; pending: boolean }
+/** `pending`: released, waiting for the confirmation and then the save. */
+type Drag = { row: GanttRow; mode: Mode; originX: number; days: number; moved: boolean; pending: boolean; saving?: boolean }
 
 /** Pointer travel below this is a click, not a drag. */
 const CLICK_SLOP_PX = 4
@@ -137,6 +140,7 @@ export function GanttChart({
   const dayFormat = new Intl.DateTimeFormat(intl, { month: 'short', day: 'numeric', year: 'numeric' })
   const dayText = (instant: string) => dayFormat.format(new Date(instant))
   const canDragAny = rows.some((row) => row.canDrag)
+  const canEditAny = rows.some((row) => row.kind === 'phase' && canOpen(row))
 
   function pointerDown(event: PointerEvent<HTMLElement>, row: GanttRow) {
     if (!row.canDrag || event.button !== 0 || drag?.pending) return
@@ -153,27 +157,70 @@ export function GanttChart({
     setDrag({ ...drag, moved, days: clampedDays(drag.row, drag.mode, pxToDays(dx, zoom)) })
   }
 
-  async function pointerUp() {
+  function pointerUp() {
     if (!drag || drag.pending) return
     if (!drag.moved) {
       setDrag(null)
       return
     }
     clicks.current.dragged()
-    if (drag.days === 0) {
-      setDrag(null)
-      return
-    }
-    setDrag({ ...drag, pending: true })
-    const dates = previewDates(drag.row, drag)
-    const row = drag.row
+    setDrag(drag.days === 0 ? null : { ...drag, pending: true })
+  }
+
+  async function save(released: Drag) {
+    const dates = previewDates(released.row, released)
+    const row = released.row
+    setDrag({ ...released, saving: true })
     try {
       if (row.kind === 'task') await onReschedule({ kind: 'task', row, ...dates })
-      else if (drag.mode === 'move') await onReschedule({ kind: 'shift', row, days: drag.days })
+      else if (released.mode === 'move') await onReschedule({ kind: 'shift', row, days: released.days })
       else await onReschedule({ kind: 'phase', row, ...dates })
     } finally {
       setDrag(null)
     }
+  }
+
+  function delayText(days: number): string {
+    return formatMessage(days === 1 ? t.delayOne : t.delayMany, { days: String(days) })
+  }
+
+  function confirmation(released: Drag) {
+    const { row, mode, days } = released
+    const dates = previewDates(row, released)
+    const range = (value: Dated) => `${dayText(value.startAt)} – ${dayText(value.dueAt)}`
+    const change = formatMessage(Math.abs(days) === 1 ? t.changeOne : t.changeMany, {
+      days: `${days > 0 ? '+' : ''}${days}`,
+    })
+    return (
+      <ConfirmDialog
+        title={t.confirm.title}
+        body={formatMessage(t.confirm.body, { name: row.label })}
+        confirmLabel={t.confirm.accept}
+        pendingLabel={t.confirm.pending}
+        cancelLabel={t.confirm.cancel}
+        confirmTone="primary"
+        error={null}
+        onConfirm={() => save(released)}
+        // Once confirmed the save cannot be taken back, so closing no longer snaps the bar.
+        onClose={() => setDrag((current) => (current?.saving ? current : null))}
+      >
+        <dl className="gantt-change">
+          <dt>{t.confirm.before}</dt>
+          <dd className="data-mono">{range(row)}</dd>
+          <dt>{t.confirm.after}</dt>
+          <dd className="data-mono">{range(dates)}</dd>
+          <dt>{t.confirm.change}</dt>
+          <dd>{change}</dd>
+        </dl>
+        {row.kind === 'phase' && mode === 'move' && row.tasks.length > 0 ? (
+          <p>
+            {formatMessage(row.tasks.length === 1 ? t.confirm.movesOne : t.confirm.movesMany, {
+              count: String(row.tasks.length),
+            })}
+          </p>
+        ) : null}
+      </ConfirmDialog>
+    )
   }
 
   /**
@@ -203,7 +250,9 @@ export function GanttChart({
   function bar(row: GanttRow) {
     const dates = previewDates(row, drag)
     const position = barPosition(dates.startAt, dates.dueAt, range, zoom)
-    const label =
+    const delay = rowDelay(row, dates.dueAt, today)
+    const late = delay > 0 ? delayText(delay) : null
+    const name =
       row.kind === 'phase'
         ? formatMessage(t.phaseBar, { name: row.label, start: dayText(dates.startAt), due: dayText(dates.dueAt) })
         : formatMessage(t.taskBar, {
@@ -212,6 +261,19 @@ export function GanttChart({
             start: dayText(dates.startAt),
             due: dayText(dates.dueAt),
           })
+    const label = late ? `${name}, ${late}` : name
+    const done = row.kind === 'task' ? row.status === 'DONE' : row.goal.completed
+    const delayBar = late ? (
+      <span
+        className="gantt__delay"
+        data-done={done ? 'true' : undefined}
+        style={{ left: position.left + position.width, width: delay * dayScale[zoom] }}
+        title={label}
+        aria-hidden="true"
+      >
+        <span className="gantt__delay-days data-mono">{late}</span>
+      </span>
+    ) : null
     const active = drag?.row.id === row.id
     const color = row.kind === 'phase' ? row.goal.color : row.task.color
     const style = { left: position.left, width: position.width, '--bar-color': color ?? undefined } as CSSProperties
@@ -248,27 +310,33 @@ export function GanttChart({
     )
     if (!row.canDrag && !canOpen(row)) {
       return (
-        <span className="gantt__bar" style={style} {...data} tabIndex={0} role="img" aria-label={label} title={label}>
-          {content}
-        </span>
+        <>
+          {delayBar}
+          <span className="gantt__bar" style={style} {...data} tabIndex={0} role="img" aria-label={label} title={label}>
+            {content}
+          </span>
+        </>
       )
     }
     return (
-      <button
-        type="button"
-        className="gantt__bar"
-        style={style}
-        {...data}
-        aria-label={label}
-        title={label}
-        onPointerDown={(event) => pointerDown(event, row)}
-        onPointerMove={pointerMove}
-        onPointerUp={pointerUp}
-        onPointerCancel={() => setDrag(null)}
-        onClick={(event) => click(row, event.detail)}
-      >
-        {content}
-      </button>
+      <>
+        {delayBar}
+        <button
+          type="button"
+          className="gantt__bar"
+          style={style}
+          {...data}
+          aria-label={label}
+          title={label}
+          onPointerDown={(event) => pointerDown(event, row)}
+          onPointerMove={pointerMove}
+          onPointerUp={pointerUp}
+          onPointerCancel={() => setDrag(null)}
+          onClick={(event) => click(row, event.detail)}
+        >
+          {content}
+        </button>
+      </>
     )
   }
 
@@ -307,11 +375,15 @@ export function GanttChart({
           </li>
         ) : null}
         <li>
+          <span className="gantt__swatch" data-kind="delay" aria-hidden="true" />
+          {t.delay}
+        </li>
+        <li>
           <span className="gantt__swatch" data-kind="today" aria-hidden="true" />
           {t.today}
         </li>
       </ul>
-      <p className="gantt__hint">{canDragAny ? `${t.manageHint} ${t.colorHint}` : t.viewHint}</p>
+      <p className="gantt__hint">{canDragAny ? `${t.manageHint} ${t.colorHint}` : canEditAny ? `${t.editHint} ${t.colorHint}` : t.viewHint}</p>
 
       <div className="gantt__scroll" ref={scroll}>
         <div className="gantt__sheet" style={sheetStyle}>
@@ -390,6 +462,7 @@ export function GanttChart({
           </div>
         </div>
       </div>
+      {drag?.pending ? confirmation(drag) : null}
     </div>
   )
 }

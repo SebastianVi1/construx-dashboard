@@ -1,3 +1,4 @@
+import { daysLate } from '../goals/dueAt'
 import type { Goal } from '../goals/goalsApi'
 import { buildTaskTree, visibleNodes } from '../tasks/taskTree'
 import type { Task, TaskStatus } from '../tasks/tasksApi'
@@ -32,7 +33,26 @@ export type TaskRow = {
 
 export type GanttRow = PhaseRow | TaskRow
 
-export type RowPermissions = { canManageGoal: boolean; canManageTask: boolean }
+/** `canDrag`: the viewer may change dates by dragging; the manage flags still apply on top. */
+export type RowPermissions = { canDrag: boolean; canManageGoal: boolean; canManageTask: boolean }
+
+/** Only these roles reschedule from the chart; the edit dialogs follow permissions as usual. */
+export function mayDragBars(roleCode: string | undefined): boolean {
+  return roleCode === 'OWNER' || roleCode === 'ADMINISTRATOR'
+}
+
+/**
+ * Days a row ran past `dueAt`: up to the day it was completed, or up to today while open. A completed phase ends with
+ * its last completed task; with no completion date known, it shows no delay.
+ */
+export function rowDelay(row: GanttRow, dueAt: string, today: Date): number {
+  const done = row.kind === 'task' ? row.status === 'DONE' : row.goal.completed
+  if (!done) return daysLate(dueAt, today)
+  const completed = (row.kind === 'task' ? [row.task] : row.tasks).flatMap((task) =>
+    task.completedAt ? [Date.parse(task.completedAt)] : [],
+  )
+  return completed.length === 0 ? 0 : daysLate(dueAt, new Date(Math.max(...completed)))
+}
 
 const byDates = (a: { startAt: string; dueAt: string }, b: { startAt: string; dueAt: string }) =>
   Date.parse(a.startAt) - Date.parse(b.startAt) || Date.parse(a.dueAt) - Date.parse(b.dueAt)
@@ -49,7 +69,7 @@ export function buildRows(goals: Goal[], tasksByGoal: Record<string, Task[] | un
       dueAt: goal.dueAt,
       goal,
       tasks,
-      canDrag: can.canManageGoal,
+      canDrag: can.canDrag && can.canManageGoal,
     }
     const nodes = visibleNodes(buildTaskTree(tasks), new Set())
     return [
@@ -66,7 +86,7 @@ export function buildRows(goals: Goal[], tasksByGoal: Record<string, Task[] | un
           task,
           depth,
           hasChildren: children.length > 0,
-          canDrag: can.canManageTask && children.length === 0,
+          canDrag: can.canDrag && can.canManageTask && children.length === 0,
         }),
       ),
     ]

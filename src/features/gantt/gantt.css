@@ -112,6 +112,51 @@
   background: color-mix(in oklab, var(--gantt-bar) 6%, transparent);
 }
 
+/* Delay: red stripes, so it reads apart from a bar the user painted red. */
+.gantt__delay,
+.gantt__swatch[data-kind='delay'] {
+  border: 1px solid var(--cx-danger);
+  background: repeating-linear-gradient(-45deg, var(--cx-danger) 0 3px, var(--cx-danger-subtle) 3px 7px);
+}
+
+.gantt__delay {
+  position: absolute;
+  top: 50%;
+  box-sizing: border-box;
+  height: 12px;
+  transform: translateY(-50%);
+}
+
+.gantt__delay[data-done='true'] {
+  opacity: 0.5;
+}
+
+.gantt__delay-days {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 8px);
+  transform: translateY(-50%);
+  color: var(--cx-danger);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.gantt-change {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  margin: 0;
+}
+
+.gantt-change dt {
+  color: var(--cx-muted);
+}
+
+.gantt-change dd {
+  margin: 0;
+}
+
 .gantt__swatch[data-kind='today'] {
   width: 0;
   height: 16px;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { dueText, instantToLocalInput, isOverdue, localInputToInstant } from '../../../features/goals/dueAt'
+import { daysLate, dueText, instantToLocalInput, isOverdue, localInputToInstant } from '../../../features/goals/dueAt'
 
 describe('due date', () => {
   it('turns a local date input into the instant at midnight of that day', () => {
@@ -25,9 +25,11 @@ describe('due date', () => {
     expect(dueText('2026-12-15T23:59:00Z', 'es', 'UTC')).toContain('15 dic 2026')
   })
 
-  it('is overdue only when the due instant has passed', () => {
-    const now = new Date('2026-12-16T00:00:00Z')
-    expect(isOverdue('2026-12-15T23:59:00Z', now)).toBe(true)
-    expect(isOverdue('2026-12-16T00:01:00Z', now)).toBe(false)
+  it('is overdue from the day after the due day', () => {
+    const due = new Date(2026, 11, 15).toISOString()
+    expect(isOverdue(due, new Date(2026, 11, 15, 23, 59))).toBe(false)
+    expect(isOverdue(due, new Date(2026, 11, 16))).toBe(true)
+    expect(daysLate(due, new Date(2026, 11, 20, 12))).toBe(5)
+    expect(daysLate(due, new Date(2026, 11, 1))).toBe(0)
   })
 })

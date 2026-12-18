@@ -8,7 +8,7 @@ import { BackLink, Notice } from '../../components/page'
 import { formatMessage, useLocale } from '../../i18n'
 import { shiftInstant } from '../gantt/drag'
 import { GanttChart, type Reschedule } from '../gantt/GanttChart'
-import { buildRows, type GanttRow } from '../gantt/ganttRows'
+import { buildRows, mayDragBars, type GanttRow } from '../gantt/ganttRows'
 import { GuideHelpButton } from '../guide'
 import { useCurrentOrganization } from '../organizations/organizations-context'
 import { usePermissions } from '../permissions'
@@ -145,7 +145,7 @@ export function PhaseSchedule({ organizationId, site, people, onSite, savedTask 
   const location = useLocation()
   const { messages: m } = useLocale()
   const t = m.gantt
-  const { can } = usePermissions()
+  const { access, can } = usePermissions()
   const siteId = site.id
   const canManageGoal = can('MANAGE_GOAL', siteId, { onSite })
   const canManageTask = can('MANAGE_ACTIVITY', siteId, { onSite })
@@ -268,7 +268,7 @@ export function PhaseSchedule({ organizationId, site, people, onSite, savedTask 
         ) : null}
         {canViewTasks && !tasks.data && tasks.status === 'loading' ? <p className="gantt__notice">{t.tasksLoading}</p> : null}
         <GanttChart
-          rows={buildRows(goals.data, tasks.data ?? {}, { canManageGoal, canManageTask })}
+          rows={buildRows(goals.data, tasks.data ?? {}, { canDrag: mayDragBars(access?.role.code), canManageGoal, canManageTask })}
           site={site}
           today={today}
           canAddTask={canAddTask && people.data !== undefined}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import type { Goal } from '../../../features/goals/goalsApi'
 import type { Task } from '../../../features/tasks/tasksApi'
-import { buildRows } from '../../../features/gantt/ganttRows'
+import { buildRows, mayDragBars, rowDelay } from '../../../features/gantt/ganttRows'
 
 function goal(id: string, startAt: string, dueAt: string): Goal {
   return { id, projectId: 'p-1', name: `Phase ${id}`, startAt, dueAt, activityCount: 0, doneCount: 0, completed: false, allocatedBudget: null, allocatedToActivities: null, unallocated: null, spent: null, remaining: null }
@@ -29,7 +29,7 @@ function task(id: string, goalId: string, startAt: string, dueAt: string, status
   }
 }
 
-const both = { canManageGoal: true, canManageTask: true }
+const both = { canDrag: true, canManageGoal: true, canManageTask: true }
 
 describe('buildRows', () => {
   it('orders phases by start then due, each followed by its tasks in tree order (position, then due date)', () => {
@@ -82,14 +82,20 @@ describe('buildRows', () => {
     const phase = goal('g', '2027-01-01T00:00:00Z', '2027-01-20T00:00:00Z')
     const tasks = { g: [task('t', 'g', '2027-01-02T00:00:00Z', '2027-01-03T00:00:00Z')] }
 
-    expect(buildRows([phase], tasks, { canManageGoal: false, canManageTask: true }).map((row) => row.canDrag)).toEqual([
+    expect(buildRows([phase], tasks, { canDrag: true, canManageGoal: false, canManageTask: true }).map((row) => row.canDrag)).toEqual([
       false,
       true,
     ])
-    expect(buildRows([phase], tasks, { canManageGoal: true, canManageTask: false }).map((row) => row.canDrag)).toEqual([
+    expect(buildRows([phase], tasks, { canDrag: true, canManageGoal: true, canManageTask: false }).map((row) => row.canDrag)).toEqual([
       true,
       false,
     ])
+  })
+
+  it('lets no one drag without the drag right, whatever they manage', () => {
+    const phase = goal('g', '2027-01-01T00:00:00Z', '2027-01-20T00:00:00Z')
+    const tasks = { g: [task('t', 'g', '2027-01-02T00:00:00Z', '2027-01-03T00:00:00Z')] }
+    expect(buildRows([phase], tasks, { ...both, canDrag: false }).map((row) => row.canDrag)).toEqual([false, false])
   })
 
   it('shows a phase whose tasks are not loaded or not visible with no task rows', () => {
@@ -97,5 +103,39 @@ describe('buildRows', () => {
     const rows = buildRows([phase], {}, both)
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ kind: 'phase', tasks: [] })
+  })
+})
+
+describe('mayDragBars', () => {
+  it('allows only the Owner and the Administrator', () => {
+    expect(['OWNER', 'ADMINISTRATOR', 'RESIDENT', 'SITE_MANAGER', undefined].map(mayDragBars)).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+    ])
+  })
+})
+
+describe('rowDelay', () => {
+  const day = (n: number) => new Date(2027, 0, n).toISOString()
+  const today = new Date(2027, 0, 20)
+  const open = task('open', 'g', day(1), day(10))
+  const done = { ...task('done', 'g', day(1), day(10), 'DONE'), completedAt: day(13) }
+
+  it('counts an open row up to today and a finished one up to its completion', () => {
+    const [phase, first, second] = buildRows([goal('g', day(1), day(12))], { g: [open, done] }, both)
+    expect(rowDelay(phase, phase.dueAt, today)).toBe(8)
+    expect(rowDelay(first, day(10), today)).toBe(3)
+    expect(rowDelay(second, day(10), today)).toBe(10)
+  })
+
+  it('ends a completed phase with its last completed task, and shows nothing without one', () => {
+    const completed = { ...goal('g', day(1), day(12)), completed: true }
+    const [withTasks] = buildRows([completed], { g: [done] }, both)
+    const [without] = buildRows([completed], {}, both)
+    expect(rowDelay(withTasks, day(12), today)).toBe(1)
+    expect(rowDelay(without, day(12), today)).toBe(0)
   })
 })
