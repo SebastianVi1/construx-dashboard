@@ -9,6 +9,7 @@ import { NotFoundPage } from '../auth/NotFoundPage'
 import { formatDay } from '../billing/billingRules'
 import { listCompanies, type AdminCompany } from './adminApi'
 import { seesAdmin } from './adminRules'
+import { ChangeDates, ResolveRequest } from './CompanyActions'
 import './admin.css'
 
 /** `/admin`: the Platform admin's customers. For anyone else the page does not exist. */
@@ -44,7 +45,19 @@ function Companies() {
           {t.error}
         </Notice>
       ) : companies.data ? (
-        <CompanyTable companies={companies.data} />
+        <>
+          <dl className="admin-totals">
+            <div>
+              <dt>{t.payingCompanies}</dt>
+              <dd className="data-mono">{companies.data.payingCompanies}</dd>
+            </div>
+            <div>
+              <dt>{t.monthlyIncome}</dt>
+              <dd className="data-mono">{`${formatMoney(companies.data.monthlyIncome, 'MXN', null)} MXN`}</dd>
+            </div>
+          </dl>
+          <CompanyTable companies={companies.data.companies} onChange={companies.reload} />
+        </>
       ) : (
         <SkeletonList />
       )}
@@ -52,7 +65,7 @@ function Companies() {
   )
 }
 
-function CompanyTable({ companies }: { companies: AdminCompany[] }) {
+function CompanyTable({ companies, onChange }: { companies: AdminCompany[]; onChange: () => void }) {
   const { messages: m, locale } = useLocale()
   const t = m.admin
   if (companies.length === 0) return <p className="admin-empty">{t.empty}</p>
@@ -71,50 +84,59 @@ function CompanyTable({ companies }: { companies: AdminCompany[] }) {
             <th scope="col">{t.trialEnds}</th>
             <th scope="col">{t.paidUntil}</th>
             <th scope="col">{t.pending}</th>
+            <th scope="col">{t.dates}</th>
           </tr>
         </thead>
         <tbody>
-          {companies.map((company) => (
-            <tr key={company.id}>
-              <td>
-                {company.name} {company.deleted ? <span className="badge">{t.deleted}</span> : null}
-              </td>
-              <td>
-                <span className="admin-stack">
-                  {company.ownerName ? <span>{company.ownerName}</span> : null}
-                  <span className="cell-muted">{company.ownerEmail}</span>
-                </span>
-              </td>
-              <td>{m.billing.statuses[company.status]}</td>
-              <td className="data-mono">
-                {company.licensesUsed} / {company.licenses}
-              </td>
-              <td>{day(company.trialEndsOn)}</td>
-              <td>{day(company.paidUntil)}</td>
-              <td>
-                {company.pendingRequest ? (
+          {companies.map((company) => {
+            const request = company.pendingRequest
+            const summary = request
+              ? formatMessage(t.request, {
+                  type: t.types[request.type],
+                  licenses: String(request.licenses),
+                  // The transfer is in pesos, so this never follows the currency switcher.
+                  amount: formatMoney(request.amount, 'MXN', null),
+                })
+              : ''
+            return (
+              <tr key={company.id}>
+                <td>
+                  {company.name} {company.deleted ? <span className="badge">{t.deleted}</span> : null}
+                </td>
+                <td>
                   <span className="admin-stack">
-                    <span>
-                      {formatMessage(t.request, {
-                        type: t.types[company.pendingRequest.type],
-                        licenses: String(company.pendingRequest.licenses),
-                        // The transfer is in pesos, so this never follows the currency switcher.
-                        amount: formatMoney(company.pendingRequest.amount, 'MXN', null),
-                      })}
-                    </span>
-                    <span className="cell-muted">
-                      {formatMessage(t.requestDetail, {
-                        reference: company.pendingRequest.reference,
-                        date: moment.format(new Date(company.pendingRequest.requestedAt)),
-                      })}
-                    </span>
+                    {company.ownerName ? <span>{company.ownerName}</span> : null}
+                    <span className="cell-muted">{company.ownerEmail}</span>
                   </span>
-                ) : (
-                  <span className="cell-muted">{t.none}</span>
-                )}
-              </td>
-            </tr>
-          ))}
+                </td>
+                <td>{m.billing.statuses[company.status]}</td>
+                <td className="data-mono">
+                  {company.licensesUsed} / {company.licenses}
+                </td>
+                <td>{day(company.trialEndsOn)}</td>
+                <td>{day(company.paidUntil)}</td>
+                <td>
+                  {request ? (
+                    <span className="admin-stack">
+                      <span>{summary}</span>
+                      <span className="cell-muted">
+                        {formatMessage(t.requestDetail, {
+                          reference: request.reference,
+                          date: moment.format(new Date(request.requestedAt)),
+                        })}
+                      </span>
+                      <ResolveRequest company={company} request={request} summary={summary} onChange={onChange} />
+                    </span>
+                  ) : (
+                    <span className="cell-muted">{t.none}</span>
+                  )}
+                </td>
+                <td>
+                  <ChangeDates company={company} onChange={onChange} />
+                </td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
     </div>

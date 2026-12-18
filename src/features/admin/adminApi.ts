@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { getJson } from '../../lib/http'
+import { getJson, sendWithCsrf } from '../../lib/http'
 import { subscriptionSchema } from '../billing/billingApi'
 
 /** `GET /api/admin/companies`, Platform admins only. Only the Company as a customer: nothing from inside it. */
@@ -18,6 +18,7 @@ export const adminCompaniesSchema = z.object({
       paidUntil: z.string().nullable(),
       pendingRequest: z
         .object({
+          id: z.string(),
           type: z.enum(['MONTH', 'EXTRA_LICENSES']),
           licenses: z.number(),
           amount: z.number(),
@@ -27,10 +28,29 @@ export const adminCompaniesSchema = z.object({
         .nullable(),
     }),
   ),
+  payingCompanies: z.number(),
+  /** MXN, IVA included. */
+  monthlyIncome: z.number(),
 })
 
-export type AdminCompany = z.infer<typeof adminCompaniesSchema>['companies'][number]
+export type AdminOverview = z.infer<typeof adminCompaniesSchema>
+export type AdminCompany = AdminOverview['companies'][number]
 
-export async function listCompanies(): Promise<AdminCompany[]> {
-  return (await getJson('/admin/companies', adminCompaniesSchema)).companies
+export function listCompanies(): Promise<AdminOverview> {
+  return getJson('/admin/companies', adminCompaniesSchema)
+}
+
+async function resolve(requestId: string, outcome: 'confirm' | 'reject'): Promise<void> {
+  await sendWithCsrf('post', `/admin/payment-requests/${encodeURIComponent(requestId)}/${outcome}`, undefined, 204)
+}
+
+/** The transfer arrived: the Company gets its month. */
+export const confirmPayment = (requestId: string) => resolve(requestId, 'confirm')
+
+export const rejectPayment = (requestId: string) => resolve(requestId, 'reject')
+
+export type DateChange = { trialEndsOn?: string; paidUntil?: string }
+
+export async function changeDates(organizationId: string, change: DateChange): Promise<void> {
+  await sendWithCsrf('patch', `/admin/companies/${encodeURIComponent(organizationId)}`, change, 204)
 }
