@@ -9,8 +9,9 @@ import { BudgetAmountDialog } from '../finance/BudgetAmountDialog'
 import type { Goal } from '../goals/goalsApi'
 import { usePermissions } from '../permissions'
 import { budgetErrorText, taskConceptActions, taskConceptErrorKind, taskConceptErrorText } from './taskConceptRules'
-import { editTaskPath, newTaskPath, type SavedTask } from './taskFormRoute'
-import { TaskDue, TaskMoveButtons, TaskStatusBadge, TaskTeamSummary } from './TaskBits'
+import { editTaskPath, newTaskPath, savedTaskText, type SavedTask } from './taskFormRoute'
+import { canBuildFromConcepts, conceptSelectionPath } from '../conceptSelection/conceptSelectionRules'
+import { AwaitingPriceBadge, TaskDue, TaskMoveButtons, TaskStatusBadge, TaskTeamSummary } from './TaskBits'
 import { groupByStatus, taskActions, taskDetailPath, type TaskActions } from './taskRules'
 import {
   buildTaskTree,
@@ -86,7 +87,7 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, onSite, onCha
   const [view, setView] = useState<View>(defaultView)
   const [dialog, setDialog] = useState<Dialog>(null)
   const [notice, setNotice] = useState<string | null>(() =>
-    savedTask ? (savedTask.created ? formatMessage(t.created, { name: savedTask.name }) : t.saved) : null,
+    savedTask ? savedTaskText(savedTask, m) : null,
   )
   const [treeError, setTreeError] = useState<string | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
@@ -100,6 +101,7 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, onSite, onCha
   const canViewBudget = can('VIEW_BUDGET')
   const canManageBudget = can('MANAGE_BUDGET')
   const canViewPrices = can('VIEW_PRICES')
+  const canBuild = canBuildFromConcepts(access, siteId, onSite)
 
   /** A change to one task can move its parents' dates, budget and status, so the whole tree is read again. */
   function refresh() {
@@ -315,13 +317,22 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, onSite, onCha
     )
   }
 
-  /** With VIEW_PRICES, a task with a concept shows its code or "Hand-made"; the summary is null otherwise. */
+  /**
+   * With VIEW_PRICES, a task with a concept shows its code or "Hand-made"; the summary is null otherwise. "Awaiting
+   * price" shows for every caller: it reveals no figure.
+   */
   function conceptTag(task: Task) {
-    if (!canViewPrices || task.concept === null) return null
+    const code =
+      canViewPrices && task.concept !== null ? (
+        <span className="badge task-concept__tag" data-tone="accent" title={task.concept.description}>
+          {task.concept.catalogConceptCode ?? t.concept.handMade}
+        </span>
+      ) : null
     return (
-      <span className="badge task-concept__tag" data-tone="accent" title={task.concept.description}>
-        {task.concept.catalogConceptCode ?? t.concept.handMade}
-      </span>
+      <>
+        {code}
+        {task.conceptAwaitingPrice ? <AwaitingPriceBadge label={m.selection.awaitingPriceTag} /> : null}
+      </>
     )
   }
 
@@ -339,6 +350,16 @@ export function PhaseTasks({ organizationId, siteId, goal, filter, onSite, onCha
             onClick={() => navigate(newTaskPath(siteId, goal.id, { returnTo: here }))}
           >
             {t.add}
+          </button>
+        ) : null}
+        {canBuild ? (
+          <button
+            type="button"
+            className="button button--small"
+            aria-label={formatMessage(m.selection.buttonLabel, { phase: goal.name })}
+            onClick={() => navigate(conceptSelectionPath(siteId, goal.id, here))}
+          >
+            {m.selection.button}
           </button>
         ) : null}
         <div className="filter-tabs" role="group" aria-label={t.view.label}>

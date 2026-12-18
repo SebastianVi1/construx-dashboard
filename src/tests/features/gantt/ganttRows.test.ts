@@ -25,6 +25,7 @@ function task(id: string, goalId: string, startAt: string, dueAt: string, status
     hasChildren: false,
     hasConcept: false,
     concept: null,
+    conceptAwaitingPrice: false,
   }
 }
 

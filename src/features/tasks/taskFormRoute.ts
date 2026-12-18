@@ -1,3 +1,4 @@
+import { formatMessage, type Messages } from '../../i18n'
 import type { Task } from './tasksApi'
 
 /**
@@ -49,8 +50,21 @@ export function fallbackReturn(siteId: string, goalId: string, taskId?: string):
   return taskId ? `${phasePath(siteId, goalId)}/tasks/${part(taskId)}` : phasePath(siteId, goalId)
 }
 
-/** The notice the task page leaves in the navigation state for the screen it returns to. */
-export type SavedTask = { name: string; created: boolean }
+/** Tasks a Concept selection created, announced by the Partida page it returns to. */
+export type SavedSelectionNotice = { taskCount: number; subpartidaCount: number }
+
+/**
+ * The notice the task page (or the Concept selection page, with `selection`) leaves in the navigation state for the
+ * screen it returns to.
+ */
+export type SavedTask = { name: string; created: boolean; selection?: SavedSelectionNotice }
+
+function selectionOf(value: unknown): SavedSelectionNotice | null {
+  if (typeof value !== 'object' || value === null) return null
+  if (!('taskCount' in value) || !('subpartidaCount' in value)) return null
+  const { taskCount, subpartidaCount } = value
+  return typeof taskCount === 'number' && typeof subpartidaCount === 'number' ? { taskCount, subpartidaCount } : null
+}
 
 /** The `savedTask` notice of a navigation state, or null when the state holds none. */
 export function savedTaskOf(state: unknown): SavedTask | null {
@@ -59,5 +73,18 @@ export function savedTaskOf(state: unknown): SavedTask | null {
   if (typeof saved !== 'object' || saved === null) return null
   if (!('name' in saved) || !('created' in saved)) return null
   const { name, created } = saved
-  return typeof name === 'string' && typeof created === 'boolean' ? { name, created } : null
+  if (typeof name !== 'string' || typeof created !== 'boolean') return null
+  const selection = 'selection' in saved ? selectionOf(saved.selection) : null
+  return selection ? { name, created, selection } : { name, created }
+}
+
+/** The words of a saved notice: tasks added by a selection, a task added, or a task saved. */
+export function savedTaskText(saved: SavedTask, messages: Messages): string {
+  if (saved.selection) {
+    return formatMessage(messages.selection.created, {
+      count: saved.selection.taskCount,
+      subpartidas: saved.selection.subpartidaCount,
+    })
+  }
+  return saved.created ? formatMessage(messages.tasks.created, { name: saved.name }) : messages.tasks.saved
 }

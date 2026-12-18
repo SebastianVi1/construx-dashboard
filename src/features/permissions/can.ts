@@ -11,6 +11,7 @@ export const permissionActions = [
   'VIEW_ACTIVITY',
   'MANAGE_ACTIVITY',
   'ASSIGN_ACTIVITY',
+  'BUILD_FROM_CONCEPTS',
   'VIEW_PRICES',
   'MANAGE_PRICES',
   'VIEW_BUDGET',

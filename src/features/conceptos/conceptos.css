@@ -547,3 +547,134 @@
     transition: none;
   }
 }
+
+/* Company concepts: the "Mine" mark beside a code, and the delete action of their rows. */
+.concept-mine {
+  margin-inline-start: 6px;
+  vertical-align: middle;
+}
+
+.conceptos-delete {
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--cx-radius-sm);
+  background: transparent;
+  color: var(--cx-danger);
+  font: 500 13px/18px var(--cx-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.conceptos-delete:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (pointer: coarse) {
+  .conceptos-delete {
+    min-height: 44px;
+  }
+}
+
+/* Concept import: three steps in one column, then the report table. */
+.concept-import__step {
+  display: grid;
+  gap: 16px;
+}
+
+.concept-import__step h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font: 600 20px/28px var(--cx-font-display);
+  letter-spacing: -0.02em;
+}
+
+/* The step number: the steps are a real sequence. */
+.concept-import__number {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--cx-border-strong);
+  border-radius: var(--cx-radius-sm);
+  color: var(--cx-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.concept-import__file {
+  max-width: 100%;
+  min-height: 46px;
+  padding: 8px 0;
+  font: inherit;
+  color: var(--cx-ink);
+}
+
+.concept-import__modes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.concept-import__mode {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 44rem;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--cx-border);
+  border-radius: var(--cx-radius-md);
+  background: var(--cx-surface);
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.concept-import__mode[data-checked='true'] {
+  border-color: var(--cx-accent);
+  background: var(--cx-accent-subtle);
+}
+
+.concept-import__mode input {
+  margin: 0;
+  accent-color: var(--cx-accent);
+}
+
+.concept-import__modes:disabled .concept-import__mode {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.concept-import__counts {
+  margin: 0;
+  font-weight: 500;
+}
+
+.concept-import__report {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.concept-import__table tr[data-outcome='REJECTED'] td {
+  background: color-mix(in srgb, var(--cx-danger-subtle) 45%, transparent);
+}
+
+.concept-import__reasons {
+  margin: 0;
+  padding-inline-start: 16px;
+  color: var(--cx-danger);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .concept-import__mode {
+    transition: none;
+  }
+}

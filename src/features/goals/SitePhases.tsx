@@ -11,7 +11,7 @@ import { ProgressMeter } from '../sites/SiteBits'
 import { siteProgress } from '../sites/siteHelpers'
 import type { SiteAccess } from '../sites/sitesApi'
 import { PhaseTasks } from '../tasks/PhaseTasks'
-import type { SavedTask } from '../tasks/taskFormRoute'
+import { savedTaskText, type SavedTask } from '../tasks/taskFormRoute'
 import { taskStatuses, type TaskFilter, type TaskStatus } from '../tasks/tasksApi'
 import { dueText, isOverdue } from './dueAt'
 import { deleteGoal, goalErrorKind, listGoals, setGoalBudget, type Goal } from './goalsApi'
@@ -62,7 +62,7 @@ export function SitePhases({ organizationId, siteId, people, onSite, onProgressC
   const [dialog, setDialog] = useState<Dialog>(null)
   // The task page came back here with the task it saved: announce it once.
   const [notice, setNotice] = useState<string | null>(() =>
-    savedTask ? (savedTask.created ? formatMessage(m.tasks.created, { name: savedTask.name }) : m.tasks.saved) : null,
+    savedTask ? savedTaskText(savedTask, m) : null,
   )
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [status, setStatus] = useState<TaskStatus | ''>('')

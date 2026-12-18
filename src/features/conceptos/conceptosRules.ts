@@ -1,6 +1,6 @@
 import { formatMessage, type Messages } from '../../i18n'
 import { ApiError } from '../../lib/http'
-import type { PermissionAction } from '../permissions'
+import { canPerform, type MyAccess, type PermissionAction } from '../permissions/can'
 import type { ConceptPriceChange, PriceMode, PriceSource } from './conceptosApi'
 
 /** The analysis allows at most this many lines per concept (contract §3.4); the server sends the real `limit`. */
@@ -56,6 +56,15 @@ export function manualPriceValue(raw: string): number | null {
 export function conceptosAccess(can: (action: PermissionAction) => boolean): { view: boolean; edit: boolean } {
   const view = can('VIEW_PRICES')
   return { view, edit: view && can('MANAGE_PRICES') }
+}
+
+/**
+ * Who may search the concept list and its Groups (company-concepts.md §4.1): VIEW_PRICES company-wide, or
+ * BUILD_FROM_CONCEPTS at any scope, since the company's list is not Site data.
+ */
+export function conceptSearchAllowed(access: MyAccess | null): boolean {
+  if (canPerform(access, 'VIEW_PRICES')) return true
+  return access?.permissions.some((permission) => permission.action === 'BUILD_FROM_CONCEPTS') ?? false
 }
 
 /** A Group is shown by its code, "Group 103" / "Grupo 103". */

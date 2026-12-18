@@ -57,6 +57,8 @@ export const taskSchema = z.object({
   hasConcept: z.boolean().default(false),
   /** The Task concept summary; null without one or without VIEW_PRICES. */
   concept: taskConceptSummarySchema.nullable().default(null),
+  /** For every caller: the task's Task concept is in analysis mode with no lines, so it has no price yet. */
+  conceptAwaitingPrice: z.boolean().default(false),
 })
 
 export type Task = z.infer<typeof taskSchema>

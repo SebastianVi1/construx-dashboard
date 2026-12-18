@@ -36,6 +36,7 @@ const task: Task = {
   hasChildren: false,
   hasConcept: false,
   concept: null,
+  conceptAwaitingPrice: false,
 }
 const base = '/api/organizations/org-1/projects/p-1/goals/g-1/activities'
 

@@ -59,6 +59,8 @@ export type HttpRequest = {
   url: string
   body?: unknown
   headers: Record<string, string>
+  /** Read the answer as a Blob (file downloads); JSON otherwise. */
+  responseType?: 'blob'
 }
 
 export type HttpResponse = {
@@ -83,8 +85,8 @@ export const REQUEST_TIMEOUT_MS = 30_000
 
 /** The real fetcher: an axios instance with `withCredentials`. */
 export function axiosFetcher(client: AxiosInstance): HttpFetcher {
-  return async ({ method, url, body, headers }) => {
-    const config = { withCredentials: true, headers, timeout: REQUEST_TIMEOUT_MS }
+  return async ({ method, url, body, headers, responseType }) => {
+    const config = { withCredentials: true, headers, timeout: REQUEST_TIMEOUT_MS, ...(responseType ? { responseType } : {}) }
     try {
       const response =
         method === 'get' || method === 'delete'
@@ -332,6 +334,27 @@ export async function getJson<T>(path: string, schema: ZodType<T>): Promise<T> {
       headers: { Accept: 'application/json' },
     })
     if (response.status === 200) return parseBody(schema, response.data, response.status)
+    const error = errorFromResponse(response)
+    if (error.status === 401 && !refreshed) {
+      refreshed = true
+      await refreshAfterUnauthorized(error)
+      continue
+    }
+    throw error
+  }
+}
+
+/**
+ * GET a file under the API base URL as a Blob, with the same single refresh after a 401 as `getJson`. An error
+ * answer arrives as a Blob too, so the ApiError carries the status but no problem `code`.
+ */
+export async function getBlob(path: string): Promise<Blob> {
+  const url = buildApiUrl(path)
+  let refreshed = !refreshesOnUnauthorized(path)
+  for (;;) {
+    const response = await exchange({ method: 'get', url, headers: { Accept: '*/*' }, responseType: 'blob' })
+    if (response.status === 200 && response.data instanceof Blob) return response.data
+    if (response.status === 200) throw new ApiError(200)
     const error = errorFromResponse(response)
     if (error.status === 401 && !refreshed) {
       refreshed = true

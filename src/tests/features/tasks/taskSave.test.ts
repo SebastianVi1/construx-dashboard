@@ -183,6 +183,7 @@ const conceptView = {
   lines: [],
   skippedInsumoCodes: [],
   execution: null,
+  awaitingPrice: false,
   createdAt: '2026-12-15T10:00:00Z',
   updatedAt: '2026-12-15T10:00:00Z',
 } satisfies TaskConceptView

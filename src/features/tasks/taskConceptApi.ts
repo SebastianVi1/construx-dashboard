@@ -66,6 +66,8 @@ export const taskConceptViewSchema = z.object({
   /** On a link or refresh: analysis lines not copied because their Insumo left the catalog. Otherwise empty. */
   skippedInsumoCodes: z.array(z.string()),
   execution: executionSchema.nullable(),
+  /** Analysis mode with no lines: created at 0.00 (a Concept selection of an unpriced concept) until priced. */
+  awaitingPrice: z.boolean().default(false),
   createdAt: z.string(),
   updatedAt: z.string(),
 })
@@ -83,6 +85,7 @@ export const taskConceptSummarySchema = z.object({
   unitPrice: z.number().nullable(),
   plannedCost: z.number().nullable(),
   lineCount: z.number().int().nonnegative(),
+  awaitingPrice: z.boolean().default(false),
 })
 
 export type TaskConceptSummary = z.infer<typeof taskConceptSummarySchema>

@@ -1,0 +1,297 @@
+.concept-selection__intro {
+  max-width: 72ch;
+  margin: 0 0 24px;
+}
+
+/* Search on the left, the selection (the future Subpartidas) on the right; stacked below the content breakpoint. */
+.concept-selection__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+@media (min-width: 1180px) {
+  .concept-selection__layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+
+.concept-selection__search,
+.concept-selection__panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.concept-selection__search h2,
+.concept-selection__panel h2 {
+  margin: 0;
+  font: 600 20px/28px var(--cx-font-display);
+  letter-spacing: -0.02em;
+}
+
+.concept-selection__panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.concept-selection__count {
+  color: var(--cx-muted);
+  font-size: 13px;
+}
+
+.concept-selection__count[data-full] {
+  color: var(--cx-warning);
+}
+
+.concept-selection__empty {
+  margin: 0;
+  padding: 24px 16px;
+  border: 1px dashed var(--cx-border-strong);
+  border-radius: var(--cx-radius-lg);
+  color: var(--cx-muted);
+  text-align: center;
+}
+
+/* Search results: one row per concept, the Add button at the end. */
+.selection-results {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--cx-border);
+  list-style: none;
+}
+
+.selection-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cx-border);
+}
+
+.selection-result__text,
+.selection-row__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.selection-result[data-added] .selection-result__text {
+  opacity: 0.6;
+}
+
+.selection-result__meta {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+
+.selection-row__code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--cx-muted);
+}
+
+.selection-row__description {
+  display: -webkit-box;
+  margin: 2px 0 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Each group is a future Subpartida: its name on top, its concepts hanging from a rule on the left. */
+.concept-selection__groups {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.selection-group {
+  display: grid;
+  gap: 8px;
+}
+
+.selection-group__name-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.selection-group__total {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.selection-group__concepts {
+  display: grid;
+  margin: 0 0 0 8px;
+  padding: 0 0 0 16px;
+  border-left: 2px solid var(--cx-border-strong);
+  list-style: none;
+}
+
+.selection-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cx-border);
+}
+
+.selection-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.selection-row__note {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+
+.selection-row__controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.selection-row__quantity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.selection-row__quantity .form-field__control {
+  width: 8.5rem;
+  min-height: 40px;
+  text-align: right;
+  font-family: var(--cx-font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.selection-row[data-state='invalid'] .selection-row__quantity .form-field__control {
+  border-color: var(--cx-danger);
+  background: var(--cx-danger-subtle);
+}
+
+.selection-row__unit {
+  min-width: 3ch;
+  color: var(--cx-muted);
+  font-size: 13px;
+}
+
+.selection-row__remove {
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--cx-radius-sm);
+  background: transparent;
+  color: var(--cx-danger);
+  font: 500 13px/18px var(--cx-font-sans);
+  cursor: pointer;
+}
+
+.selection-row__remove:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.selection-row__error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.concept-selection__footer {
+  display: grid;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+/* The verdict: the one block the person has to read before creating anything. */
+.selection-totals {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--cx-border);
+  border-left-width: 4px;
+  border-radius: var(--cx-radius-lg);
+  background: var(--cx-surface);
+}
+
+.selection-totals p {
+  margin: 0;
+}
+
+.selection-totals[data-state='fits'] {
+  border-left-color: var(--cx-success);
+}
+
+.selection-totals[data-state='over'] {
+  border-left-color: var(--cx-danger);
+}
+
+.selection-totals[data-state='noBudget'] {
+  border-left-color: var(--cx-warning);
+}
+
+.selection-totals__total {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.selection-totals__verdict {
+  font-weight: 500;
+}
+
+.selection-totals[data-state='over'] .selection-totals__verdict {
+  color: var(--cx-danger);
+}
+
+.selection-totals__note {
+  padding-top: 8px;
+  color: var(--cx-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 560px) {
+  .selection-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .selection-row__controls {
+    justify-content: space-between;
+  }
+
+  .selection-group__concepts {
+    margin-left: 0;
+    padding-left: 12px;
+  }
+}
+
+@media (pointer: coarse) {
+  .selection-row__remove,
+  .selection-row__quantity .form-field__control {
+    min-height: 44px;
+  }
+}
