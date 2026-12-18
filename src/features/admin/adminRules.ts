@@ -24,8 +24,10 @@ export function makeDateChangeSchema(current: Dates, unchanged: string) {
   })
 }
 
-export type ResolveErrorKind = 'notPending' | 'generic'
+export type ResolveErrorKind = 'notPending' | 'lapsed' | 'generic'
 
 export function resolveErrorKind(error: unknown): ResolveErrorKind {
-  return error instanceof ApiError && error.code === 'PAYMENT_REQUEST_NOT_PENDING' ? 'notPending' : 'generic'
+  const code = error instanceof ApiError ? error.code : undefined
+  if (code === 'PAYMENT_REQUEST_LAPSED') return 'lapsed'
+  return code === 'PAYMENT_REQUEST_NOT_PENDING' ? 'notPending' : 'generic'
 }

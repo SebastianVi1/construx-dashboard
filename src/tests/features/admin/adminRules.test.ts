@@ -42,6 +42,10 @@ describe('resolveErrorKind', () => {
     expect(resolveErrorKind(new ApiError(409, undefined, 'PAYMENT_REQUEST_NOT_PENDING'))).toBe('notPending')
     expect(resolveErrorKind(new ApiError(500))).toBe('generic')
   })
+
+  it('tells apart extra Licenses whose paid month is over', () => {
+    expect(resolveErrorKind(new ApiError(409, undefined, 'PAYMENT_REQUEST_LAPSED'))).toBe('lapsed')
+  })
 })
 
 describe('admin API', () => {

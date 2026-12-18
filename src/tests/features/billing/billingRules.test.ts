@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'bun:test'
 import {
   billingView,
+  extraPaymentLapsed,
   formatDay,
+  offersExtraLicenses,
+  makeExtraLicensesSchema,
   makePaymentRequestSchema,
   paymentErrorKind,
   readOnlyBanner,
@@ -138,5 +141,37 @@ describe('payment request', () => {
     expect(conflict('PAYMENT_REQUEST_NOT_PENDING')).toBe('notPending')
     expect(conflict('OTHER')).toBe('generic')
     expect(paymentErrorKind(new Error('offline'))).toBe('generic')
+  })
+})
+
+describe('extra Licenses', () => {
+  const active: Subscription = { ...trial, status: 'ACTIVE', paidUntil: '2030-04-25', daysLeft: 15 }
+
+  it('are offered only during a paid month', () => {
+    expect(offersExtraLicenses(active)).toBe(true)
+    for (const status of ['TRIAL', 'GRACE', 'READ_ONLY'] as const) {
+      expect(offersExtraLicenses({ ...active, status })).toBe(false)
+    }
+  })
+
+  it('takes a whole number to add, whatever is in use', () => {
+    const schema = makeExtraLicensesSchema(validation)
+    const error = (licenses: string) => schema.safeParse({ added: licenses }).error?.issues[0]?.message
+    expect(error('1')).toBeUndefined()
+    expect(error('0')).toBe('whole')
+    expect(error('1.5')).toBe('whole')
+    expect(error('10001')).toBe('max')
+  })
+
+  it('marks a pending request as lapsed once the paid month is over', () => {
+    const extra = { ...pending, type: 'EXTRA_LICENSES' as const }
+    expect(extraPaymentLapsed({ ...active, pendingRequest: extra })).toBe(false)
+    expect(extraPaymentLapsed({ ...active, status: 'GRACE', pendingRequest: extra })).toBe(true)
+    expect(extraPaymentLapsed({ ...active, status: 'GRACE', pendingRequest: pending })).toBe(false)
+    expect(extraPaymentLapsed({ ...active, status: 'GRACE' })).toBe(false)
+  })
+
+  it('says when they can no longer be added', () => {
+    expect(paymentErrorKind(new ApiError(409, undefined, 'EXTRA_LICENSES_NOT_AVAILABLE'))).toBe('extraNotAvailable')
   })
 })
