@@ -35,20 +35,37 @@ const MAX_LICENSES = 10_000
 
 export type PaymentValidationMessages = { whole: string; belowUsed: string; max: string }
 
-export function makePaymentRequestSchema(licensesUsed: number, messages: PaymentValidationMessages) {
-  return z.object({
-    licenses: z.string().superRefine((value, context) => {
-      const licenses = Number(value)
-      const message = !Number.isInteger(licenses) || licenses < 1
-        ? messages.whole
-        : licenses > MAX_LICENSES
-          ? messages.max
-          : licenses < licensesUsed
-            ? formatMessage(messages.belowUsed, { used: String(licensesUsed) })
-            : null
-      if (message) context.addIssue({ code: 'custom', message })
-    }),
+function licenseNumber(atLeast: number, messages: PaymentValidationMessages) {
+  return z.string().superRefine((value, context) => {
+    const licenses = Number(value)
+    const message = !Number.isInteger(licenses) || licenses < 1
+      ? messages.whole
+      : licenses > MAX_LICENSES
+        ? messages.max
+        : licenses < atLeast
+          ? formatMessage(messages.belowUsed, { used: String(atLeast) })
+          : null
+    if (message) context.addIssue({ code: 'custom', message })
   })
+}
+
+export function makePaymentRequestSchema(licensesUsed: number, messages: PaymentValidationMessages) {
+  return z.object({ licenses: licenseNumber(licensesUsed, messages) })
+}
+
+/** Licenses on top of the bought ones, so those in use do not matter. */
+export function makeExtraLicensesSchema(messages: PaymentValidationMessages) {
+  return z.object({ added: licenseNumber(1, messages) })
+}
+
+/** Extra Licenses are sold only during a paid month. */
+export function offersExtraLicenses({ status }: Subscription): boolean {
+  return status === 'ACTIVE'
+}
+
+/** A pending request for extra Licenses whose paid month ended: it can no longer be confirmed. */
+export function extraPaymentLapsed({ status, pendingRequest }: Subscription): boolean {
+  return pendingRequest?.type === 'EXTRA_LICENSES' && status !== 'ACTIVE'
 }
 
 /** What the form starts with: the Licenses already bought, or those in use when that is more. */
@@ -56,12 +73,13 @@ export function suggestedLicenses({ licenses, licensesUsed }: Subscription): num
   return Math.max(licenses, licensesUsed, 1)
 }
 
-export type PaymentErrorKind = 'belowUsed' | 'pending' | 'notPending' | 'generic'
+export type PaymentErrorKind = 'belowUsed' | 'pending' | 'notPending' | 'extraNotAvailable' | 'generic'
 
 const errorKinds: Record<string, PaymentErrorKind> = {
   LICENSES_BELOW_USED: 'belowUsed',
   PAYMENT_REQUEST_PENDING: 'pending',
   PAYMENT_REQUEST_NOT_PENDING: 'notPending',
+  EXTRA_LICENSES_NOT_AVAILABLE: 'extraNotAvailable',
 }
 
 /** Which message to show when creating or cancelling a request fails. */

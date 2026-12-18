@@ -38,9 +38,13 @@ export function getSubscription(organizationId: string): Promise<Subscription> {
 const paymentRequestsPath = (organizationId: string) =>
   `${organizationPath(organizationId)}/subscription/payment-requests`
 
-/** Ask to pay one month; the server computes the amount. */
-export function createPaymentRequest(organizationId: string, licenses: number): Promise<PaymentRequest> {
-  const body = { type: 'MONTH', licenses }
+/** Ask to pay one month, or Licenses added to the paid time; the server computes the amount. */
+export function createPaymentRequest(
+  organizationId: string,
+  type: PaymentRequest['type'],
+  licenses: number,
+): Promise<PaymentRequest> {
+  const body = { type, licenses }
   return sendJson('post', paymentRequestsPath(organizationId), body, 201, paymentRequestSchema)
 }
 

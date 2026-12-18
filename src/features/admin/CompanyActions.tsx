@@ -48,7 +48,9 @@ export function ResolveRequest({ company, request, summary, onChange }: ResolveP
       {outcome ? (
         <ConfirmDialog
           title={formatMessage(outcome === 'confirm' ? t.confirmTitle : t.rejectTitle, { company: company.name })}
-          body={outcome === 'confirm' ? t.confirmBody : t.rejectBody}
+          body={
+            outcome === 'reject' ? t.rejectBody : request.type === 'EXTRA_LICENSES' ? t.confirmExtraBody : t.confirmBody
+          }
           confirmLabel={outcome === 'confirm' ? t.confirm : t.reject}
           pendingLabel={outcome === 'confirm' ? t.confirming : t.rejecting}
           cancelLabel={t.cancel}

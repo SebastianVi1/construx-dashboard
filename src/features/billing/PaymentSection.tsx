@@ -1,10 +1,19 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Form, useForm, type FieldConfig } from '../../components/form'
 import { ConfirmDialog } from '../../components/modal'
 import { formatMoney } from '../../currency/money'
 import { formatMessage, useLocale } from '../../i18n'
 import { cancelPaymentRequest, createPaymentRequest, type PaymentRequest, type Subscription } from './billingApi'
-import { makePaymentRequestSchema, paymentErrorKind, suggestedLicenses, type PaymentErrorKind } from './billingRules'
+import {
+  extraPaymentLapsed,
+  formatDay,
+  makeExtraLicensesSchema,
+  makePaymentRequestSchema,
+  offersExtraLicenses,
+  paymentErrorKind,
+  suggestedLicenses,
+  type PaymentErrorKind,
+} from './billingRules'
 
 type Props = {
   organizationId: string
@@ -13,35 +22,100 @@ type Props = {
   onChange: () => void
 }
 
-/** The pending Payment request with its transfer instructions, or the form to make one. */
+/** The pending Payment request with its transfer instructions, or the forms to make one. */
 export function PaymentSection({ organizationId, subscription, onChange }: Props) {
   const { messages: m } = useLocale()
+  const t = m.billing.payment
   const pending = subscription.pendingRequest
-  return (
-    <section className="page-section" aria-labelledby="billing-payment">
-      <div className="page-section__header">
-        <h2 id="billing-payment">{pending ? m.billing.payment.pendingTitle : m.billing.payment.title}</h2>
-      </div>
-      {pending ? (
+  if (pending) {
+    return (
+      <Section id="billing-payment" title={t.pendingTitle}>
+        {extraPaymentLapsed(subscription) ? <p className="form-error">{t.lapsed}</p> : null}
         <PendingPayment organizationId={organizationId} request={pending} onChange={onChange} />
-      ) : (
-        <PaymentForm organizationId={organizationId} subscription={subscription} onChange={onChange} />
-      )}
+      </Section>
+    )
+  }
+  return (
+    <>
+      {offersExtraLicenses(subscription) ? (
+        <Section id="billing-extra" title={t.extraTitle}>
+          <ExtraLicensesForm organizationId={organizationId} subscription={subscription} onChange={onChange} />
+        </Section>
+      ) : null}
+      <Section id="billing-payment" title={t.title}>
+        <MonthForm organizationId={organizationId} subscription={subscription} onChange={onChange} />
+      </Section>
+    </>
+  )
+}
+
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section className="page-section" aria-labelledby={id}>
+      <div className="page-section__header">
+        <h2 id={id}>{title}</h2>
+      </div>
+      {children}
     </section>
   )
 }
 
-function PaymentForm({ organizationId, subscription, onChange }: Props) {
+function MonthForm({ organizationId, subscription, onChange }: Props) {
+  const { messages: m } = useLocale()
+  const t = m.billing.payment
+  return (
+    <RequestForm
+      field={{ name: 'licenses', label: t.licensesLabel, type: 'number', hint: t.licensesHint }}
+      initialValue={String(suggestedLicenses(subscription))}
+      schema={makePaymentRequestSchema(subscription.licensesUsed, t.validation)}
+      create={(licenses) => createPaymentRequest(organizationId, 'MONTH', licenses)}
+      submitLabel={t.submit}
+      onChange={onChange}
+    />
+  )
+}
+
+function ExtraLicensesForm({ organizationId, subscription, onChange }: Props) {
+  const { messages: m, locale } = useLocale()
+  const t = m.billing.payment
+  const until = subscription.paidUntil ? formatDay(subscription.paidUntil, locale) : ''
+  return (
+    <RequestForm
+      field={{ name: 'added', label: t.extraLabel, type: 'number', hint: formatMessage(t.extraHint, { date: until }) }}
+      initialValue="1"
+      schema={makeExtraLicensesSchema(t.validation)}
+      create={(added) => createPaymentRequest(organizationId, 'EXTRA_LICENSES', added)}
+      submitLabel={t.extraSubmit}
+      onChange={onChange}
+    />
+  )
+}
+
+function RequestForm({
+  field,
+  initialValue,
+  schema,
+  create,
+  submitLabel,
+  onChange,
+}: {
+  field: FieldConfig
+  initialValue: string
+  schema: ReturnType<typeof makePaymentRequestSchema> | ReturnType<typeof makeExtraLicensesSchema>
+  create: (licenses: number) => Promise<unknown>
+  submitLabel: string
+  onChange: () => void
+}) {
   const { messages: m } = useLocale()
   const t = m.billing.payment
   const [errorKind, setErrorKind] = useState<PaymentErrorKind>('generic')
 
-  const form = useForm({
-    initialValues: { licenses: String(suggestedLicenses(subscription)) },
-    schema: makePaymentRequestSchema(subscription.licensesUsed, t.validation),
-    onSubmit: async ({ licenses }) => {
+  const form = useForm<Record<string, string>>({
+    initialValues: { [field.name]: initialValue },
+    schema,
+    onSubmit: async (values) => {
       try {
-        await createPaymentRequest(organizationId, Number(licenses))
+        await create(Number(values[field.name]))
       } catch (error) {
         setErrorKind(paymentErrorKind(error))
         onChange()
@@ -51,13 +125,11 @@ function PaymentForm({ organizationId, subscription, onChange }: Props) {
     },
   })
 
-  const fields: FieldConfig[] = [{ name: 'licenses', label: t.licensesLabel, type: 'number', hint: t.licensesHint }]
-
   return (
     <Form
       controller={form}
-      fields={fields}
-      submitLabel={t.submit}
+      fields={[field]}
+      submitLabel={submitLabel}
       pendingLabel={t.submitting}
       className="billing-form"
       submitClassName="button button--primary"
@@ -105,7 +177,7 @@ function PendingPayment({
     [t.clabe, request.clabe],
     [t.accountHolder, request.accountHolder],
     [t.reference, request.reference],
-    [t.licenses, String(request.licenses)],
+    [request.type === 'EXTRA_LICENSES' ? t.added : t.licenses, String(request.licenses)],
   ]
 
   return (
