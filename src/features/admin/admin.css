@@ -1,0 +1,36 @@
+.admin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.admin-stack {
+  display: grid;
+  gap: 2px;
+}
+
+.admin-empty {
+  color: var(--cx-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.admin-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 48px;
+}
+
+.admin-totals dt {
+  color: var(--cx-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.admin-totals dd {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+}

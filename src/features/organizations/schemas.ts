@@ -11,12 +11,13 @@ export function makeOrganizationSchema(messages: OrganizationValidationMessages)
   })
 }
 
-export type CreateErrorKind = 'invalidName' | 'session' | 'generic'
+export type CreateErrorKind = 'invalidName' | 'paidRequired' | 'session' | 'generic'
 
 /** Which message to show when `POST /api/organizations` fails. */
 export function createErrorKind(error: unknown): CreateErrorKind {
   if (!(error instanceof ApiError)) return 'generic'
   if (error.status === 400) return 'invalidName'
   if (error.status === 401) return 'session'
+  if (error.code === 'PAID_COMPANY_REQUIRED') return 'paidRequired'
   return 'generic'
 }

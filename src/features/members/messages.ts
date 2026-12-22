@@ -28,6 +28,7 @@ export const membersMessages = defineMessages({
     },
     error: {
       alreadyMember: 'This person is already a member of this company.',
+      licenseLimit: 'No License is free. Ask the Owner for more Licenses, or free one first.',
       invalidEmail: 'Enter a valid email address.',
       invalid: 'This invitation was not accepted. Check the role and site.',
       roleAboveCaller: 'You can’t invite someone with a role that holds permissions you don’t have.',
@@ -115,6 +116,7 @@ export const membersMessages = defineMessages({
     },
     error: {
       alreadyMember: 'Esta persona ya es miembro de esta empresa.',
+      licenseLimit: 'No hay Licencias libres. Pide más al Propietario o libera una primero.',
       invalidEmail: 'Ingresa un correo electrónico válido.',
       invalid: 'Esta invitación no fue aceptada. Revisa el rol y la obra.',
       roleAboveCaller: 'No puedes invitar a alguien con un rol que tiene permisos que tú no tienes.',

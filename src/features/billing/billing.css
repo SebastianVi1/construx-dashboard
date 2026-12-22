@@ -1,0 +1,52 @@
+.billing-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px 24px;
+}
+
+.billing-facts__item {
+  display: grid;
+  gap: 4px;
+}
+
+.billing-facts dt,
+.billing-help {
+  color: var(--cx-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.billing-facts dd {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.billing-form {
+  max-width: 360px;
+  justify-items: start;
+}
+
+.billing-form .form-field {
+  width: 100%;
+}
+
+.billing-facts dd {
+  overflow-wrap: anywhere;
+}
+
+/* Lines up with the page below it, which brings its own top spacing. */
+.billing-banner {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--cx-section-gap) var(--cx-page-gutter) 0;
+}
+
+.billing-banner__link {
+  margin-left: 12px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

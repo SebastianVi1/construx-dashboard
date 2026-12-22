@@ -48,6 +48,13 @@ describe('getJson', () => {
     expect(error).toMatchObject({ status: 409, code: 'DUPLICATE' })
   })
 
+  it('reports a read-only Company as locked, so no screen reads it as its own conflict', async () => {
+    fakeFetcher(() => ({ status: 409, data: { code: 'SUBSCRIPTION_READ_ONLY' } }))
+
+    const error = await getJson('/sites', okSchema).catch((e: unknown) => e)
+    expect(error).toMatchObject({ status: 423, code: 'SUBSCRIPTION_READ_ONLY' })
+  })
+
   it('keeps the other problem properties readable, such as a rule\'s action and requirement', async () => {
     fakeFetcher(() => ({
       status: 400,

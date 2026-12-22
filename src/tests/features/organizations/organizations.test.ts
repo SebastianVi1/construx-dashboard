@@ -64,6 +64,11 @@ describe('createErrorKind', () => {
     expect(createErrorKind(new ApiError(400, undefined, 'INVALID_ARGUMENT'))).toBe('invalidName')
   })
 
+  it('explains that another company needs a paid one', () => {
+    expect(createErrorKind(new ApiError(409, undefined, 'PAID_COMPANY_REQUIRED'))).toBe('paidRequired')
+    expect(createErrorKind(new ApiError(409, undefined, 'STATE_CONFLICT'))).toBe('generic')
+  })
+
   it('maps an expired session and anything else to their own messages', () => {
     expect(createErrorKind(new ApiError(401))).toBe('session')
     expect(createErrorKind(new ApiError(500))).toBe('generic')

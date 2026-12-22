@@ -14,6 +14,7 @@ const MAIN_SCREENS = new Set([
   '/members',
   '/members/roles',
   '/account',
+  '/billing',
 ])
 
 /** Whether `pathname` is a main screen, where the first load holds its skeleton long enough to read. */

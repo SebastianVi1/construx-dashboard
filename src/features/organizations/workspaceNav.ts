@@ -9,7 +9,7 @@ export type WorkspaceNavGroup = { key: 'people'; to: string; children: Workspace
 
 export type WorkspaceNavItem = WorkspaceNavLink | WorkspaceNavGroup
 
-export type WorkspaceSection = { key: Exclude<WorkspaceNavLink['key'], 'members' | 'roles'> | 'people' | 'account'; to: string; isRoot: boolean }
+export type WorkspaceSection = { key: Exclude<WorkspaceNavLink['key'], 'members' | 'roles'> | 'people' | 'account' | 'billing'; to: string; isRoot: boolean }
 
 export type PeopleAccess = {
   /** Company-wide MANAGE_MEMBERS. */
@@ -73,6 +73,7 @@ const sections: Omit<WorkspaceSection, 'isRoot'>[] = [
   { key: 'people', to: '/members/roles' },
   { key: 'people', to: '/members' },
   { key: 'account', to: '/account' },
+  { key: 'billing', to: '/billing' },
 ]
 
 /** The section a path belongs to, for the header breadcrumb; null outside any section. */

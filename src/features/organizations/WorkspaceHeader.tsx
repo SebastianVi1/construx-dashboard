@@ -3,8 +3,10 @@ import symbol from '../../assets/logo/symbol.svg'
 import symbolOnDark from '../../assets/logo/symbol-on-dark.svg'
 import { useLocale } from '../../i18n'
 import { useTheme } from '../../theme'
+import { seesBilling } from '../billing/billingRules'
 import { AccountMenu } from '../profile'
 import { CompanySwitcher } from './CompanySwitcher'
+import { useOrganizations } from './organizations-context'
 import { sectionForPath } from './workspaceNav'
 
 /**
@@ -18,7 +20,10 @@ export function WorkspaceHeader({ guideSlotRef }: { guideSlotRef?: (element: HTM
   const t = m.workspace
   const { pathname } = useLocation()
   const section = sectionForPath(pathname)
-  const sectionLabel = section ? (section.key === 'account' ? m.profile.title : t[section.key]) : null
+  // Account and billing take their own page's title; the rest are named by the navigation.
+  const sectionLabels = { ...t, account: m.profile.title, billing: m.billing.title }
+  const sectionLabel = section ? sectionLabels[section.key] : null
+  const { current } = useOrganizations()
 
   return (
     <header className="workspace-header">
@@ -41,7 +46,7 @@ export function WorkspaceHeader({ guideSlotRef }: { guideSlotRef?: (element: HTM
       ) : null}
       <div className="workspace-header__end">
         <div ref={guideSlotRef} className="workspace-header__guide" />
-        <AccountMenu />
+        <AccountMenu showBilling={seesBilling(current?.myRole)} />
       </div>
     </header>
   )
