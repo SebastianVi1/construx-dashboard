@@ -4,6 +4,7 @@ import { AuthApiError, login, register, resendVerification } from './authApi'
 import { useAuth } from './auth-context'
 import { AuthLayout } from './AuthLayout'
 import { Form, TEXT_LIMITS, useForm, type FieldConfig } from '../../components/form'
+import { rateLimitText } from './retryAfter'
 import { makeLoginSchema, makeRegistrationSchema } from './schemas'
 import { getOAuth2AuthorizationUrl } from '../../config/env'
 import { useLocale } from '../../i18n'
@@ -27,7 +28,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const [accepted, setAccepted] = useState(false)
   const [registeredEmail, setRegisteredEmail] = useState('')
   const [resendStatus, setResendStatus] = useState<ResendStatus>('idle')
-  const [rateLimited, setRateLimited] = useState(false)
+  const [rateLimit, setRateLimit] = useState<AuthApiError | null>(null)
 
   const googleError = !isRegistration && searchParams.get('error') === 'google'
   // In-app page to open after signing in (an invitation link), carried as `?next=`.
@@ -40,7 +41,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       : { email: '', password: '' },
     schema: isRegistration ? makeRegistrationSchema(m.validation) : makeLoginSchema(m.validation),
     onSubmit: async (data) => {
-      setRateLimited(false)
+      setRateLimit(null)
       try {
         if (isRegistration) {
           const { name, email, password } = data
@@ -57,7 +58,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           navigate(next ?? '/', { replace: true })
         }
       } catch (error) {
-        setRateLimited(error instanceof AuthApiError && error.status === 429)
+        setRateLimit(error instanceof AuthApiError && error.status === 429 ? error : null)
         throw error
       }
     },
@@ -179,8 +180,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         <div className="form-feedback" aria-live="polite" aria-atomic="true">
           {form.submitError && (
             <p className="form-error" role="alert">
-              {rateLimited
-                ? m.auth.error.rateLimited
+              {rateLimit
+                ? rateLimitText(m.auth.error, rateLimit.retryAfterSeconds)
                 : isRegistration
                   ? m.auth.error.register
                   : m.auth.error.signIn}
