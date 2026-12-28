@@ -9,12 +9,17 @@ import {
   sendFloorPlanToStorage,
   type FloorPlan,
 } from './floorPlansApi'
+import { pdfProblem } from './pdfDocument'
 import './floor-plans.css'
 
 const ACCEPTED_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
 const MAX_SIZE_BYTES = 50 * 1024 * 1024
 
-type Stage = { kind: 'idle' } | { kind: 'uploading'; progress: number } | { kind: 'confirming' }
+type Stage =
+  | { kind: 'idle' }
+  | { kind: 'checking' }
+  | { kind: 'uploading'; progress: number }
+  | { kind: 'confirming' }
 
 type FloorPlanUploadDialogProps = {
   organizationId: string
@@ -88,6 +93,16 @@ export function FloorPlanUploadDialog({ organizationId, siteId, onUploaded, onCl
     setError(null)
 
     try {
+      // The server no longer opens the file, so a PDF the viewer cannot draw is refused here.
+      if (isPdf) {
+        setStage({ kind: 'checking' })
+        const problem = await pdfProblem(file, Number(pageNumber))
+        if (problem) {
+          setError(t.validation.pdf[problem])
+          setStage({ kind: 'idle' })
+          return
+        }
+      }
       const ticket = await requestFloorPlanUpload(organizationId, siteId, {
         name: effectiveName,
         description: description.trim() || undefined,
@@ -210,6 +225,8 @@ export function FloorPlanUploadDialog({ organizationId, siteId, onUploaded, onCl
               ? formatMessage(t.dialog.uploading, { percent: Math.round(stage.progress * 100) })
               : stage.kind === 'confirming'
                 ? t.dialog.confirming
+                : stage.kind === 'checking'
+                  ? t.dialog.checking
                 : t.dialog.submit}
           </button>
         </div>

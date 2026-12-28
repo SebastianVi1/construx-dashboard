@@ -12,6 +12,7 @@ function plan(overrides: Partial<FloorPlan> = {}): FloorPlan {
     description: null,
     level: null,
     pageNumber: 1,
+    contentType: 'application/pdf',
     status: 'READY',
     errorReason: null,
     viewUrl: 'https://s3.example/fp1.png',

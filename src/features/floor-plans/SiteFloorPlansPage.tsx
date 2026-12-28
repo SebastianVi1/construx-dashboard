@@ -6,6 +6,8 @@ import { useRemoteData } from '../../components/data/useRemoteData'
 import { useCurrentOrganization } from '../organizations/organizations-context'
 import { usePermissions } from '../permissions'
 import { deleteFloorPlan, listFloorPlans, type FloorPlan } from './floorPlansApi'
+import { PDF_CONTENT_TYPE } from './pdfPlan'
+import { PlanThumbnail } from './PlanThumbnail'
 import { FloorPlanUploadDialog } from './FloorPlanUploadDialog'
 import './floor-plans.css'
 
@@ -92,7 +94,11 @@ export function SiteFloorPlans({ siteId }: { siteId: string }) {
             <li key={fp.id} className="floor-plan-card">
               <div className="floor-plan-card__thumb">
                 {fp.status === 'READY' && fp.viewUrl ? (
-                  <img src={fp.viewUrl} alt={fp.name} loading="lazy" />
+                  fp.contentType === PDF_CONTENT_TYPE ? (
+                    <PlanThumbnail url={fp.viewUrl} pageNumber={fp.pageNumber} name={fp.name} failedLabel={t.viewError} />
+                  ) : (
+                    <img src={fp.viewUrl} alt={fp.name} loading="lazy" />
+                  )
                 ) : (
                   <span className={`floor-plan-card__status floor-plan-card__status--${fp.status.toLowerCase()}`}>
                     {m.floorPlans.status[fp.status]}

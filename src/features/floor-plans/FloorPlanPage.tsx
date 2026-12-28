@@ -25,6 +25,7 @@ import { PinIcon } from './floorPlanIcons'
 import { PinLayer } from './PinLayer'
 import { PinAddTool } from './PinAddTool'
 import { PinSheet, type PinSheetMode } from './PinSheet'
+import { PlanDownloadDialog } from './PlanDownloadDialog'
 import { PinListPanel, type PinListFilters } from './PinListPanel'
 import { usePins } from './usePins'
 import { visiblePins } from './pinForm'
@@ -66,6 +67,7 @@ export function FloorPlanPage() {
   const [pinsVisible, setPinsVisible] = useState(true)
   const [pinFilters, setPinFilters] = useState<PinListFilters>({ showClosed: false })
   const [addingPin, setAddingPin] = useState(false)
+  const [downloading, setDownloading] = useState(false)
   const [pinSheet, setPinSheet] = useState<PinSheetMode | null>(null)
   const pins = usePins(orgId, siteId, floorPlanId, pinFilters)
   const shownPins = visiblePins(pins.pins, pinFilters)
@@ -247,6 +249,9 @@ export function FloorPlanPage() {
                       />
                     ) : null}
                     <div className="floor-plan-toolbar__group floor-plan-toolbar__group--end">
+                      <button type="button" className="fp-tool" onClick={() => setDownloading(true)}>
+                        {t.download.button}
+                      </button>
                       <button
                         type="button"
                         className="fp-switch"
@@ -342,7 +347,11 @@ export function FloorPlanPage() {
                       visible={pinsVisible}
                       selectedId={pinSheet?.kind === 'view' ? pinSheet.pinId : null}
                       draft={pinSheet?.kind === 'create' ? pinSheet : null}
-                      labelOf={(pin) => pin.title ?? t.pins.kind[pin.kind]}
+                      labelOf={(pin) => {
+                        const name = pin.title ?? t.pins.kind[pin.kind]
+                        if (!pin.task) return name
+                        return `${name} · ${t.pins.task.linked}: ${t.pins.task.status[pin.task.status]}`
+                      }}
                       onPinClick={(pin) => openPin(pin, false)}
                     />
                   ) : null}
@@ -406,6 +415,16 @@ export function FloorPlanPage() {
                   />
                 )}
               </section>
+
+              {downloading ? (
+                <PlanDownloadDialog
+                  organizationId={orgId}
+                  siteId={siteId}
+                  floorPlanId={floorPlanId}
+                  pins={pins.status === 'ready' ? shownPins : null}
+                  onClose={() => setDownloading(false)}
+                />
+              ) : null}
 
               {selectedOccupant ? (
                 <OccupantBubble
