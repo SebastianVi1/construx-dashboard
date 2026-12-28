@@ -22,9 +22,15 @@ const DONE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 12.5 3
 const PHOTO_SVG =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h3l1.5-2h5L16 9h3v9H5z"/><circle cx="12" cy="13.5" r="2.5"/></svg>'
 
-function pinHtml(variant: string, label: string, selected: boolean): string {
+/** A dot with the state of the linked task, beside the pin's own colour: the two are not synced (ADR 0013). */
+function taskDotHtml(task: Pin['task']): string {
+  if (!task) return ''
+  return `<span class="plan-pin__task plan-pin__task--${task.status.toLowerCase()}" aria-hidden="true"></span>`
+}
+
+function pinHtml(variant: string, label: string, selected: boolean, task: Pin['task'] = null): string {
   const glyph = variant === 'photo' ? PHOTO_SVG : variant === 'issue-open' ? ISSUE_SVG : DONE_SVG
-  return `<span class="plan-pin plan-pin--${variant}${selected ? ' plan-pin--selected' : ''}" role="button" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${glyph}</span>`
+  return `<span class="plan-pin plan-pin--${variant}${selected ? ' plan-pin--selected' : ''}" role="button" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${glyph}</span>${taskDotHtml(task)}`
 }
 
 /** Size of the marker box; the tip of the pin (bottom centre) is the marked spot. */
@@ -46,7 +52,7 @@ export function PinLayer({ map, pins, visible, selectedId, draft, labelOf, onPin
       for (const pin of pins) {
         const selected = pin.id === selectedId
         const marker = L.marker([pin.y, pin.x], {
-          icon: icon(pinHtml(pinVariant(pin), labelOf(pin), selected)),
+          icon: icon(pinHtml(pinVariant(pin), labelOf(pin), selected, pin.task)),
           zIndexOffset: selected ? 1000 : 0,
         })
         marker.on('click', (e: L.LeafletMouseEvent) => {

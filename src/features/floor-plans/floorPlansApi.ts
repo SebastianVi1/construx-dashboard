@@ -12,6 +12,8 @@ export const floorPlanSchema = z.object({
   description: z.string().nullable(),
   level: z.string().nullable(),
   pageNumber: z.number().int(),
+  /** Of the uploaded file: a PDF page is drawn in the browser, anything else is an image. */
+  contentType: z.string(),
   status: floorPlanStatusSchema,
   errorReason: z.string().nullable(),
   viewUrl: z.string().nullable(),
@@ -61,7 +63,7 @@ export function requestFloorPlanUpload(
   return sendJson('post', `${floorPlansPath(organizationId, siteId)}/uploads`, body, 201, floorPlanUploadTicketSchema)
 }
 
-/** Step 3: confirm upload and start async processing. Returns PROCESSING status immediately. */
+/** Step 3: confirm the upload; the plan comes back ready to view. */
 export function completeFloorPlanUpload(
   organizationId: string,
   siteId: string,

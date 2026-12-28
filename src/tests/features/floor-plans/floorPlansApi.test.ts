@@ -16,6 +16,7 @@ const baseFloorPlan: FloorPlan = {
   description: null,
   level: 'Ground',
   pageNumber: 1,
+  contentType: 'application/pdf',
   status: 'READY',
   errorReason: null,
   viewUrl: 'https://example.com/signed-url',

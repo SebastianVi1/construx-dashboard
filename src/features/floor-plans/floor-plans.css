@@ -37,7 +37,8 @@
   overflow: hidden;
 }
 
-.floor-plan-card__thumb img {
+.floor-plan-card__thumb img,
+.floor-plan-card__thumb canvas {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -266,6 +267,8 @@
 }
 
 .floor-plan-toolbar__group--end {
+  flex-wrap: wrap;
+  justify-content: flex-end;
   margin-left: auto !important;
   border-left: 0 !important;
 }
@@ -1263,6 +1266,22 @@
   cursor: pointer;
 }
 
+/* The linked task's state, on the pin's shoulder; the pin keeps its own colour */
+.plan-pin__task {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 2px solid var(--cx-surface);
+  border-radius: 50%;
+}
+
+.plan-pin__task--todo { background: var(--cx-muted); }
+.plan-pin__task--in_progress { background: var(--cx-warning); }
+.plan-pin__task--done { background: var(--cx-success); }
+
 .plan-pin svg {
   width: 16px;
   height: 16px;
@@ -1713,4 +1732,43 @@
   .pin-photos {
     grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
   }
+}
+
+/* ---- Download dialog ---- */
+.floor-plan-download {
+  display: grid;
+  gap: 10px;
+}
+
+.floor-plan-download__option {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--cx-border);
+  border-radius: 10px;
+  background: var(--cx-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.floor-plan-download__option span {
+  color: var(--cx-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.floor-plan-download__option:hover:not(:disabled) {
+  border-color: var(--cx-primary);
+}
+
+.floor-plan-download__option:focus-visible {
+  outline: 2px solid var(--cx-focus);
+  outline-offset: 2px;
+}
+
+.floor-plan-download__option:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
