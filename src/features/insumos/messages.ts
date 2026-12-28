@@ -2,7 +2,7 @@ import { defineMessages } from '../../i18n/defineMessages'
 
 export const insumosMessages = defineMessages({
   en: {
-    title: 'Supplies',
+    title: 'Requisitions',
     intro: 'The global supplies catalog, shared by every site. Costs are in MXN.',
     search: 'Search by code or description',
     searchPlaceholder: 'e.g. cement, vibrator, 301-ARE',
@@ -24,7 +24,7 @@ export const insumosMessages = defineMessages({
     retry: 'Retry',
   },
   es: {
-    title: 'Insumos',
+    title: 'Requisiciones',
     intro: 'El catálogo global de insumos, compartido por todas las obras. Los costos están en MXN.',
     search: 'Buscar por clave o descripción',
     searchPlaceholder: 'p. ej. cemento, vibrador, 301-ARE',
