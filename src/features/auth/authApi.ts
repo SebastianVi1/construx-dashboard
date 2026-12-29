@@ -36,9 +36,9 @@ export async function refresh(): Promise<void> {
   await postWithCsrf('/auth/refresh', undefined, 204)
 }
 
-/** Submit a one-time email verification token. */
-export async function verifyEmail(token: string): Promise<void> {
-  await postWithCsrf('/auth/verify', { token }, 204)
+/** Submit a one-time email verification token with the password the account will use from now on. */
+export async function verifyEmail(token: string, password: string): Promise<void> {
+  await postWithCsrf('/auth/verify', { token, password }, 204)
 }
 
 /** Request a fresh verification email. */
