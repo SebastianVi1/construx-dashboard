@@ -67,7 +67,7 @@ const FloorPlanPage = lazy(() =>
   import('./features/floor-plans/FloorPlanPage').then((module) => ({ default: module.FloorPlanPage })),
 )
 const BillingPage = lazy(() => import('./features/billing/BillingPage').then((module) => ({ default: module.BillingPage })))
-const AdminPage = lazy(() => import('./features/admin/AdminPage').then((module) => ({ default: module.AdminPage })))
+const AdminArea = lazy(() => import('./features/admin/AdminArea').then((module) => ({ default: module.AdminArea })))
 const AttendancePage = lazy(() =>
   import('./features/attendance/AttendancePage').then((module) => ({ default: module.AttendancePage })),
 )
@@ -90,7 +90,7 @@ function App() {
       <Route path="/auth/complete" element={<AuthCompletePage />} />
       <Route path="/organizations/new" element={<RequireAuth><CreateOrganizationPage /></RequireAuth>} />
       {/* Outside OrganizationGate: a Platform admin needs no Company. */}
-      <Route path="/admin" element={<RequireAuth><Suspense fallback={null}><AdminPage /></Suspense></RequireAuth>} />
+      <Route path="/admin/*" element={<RequireAuth><Suspense fallback={null}><AdminArea /></Suspense></RequireAuth>} />
       {/* Public: a signed-out visitor is sent to sign in and brought back with the token. */}
       <Route path="/invitations/accept" element={<Suspense fallback={null}><AcceptInvitationPage /></Suspense>} />
       <Route element={<RequireAuth><OrganizationGate><WorkspaceLayout /></OrganizationGate></RequireAuth>}>

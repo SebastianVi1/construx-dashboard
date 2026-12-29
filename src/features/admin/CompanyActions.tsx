@@ -2,21 +2,21 @@ import { useState } from 'react'
 import { Form, useForm, type FieldConfig } from '../../components/form'
 import { ConfirmDialog, Modal } from '../../components/modal'
 import { formatMessage, useLocale } from '../../i18n'
-import { changeDates, confirmPayment, rejectPayment, type AdminCompany } from './adminApi'
+import { changeDates, confirmPayment, rejectPayment, type AdminCompany, type AdminPayment } from './adminApi'
 import { dateChange, makeDateChangeSchema, resolveErrorKind } from './adminRules'
 
-type PendingRequest = NonNullable<AdminCompany['pendingRequest']>
+type DatedCompany = Pick<AdminCompany, 'id' | 'name' | 'trialEndsOn' | 'paidUntil'>
 
 type ResolveProps = {
-  company: AdminCompany
-  request: PendingRequest
+  companyName: string
+  request: Pick<AdminPayment, 'id' | 'type'>
   /** The request as the table shows it, so the dialog names the money being confirmed. */
   summary: string
   onChange: () => void
 }
 
 /** Confirm or reject a pending Payment request, each behind a confirmation. */
-export function ResolveRequest({ company, request, summary, onChange }: ResolveProps) {
+export function ResolveRequest({ companyName, request, summary, onChange }: ResolveProps) {
   const { messages: m } = useLocale()
   const t = m.admin
   const [outcome, setOutcome] = useState<'confirm' | 'reject' | null>(null)
@@ -47,7 +47,7 @@ export function ResolveRequest({ company, request, summary, onChange }: ResolveP
       </div>
       {outcome ? (
         <ConfirmDialog
-          title={formatMessage(outcome === 'confirm' ? t.confirmTitle : t.rejectTitle, { company: company.name })}
+          title={formatMessage(outcome === 'confirm' ? t.confirmTitle : t.rejectTitle, { company: companyName })}
           body={
             outcome === 'reject' ? t.rejectBody : request.type === 'EXTRA_LICENSES' ? t.confirmExtraBody : t.confirmBody
           }
@@ -70,7 +70,7 @@ export function ResolveRequest({ company, request, summary, onChange }: ResolveP
 }
 
 /** Change a Company's Trial end or paid-until date by hand. */
-export function ChangeDates({ company, onChange }: { company: AdminCompany; onChange: () => void }) {
+export function ChangeDates({ company, onChange }: { company: DatedCompany; onChange: () => void }) {
   const { messages: m } = useLocale()
   const t = m.admin
   const [open, setOpen] = useState(false)
@@ -101,7 +101,7 @@ export function ChangeDates({ company, onChange }: { company: AdminCompany; onCh
   )
 }
 
-function DatesForm({ company, onCancel, onSaved }: { company: AdminCompany; onCancel: () => void; onSaved: () => void }) {
+function DatesForm({ company, onCancel, onSaved }: { company: DatedCompany; onCancel: () => void; onSaved: () => void }) {
   const { messages: m } = useLocale()
   const t = m.admin
   const form = useForm({
