@@ -18,7 +18,7 @@ export const authMessages = defineMessages({
       register: 'Enter your details to request an account. You will verify your email before signing in.',
       checkEmail:
         'If this address can receive a verification email, follow the instructions there to finish creating your account.',
-      verify: 'Confirming your verification link…',
+      verify: 'Enter the password you will use to sign in to finish confirming your email.',
       verifySuccess: 'Your email address is confirmed. You can now sign in.',
       verifyFailed: 'This link is invalid or has already been used.',
       complete: 'Finishing your sign-in…',
@@ -53,6 +53,8 @@ export const authMessages = defineMessages({
       forgot: 'We could not send the reset link. Please try again.',
       reset: 'We could not change your password. Please try again.',
       resetPassword: 'The new password must be 12 to 72 characters.',
+      verify: 'We could not verify your email. Please try again.',
+      verifyPassword: 'The password must be 12 to 72 characters with an uppercase letter and a number.',
     },
     recovery: {
       forgotLink: 'Forgot your password?',
@@ -103,6 +105,7 @@ export const authMessages = defineMessages({
       signOut: 'Sign out',
       signingOut: 'Signing out…',
     },
+    verifySubmit: 'Verify email',
     verifyStatus: 'Verification successful.',
     verifyFailedBody:
       'The verification link is expired or was already used. Verification links work once and expire after 24 hours.',
@@ -127,7 +130,7 @@ export const authMessages = defineMessages({
       register: 'Ingresa tus datos para solicitar una cuenta. Verificarás tu correo antes de iniciar sesión.',
       checkEmail:
         'Si esta dirección puede recibir un correo de verificación, sigue las instrucciones para terminar de crear tu cuenta.',
-      verify: 'Confirmando tu enlace de verificación…',
+      verify: 'Escribe la contraseña con la que iniciarás sesión para terminar de confirmar tu correo.',
       verifySuccess: 'Tu correo está confirmado. Ya puedes iniciar sesión.',
       verifyFailed: 'Este enlace no es válido o ya fue usado.',
       complete: 'Finalizando tu inicio de sesión…',
@@ -162,6 +165,8 @@ export const authMessages = defineMessages({
       forgot: 'No pudimos enviar el enlace de restablecimiento. Inténtalo de nuevo.',
       reset: 'No pudimos cambiar tu contraseña. Inténtalo de nuevo.',
       resetPassword: 'La nueva contraseña debe tener entre 12 y 72 caracteres.',
+      verify: 'No pudimos verificar tu correo. Inténtalo de nuevo.',
+      verifyPassword: 'La contraseña debe tener entre 12 y 72 caracteres, con una mayúscula y un número.',
     },
     recovery: {
       forgotLink: '¿Olvidaste tu contraseña?',
@@ -212,6 +217,7 @@ export const authMessages = defineMessages({
       signOut: 'Cerrar sesión',
       signingOut: 'Cerrando sesión…',
     },
+    verifySubmit: 'Verificar correo',
     verifyStatus: 'Verificación exitosa.',
     verifyFailedBody:
       'El enlace de verificación venció o ya fue usado. Los enlaces funcionan una sola vez y vencen a las 24 horas.',

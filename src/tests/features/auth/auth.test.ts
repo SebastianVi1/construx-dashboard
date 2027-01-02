@@ -223,14 +223,14 @@ describe('auth API', () => {
     expect(config?.headers?.['X-XSRF-TOKEN']).toBe('proof')
   })
 
-  it('verifyEmail: posts the one-time token', async () => {
+  it('verifyEmail: posts the one-time token and the password', async () => {
     const { post } = stubApi(csrfOk, () => ({ status: 204 }))
-    await verifyEmail('abc123')
+    await verifyEmail('abc123', 'Long-password-here1')
 
     expect(post).toHaveBeenCalledTimes(1)
     const [url, data, config] = post.mock.calls[0] as unknown as PostCall
     expect(url).toBe('/api/auth/verify')
-    expect(data).toEqual({ token: 'abc123' })
+    expect(data).toEqual({ token: 'abc123', password: 'Long-password-here1' })
     expect(config?.headers?.['X-XSRF-TOKEN']).toBe('proof')
   })
 

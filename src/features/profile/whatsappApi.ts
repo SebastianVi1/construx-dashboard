@@ -19,7 +19,7 @@ export const whatsappStatusSchema = z.object({
 
 export type WhatsAppStatus = z.infer<typeof whatsappStatusSchema>
 
-/** A one-time `CX-1234` code: valid ten minutes, once; `waMeUrl` opens WhatsApp with it typed in. */
+/** A one-time `CX-7K3MPQ9T` code: valid ten minutes, once; `waMeUrl` opens WhatsApp with it typed in. */
 export const linkCodeSchema = z.object({
   code: z.string().min(1),
   expiresAt: z.string(),
